@@ -1,3 +1,4 @@
+import { relatedRentals } from './rental-planning.js';
 import { initBookingDialog } from './booking-dialog.js';
 import { showBookingReceipt } from './booking-receipt.js';
 import { vehicleRentalInfoMarkup } from './vehicle-rental-info.js';
@@ -526,15 +527,13 @@ function renderVehicle() {
       .join("");
   }
 
-  const categoryRelated = vehicleFleet.filter((item) => item.slug !== car.slug && item.category.includes(car.category.split(" ")[0]));
-  const fallbackRelated = vehicleFleet.filter((item) => item.slug !== car.slug && !categoryRelated.includes(item));
-  const related = [...categoryRelated, ...fallbackRelated].slice(0, 3);
+  const related = relatedRentals(car, vehicleFleet);
   const relatedNode = document.querySelector("[data-related]");
   if (relatedNode) {
     relatedNode.innerHTML = related
       .map(
         (item, index) => `
-          <a class="related-car" href="/cars/${item.slug}.html">
+          <a class="related-car" href="/cars/${item.slug}">
             <div class="related-car-media">
               ${fleetPictureMarkup(item.image, { alt: item.name, width: 720, height: 540, quality: 76, updatedAt: item.updatedAt || item.updated_at, loading: "lazy" })}
               <span aria-hidden="true">0${index + 1}</span>

@@ -1,3 +1,4 @@
+import { relatedRentals } from './rental-planning.js';
 import { applySearchMetadata } from './search-metadata.js';
 import { brandFor, sortBrands } from './vehicle-brands.js';
 import { vehicleRentalInfoMarkup } from './vehicle-rental-info.js';
@@ -350,7 +351,7 @@ function cardMarkup(car, variant = "collection", highPriority = false) {
   const isPopular = variant === "popular";
   return `
     <article class="showroom-card showroom-card-${variant}" data-vehicle-slug="${escapeHtml(slug)}" data-vehicle="${escapeHtml(car.name)}">
-      <a class="showroom-card-media" href="/cars/${escapeHtml(slug)}.html" aria-label="View ${escapeHtml(car.name)}" data-fleet-card-link data-vehicle="${escapeHtml(car.name)}" data-vehicle-slug="${escapeHtml(slug)}">
+      <a class="showroom-card-media" href="/cars/${escapeHtml(slug)}" aria-label="View ${escapeHtml(car.name)}" data-fleet-card-link data-vehicle="${escapeHtml(car.name)}" data-vehicle-slug="${escapeHtml(slug)}">
         ${fleetPictureMarkup(originalCarImage(car), { alt: car.name, width: 900, height: 675, quality: 76, updatedAt: car.updatedAt || car.updated_at, loading: isPopular ? "eager" : "lazy", fetchPriority: highPriority ? "high" : "" })}
       </a>
       <div class="showroom-card-body">
@@ -491,15 +492,13 @@ function rateFromTag(tag, basePrice) {
       .join("");
   }
 
-  const categoryRelated = vehicleFleet.filter((item) => item.slug !== car.slug && item.category.includes(car.category.split(" ")[0]));
-  const fallbackRelated = vehicleFleet.filter((item) => item.slug !== car.slug && !categoryRelated.includes(item));
-  const related = [...categoryRelated, ...fallbackRelated].slice(0, 3);
+  const related = relatedRentals(car, vehicleFleet);
   const relatedNode = document.querySelector("[data-related]");
   if (relatedNode) {
     relatedNode.innerHTML = related
       .map(
         (item, index) => `
-          <a class="related-car" href="/cars/${item.slug}.html">
+          <a class="related-car" href="/cars/${item.slug}">
             <div class="related-car-media">
               ${fleetPictureMarkup(item.image, { alt: item.name, width: 720, height: 540, quality: 76, updatedAt: item.updatedAt || item.updated_at, loading: "lazy" })}
               <span aria-hidden="true">0${index + 1}</span>

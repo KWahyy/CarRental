@@ -54,6 +54,21 @@ export function styleEditorialGuide(html, page, inventory, picture) {
  if(cars.length){const gallery=d.createElement('div');gallery.className='editorial-cover'+(comparison?' editorial-cover-pair':'');gallery.append(figure(cars[0]));if(comparison&&cars[1])gallery.append(figure(cars[1]));hero.after(gallery);}
  const copy=d.querySelector('.seo-copy');
  const note=copy.querySelector('.guide-note');if(note)note.textContent='Your selected vehicle, dates and final total are confirmed by our team. Any rates shown are starting daily prices from our listed fleet.';
+ const nextSteps = {
+  'ferrari-rental-cost-southern-california': ['Planning a Ferrari drive after check-in? ', '/locations/los-angeles-exotic-car-rental', 'Compare Los Angeles delivery options'],
+  'lamborghini-rental-cost-southern-california': ['Traveling with bags or a passenger? ', '/guides/lamborghini-huracan-vs-urus-rental', 'Compare the Huracán and Urus'],
+  'exotic-car-rental-cost-southern-california': ['Before comparing totals, ', '/guides/exotic-car-delivery-hotels-airports', 'plan your hotel or airport handoff'],
+  'choosing-exotic-car-rental': ['For a family trip, ', '/guides/san-diego-convertible-or-suv-rental', 'compare a convertible and SUV in San Diego'],
+  'audi-r8-rental-cost': ['To estimate miles for a coastal drive, ', '/guides/orange-county-exotic-car-weekend', 'plan an Orange County weekend'],
+  'lamborghini-huracan-vs-urus-rental': ['If you need more cabin space, ', '/guides/lamborghini-urus-vs-rolls-royce-cullinan', 'compare the Urus with the Cullinan'],
+  'exotic-car-delivery-hotels-airports': ['Staying near Rodeo Drive? ', '/locations/beverly-hills-luxury-car-rental', 'Plan your Beverly Hills handoff'],
+  'lamborghini-urus-vs-rolls-royce-cullinan': ['Choosing an SUV for the ceremony? ', '/guides/wedding-car-rental-checklist', 'Review the wedding car checklist'],
+ }[page.path.split('/').at(-1)];
+ if(nextSteps && !copy.querySelector('a[href="'+nextSteps[1]+'"]')){
+  const p=d.createElement('p'), link=d.createElement('a');
+  link.href=nextSteps[1];link.textContent=nextSteps[2];
+  p.append(nextSteps[0],link,'.');copy.append(p);
+ }
  const layout=d.createElement('div');layout.className='editorial-layout';copy.before(layout);
  const nav=d.createElement('nav');nav.className='editorial-index';nav.setAttribute('aria-label','In this article');
  const label=d.createElement('p');label.textContent='IN THIS ARTICLE';nav.append(label);

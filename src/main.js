@@ -482,7 +482,7 @@ function renderFanCarousel() {
   fanStage.innerHTML = fanCards
     .map(
       (car) => `
-        <a class="fan-card" href="/cars/${vehicleSlug(car)}.html" aria-label="View ${car.name}">
+        <a class="fan-card" href="/cars/${vehicleSlug(car)}" aria-label="View ${car.name}">
           ${fleetPictureMarkup(car.source, { alt: car.name, width: 500, height: 375, quality: 74, updatedAt: car.updatedAt, loading: "lazy" })}
           <span class="fan-card-copy"><small>Featured vehicle</small><strong>${vehicleLabel(car)}</strong><b>View vehicle <i aria-hidden="true">→</i></b></span>
         </a>
@@ -696,7 +696,7 @@ async function renderMonthlySpecials() {
                 <h3>${escapeHtml(car.name.replace(/^\s*(?:19|20)\d{2}\s+/, ""))}</h3>
                 <p>${escapeHtml(car.color || car.categoryLabel || car.category || "Delivery available in LA & OC")}</p>
                 <div class="special-card-offer"><b>10% off</b><div><del>$${rate.original.toLocaleString()}</del><strong>$${rate.discounted.toLocaleString()}</strong><small>/day</small></div></div>
-                <a href="/cars/${escapeHtml(vehicleSlug(car))}.html">View special</a>
+                <a href="/cars/${escapeHtml(vehicleSlug(car))}">View special</a>
               </div>
             </article>
           `;

@@ -310,7 +310,7 @@ function cardMarkup(car, variant = "collection", highPriority = false) {
   const isPopular = variant === "popular";
   return `
     <article class="showroom-card showroom-card-${variant}" data-vehicle-slug="${escapeHtml(slug)}" data-vehicle="${escapeHtml(car.name)}">
-      <a class="showroom-card-media" href="/cars/${escapeHtml(slug)}.html" aria-label="View ${escapeHtml(car.name)}" data-fleet-card-link data-vehicle="${escapeHtml(car.name)}" data-vehicle-slug="${escapeHtml(slug)}">
+      <a class="showroom-card-media" href="/cars/${escapeHtml(slug)}" aria-label="View ${escapeHtml(car.name)}" data-fleet-card-link data-vehicle="${escapeHtml(car.name)}" data-vehicle-slug="${escapeHtml(slug)}">
         ${fleetPictureMarkup(originalCarImage(car), { alt: car.name, width: 900, height: 675, quality: 76, updatedAt: car.updatedAt || car.updated_at, loading: isPopular ? "eager" : "lazy", fetchPriority: highPriority ? "high" : "" })}
       </a>
       <div class="showroom-card-body">

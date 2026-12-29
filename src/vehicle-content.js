@@ -1,3 +1,4 @@
+import { tripFor } from "./rental-planning.js";
 import { verifiedVehicleFacts } from './verified-vehicle-facts.js';
 const INTERNAL_COPY = /pixieset|digitlcars|admin crm|rate to confirm|photo set imported/i;
 
@@ -234,7 +235,7 @@ const TRIP_PLANNING = {
 };
 
 export function vehicleTripPlanningMarkup(vehicle, escapeHtml = value => String(value ?? '')) {
-  const plan = TRIP_PLANNING[vehicle?.slug];
+  const plan = TRIP_PLANNING[vehicle?.slug] ?? tripFor(vehicle?.slug);
   if (!plan) return '';
   return `<section class="rental-planning-section vehicle-trip-planning" data-trip-planning aria-labelledby="trip-planning-title"><p class="eyebrow">Before you choose your dates</p><h2 id="trip-planning-title">${escapeHtml(plan.heading)}</h2><div class="rental-planning-columns">${plan.points.map(([title,copy]) => `<div><h3>${escapeHtml(title)}</h3><p>${escapeHtml(copy)}</p></div>`).join('')}</div><p class="rental-planning-links">${plan.links.map(([href,label]) => `<a href="${href}">${escapeHtml(label)}</a>`).join(' · ')}</p><a href="#vehicle-request">Request this vehicle for your dates →</a></section>`;
 }
