@@ -148,7 +148,7 @@ export function vehicleFaqItems(vehicle, formatPrice = (value) => `$${Number(val
   const name = vehicleDisplayName(vehicle);
   const price = formatPrice(vehicle?.price || 0);
   const mileage = vehicle?.mileage || "confirmed with the quote";
-  return [
+  const faqs = [
     { question: `What is the starting price for the ${name}?`, answer: `The current starting rate is ${price} per day. Dates, rental length, delivery, mileage, add-ons, driver approval, and availability can change the final quote.` },
     { question: `How many people and bags fit in the ${name}?`, answer: `This listing is configured for ${seatsForVehicle(vehicle)}. ${luggageGuidance(vehicle)}` },
     { question: `What are the driver and insurance requirements?`, answer: `The starting minimum driver age is 18, subject to approval for this specific vehicle. At least one year of driving experience, a valid driver’s license and proof of full-coverage auto insurance are required before confirmation.` },
@@ -156,14 +156,25 @@ export function vehicleFaqItems(vehicle, formatPrice = (value) => `$${Number(val
     { question: `Where can Prestige Luxor deliver the ${name}?`, answer: `Approved delivery is available across Southern California, including Los Angeles, Orange County, San Diego and Palm Springs. Timing and any delivery charge are confirmed for the exact address.` },
     { question: `Can I see a walkaround video before renting the ${name}?`, answer: `Yes. Ask the concierge for the latest walkaround video and current-condition photos for this exact vehicle before approving the reservation.` },
   ];
+  if (vehicle.slug === 'mclaren-750s-rental' && Number(vehicle.price) > 0) {
+    faqs.unshift({
+      question: 'How much is a two-day McLaren 750S rental?',
+      answer: `At ${formatPrice(vehicle.price)} per day, two days start at ${formatPrice(vehicle.price * 2)} before taxes, delivery and extras. We confirm the rate for your dates and any refundable deposit separately.`
+    });
+  }
+  return faqs;
 }
 
 export function vehicleSeoTitle(vehicle) {
+  if (vehicle?.slug === 'mclaren-750s-rental') return 'McLaren 750S Rental in LA & Orange County | Prestige Luxor';
   return `${vehicleDisplayName(vehicle)} Rental Los Angeles | Prestige Luxor`;
 }
 
 export function vehicleSeoDescription(vehicle, formatPrice = (value) => `$${Number(value).toLocaleString("en-US")}`) {
   const name = vehicleDisplayName(vehicle);
+  if (vehicle?.slug === 'mclaren-750s-rental' && Number(vehicle.price) > 0) {
+    return `Rent the McLaren 750S in Los Angeles or Orange County from ${formatPrice(vehicle.price)}/day. See photos, check mileage and request delivery for your dates.`;
+  }
   const colorValue = cleanPublicText(vehicle?.color);
   const color = colorValue && !name.toLowerCase().includes(colorValue.toLowerCase()) ? `${colorValue} ` : "";
   return `Rent the ${color}${name} in Los Angeles or Orange County from ${formatPrice(vehicle?.price || 0)}/day. View photos, rental details and request your dates.`;
@@ -182,7 +193,7 @@ export function vehicleSeoSectionMarkup(vehicle, {
       <header class="vehicle-seo-intro">
         <p class="eyebrow">Vehicle rental guide</p>
         <h2 id="vehicle-seo-title">Plan your drive.</h2>
-        <p>${escapeHtml(`Arrange your ${name} rental in Los Angeles, Orange County or across Southern California. Your concierge will confirm delivery and the details for your trip.`)}</p>
+        <p>${escapeHtml(vehicle.slug === 'mclaren-750s-rental' ? `Planning a coastal drive from Los Angeles to Orange County? The 750S seats two. Share your route and return address so we can check the mileage allowance and delivery cost before you book.` : `Arrange your ${name} rental in Los Angeles, Orange County or across Southern California. Your concierge will confirm delivery and the details for your trip.`)}</p>
       </header>
       <div class="vehicle-seo-planning">
         <article><p class="eyebrow">Best uses</p><h3>Choose it for the right moment.</h3><p>${escapeHtml(`This ${bodyTypeForVehicle(vehicle).toLowerCase()} is recommended for ${recommendedUseLabel(vehicle)}.`)}</p></article>
