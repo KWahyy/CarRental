@@ -1,3 +1,4 @@
+import { partnerTerms } from './partner-terms.js';
 import { tripFor } from "./rental-planning.js";
 import { verifiedVehicleFacts } from './verified-vehicle-facts.js';
 const INTERNAL_COPY = /pixieset|digitlcars|admin crm|rate to confirm|photo set imported/i;
@@ -147,12 +148,13 @@ export const vehicleCityLinks = [
 export function vehicleFaqItems(vehicle, formatPrice = (value) => `$${Number(value).toLocaleString("en-US")}`) {
   const name = vehicleDisplayName(vehicle);
   const price = formatPrice(vehicle?.price || 0);
+  const partner = partnerTerms(vehicle?.slug);
   const mileage = vehicle?.mileage || "confirmed with the quote";
   const faqs = [
     { question: `What is the starting price for the ${name}?`, answer: `The current starting rate is ${price} per day. Dates, rental length, delivery, mileage, add-ons, driver approval, and availability can change the final quote.` },
     { question: `How many people and bags fit in the ${name}?`, answer: `This listing is configured for ${seatsForVehicle(vehicle)}. ${luggageGuidance(vehicle)}` },
     { question: `What are the driver and insurance requirements?`, answer: `The starting minimum driver age is 18, subject to approval for this specific vehicle. At least one year of driving experience, a valid driver’s license and proof of full-coverage auto insurance are required before confirmation.` },
-    { question: `What mileage and security deposit apply?`, answer: `${mileage} is currently listed. Additional mileage is $5 per mile. Refundable security-deposit holds start at $1,000; the exact amount and release terms are disclosed before payment.` },
+    { question: `What mileage and security deposit apply?`, answer: `${mileage} is currently listed. Additional mileage is $${partner?.extra ?? 5} per mile. Refundable security-deposit holds start at ${partner?.deposit ?? '$1,000'}; the exact amount and release terms are disclosed before payment.` },
     { question: `Where can Prestige Luxor deliver the ${name}?`, answer: `Approved delivery is available across Southern California, including Los Angeles, Orange County, San Diego and Palm Springs. Timing and any delivery charge are confirmed for the exact address.` },
     { question: `Can I see a walkaround video before renting the ${name}?`, answer: `Yes. Ask the concierge for the latest walkaround video and current-condition photos for this exact vehicle before approving the reservation.` },
   ];

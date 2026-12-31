@@ -1,3 +1,4 @@
+import { partnerTerms } from './partner-terms.js';
 import { vehicleYear, publicVehicleSummary, vehicleFaqItems, vehicleSeoTitle, vehicleSeoDescription } from './vehicle-content.js';
 import { brandFor } from './vehicle-brands.js';
 export const SITE_URL = 'https://www.prestigeluxor.com';
@@ -16,8 +17,8 @@ export function vehicleEntity(car, {price=car.price}={}) {
  const images=[...new Set([...(car.gallery||[]),car.image].filter(Boolean))].map(absolute);
  return {'@type':['Product','Vehicle'],'@id':url+'#vehicle',name:car.name,url,description:publicVehicleSummary(car),image:images,brand:{'@type':'Brand',name:brandFor(car)},model:car.model,category:car.categoryLabel||car.category, ...(/^\d{4}$/.test(year)?{vehicleModelDate:year}:{}),...(car.color?{color:car.color}:{}),...(Number(car.seats)>0?{vehicleSeatingCapacity:Number(car.seats)}:{}),additionalProperty:[
   ...(car.mileage?[{'@type':'PropertyValue',name:'Included mileage',value:car.mileage}]:[]),
-  {'@type':'PropertyValue',name:'Additional mileage',value:'$5 per mile'},
-  {'@type':'PropertyValue',name:'Security deposit',value:'From $1,000; exact hold and release terms confirmed before payment'},
+  {'@type':'PropertyValue',name:'Additional mileage',value:'$'+(partnerTerms(car.slug)?.extra ?? 5)+' per mile'},
+  {'@type':'PropertyValue',name:'Security deposit',value:(partnerTerms(car.slug)?.deposit ?? 'From $1,000')+'; exact hold and release terms confirmed before payment'},
   {'@type':'PropertyValue',name:'Driver requirements',value:'18+ subject to vehicle approval; one year of driving experience, valid license and full-coverage insurance'}
  ],...(Number.isFinite(rate)&&rate>0?{offers:{'@type':'Offer',url,price:rate,priceCurrency:'USD',description:'Starting daily rental rate. Exact vehicle and requested dates require confirmation; delivery, mileage and other charges are quoted separately.',businessFunction:'http://purl.org/goodrelations/v1#LeaseOut',seller:{'@id':SITE_URL+'/#business'},priceSpecification:{'@type':'UnitPriceSpecification',price:rate,priceCurrency:'USD',unitText:'DAY'}}}:{})};
 }
