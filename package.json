@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/import-approved-partners.mjs && node scripts/build-static.mjs",
+    "build": "node scripts/build-static.mjs",
     "preview": "node scripts/preview-production.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:seo": "node scripts/check-seo.mjs",
