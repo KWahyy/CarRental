@@ -103,3 +103,38 @@ body.oc-location-page .oc-location-final .oc-location-secondary { color:#242722;
 }
 body.oc-location-page .location-faq-list summary::after { color:#725b3e; flex-shrink:0; }
 body.oc-location-page .location-faq-list summary:focus-visible { outline:2px solid #80664b; outline-offset:4px; }
+
+/* Keep the full Spyder in frame next to the existing Orange County copy. */
+body.oc-location-page .oc-evo { background:#080a08; }
+body.oc-location-page .oc-evo .oc-location-hero-media {
+  left:auto; width:78%; object-position:53% 48%;
+  mask-image:linear-gradient(to right,transparent,#000 25%);
+}
+body.oc-location-page .oc-evo .oc-location-hero-scrim {
+  background:linear-gradient(90deg,#080a08 14%,#080a08b8 39%,transparent 63%),linear-gradient(0deg,#080a08f0,transparent 38%);
+}
+.oc-evo .oc-location-hero-content p a { color:inherit; text-decoration:underline; text-decoration-color:#d6c7a175; text-underline-offset:4px; }
+.oc-evo .oc-location-hero-content strong { white-space:nowrap; }
+.oc-evo .oc-location-featured small { color:#eeeae1; }
+.oc-location-page .oc-showroom-media > img { width:100%; height:100%; object-fit:cover; }
+@media (min-width:681px) and (max-width:1160px) {
+  body.oc-location-page .oc-evo .oc-location-hero-media {
+    width:82%; height:54vw; top:10%; object-position:center;
+    mask-image:linear-gradient(0deg,transparent,#000 23% 77%,transparent),linear-gradient(90deg,transparent,#000 28%);
+    mask-composite:intersect;
+  }
+  body.oc-location-page .oc-evo .oc-location-hero-scrim {
+    background:linear-gradient(90deg,#080a08 12%,#080a08c9 41%,transparent 73%);
+  }
+  body.oc-location-page .oc-evo .oc-location-hero-content > p:not(.oc-location-kicker) { max-width:min(42vw,390px); }
+}
+@media (max-width:680px) {
+  body.oc-location-page .oc-evo { min-height:0; }
+  body.oc-location-page .oc-evo .oc-location-hero-media {
+    width:100%; height:68vw; top:60px; object-position:center;
+    mask-image:linear-gradient(0deg,transparent,#000 21%);
+  }
+  body.oc-location-page .oc-evo .oc-location-hero-scrim { background:none; }
+  body.oc-location-page .oc-evo .oc-location-hero-content { padding-top:calc(68vw + 60px); }
+  body.oc-location-page .oc-evo .oc-location-actions a { padding:0 8px; gap:8px; }
+}

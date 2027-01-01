@@ -1,43 +1,45 @@
-// Optional discovery aid. This is not a ranking directive or a substitute for HTML.
-export function businessSummary(guides) {
- const base='https://www.prestigeluxor.com';
- return `# Prestige Luxor
+import { businessEntity, SITE_URL } from '../src/search-metadata.js';
 
-> Prestige Luxor is a delivery-only exotic and luxury car rental service in Southern California. The official website is ${base}/.
+// Only link to public pages. Vehicle links and rates are added from active inventory at request time.
+export function businessSummary({ guides, locations, brands }) {
+  const business = businessEntity();
+  const instagram = business.sameAs.find(url => url.startsWith('https://www.instagram.com/'));
+  const link = (title, path) => `- [${title}](${SITE_URL}/${path})`;
+  return `# ${business.name}
 
-## Business information
+> Prestige Luxor offers self-drive exotic and luxury car rentals by delivery in Southern California, including Orange County, Irvine, Newport Beach, Los Angeles, San Diego and Palm Springs.
 
-- Public brand name: Prestige Luxor
-- Phone: +1-949-620-0024
-- Email: Contact@prestigeluxor.com
-- Service areas: Orange County, Los Angeles, San Diego and Palm Springs. Riverside County delivery requests are reviewed for the exact address and schedule.
-- No customer-facing storefront. Delivery arrangements are confirmed individually.
-- Official Instagram: https://www.instagram.com/prestige.luxor/
+Call ${business.telephone} or email ${business.email.toLowerCase()} with the vehicle, dates and delivery city or ZIP code. Prestige Luxor arranges delivery and return individually and has no public rental counter. Riverside County requests depend on the address and schedule.
 
-## Booking and pricing
+Online requests are pending until the team confirms availability, driver eligibility, delivery and the final price. Delivery and extra miles may cost more. The refundable security hold is separate from the rental price.
 
-Vehicle pages describe listed vehicles and starting daily rates. An online request does not guarantee availability or a completed reservation. The team confirms the car, dates, driver eligibility, documents, payment requirements and final terms. Delivery, mileage and other charges depend on the agreed rental. Read the vehicle page and rental policies; do not infer real-time availability or a total from this summary.
+## Rent a car
 
-## Primary pages
+${link('Prestige Luxor', '')}: Official website and date search.
+${link('Fleet and daily rates', 'fleet')}: Compare cars, view photos and request dates on the vehicle page.
+${link('Rental policies', 'rental-policies')}: Driver approval, license, insurance, mileage and deposit requirements.
+${link('Frequently asked questions', 'faq')}: Booking, payment and delivery.
+${link('Wedding car rentals', 'wedding')}: Vehicle selection, venue access and timing.
 
-- [Fleet](${base}/fleet): Published vehicle listings and starting rates.
-- [About Prestige Luxor](${base}/about): Service model and contact information.
-- [Weddings](${base}/wedding): Wedding vehicle planning.
-- [FAQ](${base}/faq): Answers to rental questions.
-- [Rental policies](${base}/rental-policies): Published requirements and terms.
-- [Orange County](${base}/locations/orange-county-exotic-car-rental)
-- [Los Angeles](${base}/locations/los-angeles-exotic-car-rental)
-- [San Diego](${base}/locations/san-diego-exotic-car-rental)
-- [Palm Springs](${base}/locations/palm-springs-exotic-car-rental)
+## Delivery areas and airports
+
+${locations.map(({ area, slug }) => link(area, 'locations/' + slug)).join('\n')}
+
+## Collections by make
+
+${brands.map(({ name, slug }) => link(name + ' rentals', slug)).join('\n')}
 
 ## Rental guides
 
-${guides.map(g=>`- [${g.heading}](${base}/${g.path}): ${g.description}`).join('\n')}
+${link('All rental guides', 'guides')}
+${guides.map(({ heading, path }) => link(heading, path)).join('\n')}
 
-## Discovery
+## Company and policies
 
-- [Sitemap](${base}/sitemap.xml)
-- [Privacy](${base}/privacy)
-- [Terms](${base}/terms)
+${link('About Prestige Luxor', 'about')}
+${link('Vehicle owner program', 'partner')}: Apply to list a car with Prestige Luxor.
+${link('Privacy policy', 'privacy')}
+${link('Website terms', 'terms')}
+${link('Public sitemap', 'sitemap.xml')}${instagram ? `\n- [Official Instagram](${instagram})` : ''}
 `;
 }

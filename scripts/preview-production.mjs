@@ -20,6 +20,7 @@ http.createServer(async(req,res)=>{
    catch(error){if(!res.headersSent)return jsonError(res,500,'Local API request failed.');return res.end();}
   }
   if(path==='/sitemap.xml')return await sitemapHandler(req,res);
+  if(path==='/llms.txt'){req.query={page:'llms'};return await handler(req,res);}
   const redirect=config.redirects.find(rule=>!rule.has && rule.source===path);
   if(redirect){res.writeHead(308,{Location:redirect.destination+url.search});return res.end();}
   if(path.endsWith('.html')){res.writeHead(308,{Location:path.slice(0,-5)+url.search});return res.end();}

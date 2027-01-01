@@ -28,3 +28,18 @@ body.site-theme.irvine-page .location-faq-list details{background:transparent;bo
 body.site-theme.irvine-page .location-faq-list summary{color:#24332d;}
 body.site-theme.irvine-page .location-faq-list p{color:#586452;}
 @media(max-width:800px){body.site-theme.irvine-page .location-quote-section{padding:28px 16px;gap:24px;}body.site-theme.irvine-page .location-quote-form{padding:22px 16px;}.irv-main .location-form-grid>*{min-width:0;}}
+
+.irv-evo figure > a { display:block; }
+.irv-evo figure img { height:auto; aspect-ratio:1.45; }
+.irv-evo figcaption { align-items:center; gap:10px; font-size:10px; }
+.irv-evo figcaption a { text-decoration:underline; text-underline-offset:4px; }
+.irv-evo .irv-hero-note { color:#536053; font-size:13px; letter-spacing:0; }
+.irv-evo .irv-hero-note strong { color:#243b31; }
+.irv-evo .irv-actions > a { display:inline-flex; align-items:center; min-height:44px; }
+.irv-evo .irv-actions .irv-button { min-height:54px; }
+@media(max-width:800px) {
+  .irv-evo h1 { font-size:clamp(32px,10.4vw,46px); }
+  .irv-evo .irv-actions { gap:12px 20px; }
+  .irv-evo .irv-button { gap:14px; padding:0 16px; }
+  .irv-evo .irv-hero-note { margin-top:16px; }
+}

@@ -1,4 +1,5 @@
 import { refineIrvinePage } from './irvine-page.mjs';
+import { featuredHuracan } from './featured-huracan.mjs';
 import { addLocationPlanning } from './location-planning.mjs';
 import { refineNewportPage } from './newport-page.mjs';
 import { refineSupportPage } from './refine-support-pages.mjs';
@@ -269,10 +270,17 @@ function locationEnhancements({ slug, area }, { includeFleet = true } = {}) {
           <div><p>${escapeHtml(car.make)}</p><h3>${escapeHtml(car.model)}</h3><span>From $${Number(car.price).toLocaleString("en-US")}/day</span></div>
           <a href="/cars/${escapeHtml(car.slug)}">View vehicle <span aria-hidden="true">&#8599;</span></a>
         </article>`).join("") : "";
+  const showSpyderYears = slug === "orange-county-exotic-car-rental" || slug === "irvine-exotic-car-rental";
   const vehicleOptions = activeInventory
     .slice()
     .sort((a, b) => String(a.name).localeCompare(String(b.name)))
-    .map((car) => `<option value="${escapeHtml(car.name)}">${escapeHtml(car.name)} — from $${Number(car.price).toLocaleString("en-US")}/day</option>`)
+    .map((car) => {
+      // Keep the CRM value unchanged while distinguishing both Spyders for guests.
+      let label = car.name;
+      if (showSpyderYears && car.slug === '2022-lamborghini-huracan') label = `2022 ${vehicleDisplayName(car)} (Blue)`;
+      if (showSpyderYears && car.slug === 'lamborghini-huracan-evo-spyder-rental') label = `${getVehicleYear(car)} ${vehicleDisplayName(car)}`;
+      return `<option value="${escapeHtml(car.name)}">${escapeHtml(label)} — from $${Number(car.price).toLocaleString("en-US")}/day</option>`;
+    })
     .join("");
 
   return `
@@ -396,8 +404,9 @@ function pageShell({ title, description, path, eyebrow, heading, lead, content, 
 
 function orangeCountyPage({ title, description, heading, lead, path }) {
   const canonical = `${siteUrl}/${path}`;
+  const evo = featuredHuracan(activeInventory);
   const preferredSlugs = [
-    "lamborghini-huracan-evo-spyder-rental",
+    evo?.car.slug ?? "lamborghini-huracan-evo-spyder-rental",
     "ferrari-f8-tributo-rental",
     "lamborghini-urus-s-rental",
   ];
@@ -411,26 +420,30 @@ function orangeCountyPage({ title, description, heading, lead, path }) {
   }
 
   const heroCar = featuredCars[0];
-  const heroImage = heroCar ? optimizedFleetImageUrl(publicCarOriginalImage(heroCar), { width: 1800, height: 1200, quality: 85, updatedAt: heroCar.updated_at }) : "/assets/optimized/prestige-luxor-hero.webp";
-  const heroImageSrcset = "";
+  const heroOriginal = evo?.cover ?? (heroCar ? publicCarOriginalImage(heroCar) : "/assets/optimized/prestige-luxor-hero.webp");
+  const heroImage = evo?.cover ?? optimizedFleetImageUrl(heroOriginal, { width: 1800, height: 1200, quality: 85, updatedAt: heroCar?.updated_at });
   const heroImagePreconnect = heroImage.startsWith("https://")
     ? `<link rel="preconnect" href="${new URL(heroImage).origin}" crossorigin />`
     : "";
   const fleetCards = featuredCars.map((car) => `
           <article class="oc-showroom-card">
-            <a class="oc-showroom-media" href="/cars/${car.slug}" aria-label="View ${car.make} ${car.model}">
-              ${fleetPictureMarkup(publicCarOriginalImage(car), { alt: `${car.make} ${car.model} available from Prestige Luxor`, width: 1200, height: 900, loading: "lazy", updatedAt: car.updated_at })}
+            <a class="oc-showroom-media" href="/cars/${car.slug}" aria-label="View ${escapeHtml(car === evo?.car ? evo.name : vehicleDisplayName(car))}">
+              ${car === evo?.car
+                ? `<img src="${evo.rear}" width="1200" height="630" alt="Rear view of our blue Huracán EVO Spyder at sunset" loading="lazy" decoding="async">`
+                : fleetPictureMarkup(publicCarOriginalImage(car), { alt: `${car.make} ${car.model} available from Prestige Luxor`, width: 1200, height: 900, loading: "lazy", updatedAt: car.updated_at })}
             </a>
             <div class="oc-showroom-card-copy">
               <div>
-                <span>${escapeHtml(car.make)}</span>
-                <h3>${escapeHtml(car.model)}</h3>
+                <span>${car === evo?.car ? "2022 Lamborghini · Blue" : escapeHtml(car.make)}</span>
+                <h3>${car === evo?.car ? "Huracán EVO Spyder" : escapeHtml(car.model)}</h3>
               </div>
               <p>From <strong>$${Number(car.price).toLocaleString("en-US")}</strong>/day</p>
             </div>
             <p class="oc-car-rental-facts">${escapeHtml(seatsForVehicle(car))} · ${escapeHtml(car.mileage || "Mileage confirmed by quote")}</p>
             <a class="oc-showroom-link" href="/cars/${car.slug}"><span>Photos &amp; rental details</span><span aria-hidden="true">&#8599;</span></a>
-            <a class="oc-showroom-link" href="#location-quote" data-location-vehicle="${escapeHtml(car.name)}"><span>Request this car in Orange County</span><span aria-hidden="true">→</span></a>
+            ${car === evo?.car
+              ? `<a class="oc-showroom-link" href="${escapeHtml(evo.booking)}"><span>Check my dates</span><span aria-hidden="true">→</span></a>`
+              : `<a class="oc-showroom-link" href="#location-quote" data-location-vehicle="${escapeHtml(car.name)}"><span>Request this car in Orange County</span><span aria-hidden="true">→</span></a>`}
           </article>`).join("");
   const schema = {
     "@context": "https://schema.org",
@@ -481,24 +494,26 @@ function orangeCountyPage({ title, description, heading, lead, path }) {
     <div class="mobile-menu" data-mobile-menu><a href="/fleet.html">Fleet</a><a href="/partner.html">Consignment</a><a href="tel:${phoneHref}">Call</a><a href="#location-quote">Reserve</a></div>
 
     <main id="main" class="oc-location-main">
-      <section class="oc-location-hero" aria-labelledby="oc-location-title">
-        <picture class="native-picture"><source srcset="${heroImageSrcset || heroImage}" sizes="100vw" /><img class="oc-location-hero-media" src="${escapeHtml(heroCar ? publicCarOriginalImage(heroCar) : "/assets/prestige-luxor-hero.png")}" alt="${heroCar ? `${heroCar.make} ${heroCar.model}` : "Exotic car"} available for Orange County delivery" width="1600" height="1067" fetchpriority="high" decoding="async" /></picture>
+      <section class="oc-location-hero${evo ? ' oc-evo' : ''}" aria-labelledby="oc-location-title">
+        <picture class="native-picture"><source srcset="${escapeHtml(heroImage)}" sizes="100vw" /><img class="oc-location-hero-media" src="${escapeHtml(heroOriginal)}" alt="${escapeHtml(evo ? 'Blue ' + evo.name + ' at sunset' : heroCar ? vehicleDisplayName(heroCar) : 'Exotic car')}" ${evo ? 'width="1200" height="630"' : 'width="1600" height="1067"'} fetchpriority="high" decoding="async" /></picture>
         <div class="oc-location-hero-scrim" aria-hidden="true"></div>
         <div class="oc-location-hero-content">
           <p class="oc-location-kicker">Orange County exotic car rental</p>
           <h1 id="oc-location-title">Exotic car rental.<br /><em>Orange County.</em></h1>
-          <p>Premium cars, clear quotes, and concierge delivery built around your plans.</p>
+          <p>${evo ? `Drive our blue <a href="${evo.details}">${escapeHtml(evo.name)}</a> from <strong>${evo.rate}/day</strong>. Request delivery to your hotel or home.` : 'Premium cars, clear quotes, and concierge delivery built around your plans.'}</p>
           <div class="oc-new-client-offer" aria-label="New client offer">
             <strong>10% off</strong>
             <span>Your first Prestige Luxor rental</span>
             <small>New clients only. Select vehicles and dates.</small>
           </div>
           <div class="oc-location-actions">
-            <a class="oc-location-primary" href="#orange-county-fleet">Explore the fleet</a>
-            <a class="oc-location-secondary" href="#location-quote">Book your drive <span aria-hidden="true">&#8594;</span></a>
+            ${evo ? `<a class="oc-location-primary" href="${escapeHtml(evo.booking)}">Check my dates <span aria-hidden="true">→</span></a>
+            <a class="oc-location-secondary" href="#orange-county-fleet">Explore the fleet</a>` :
+            `<a class="oc-location-primary" href="#orange-county-fleet">Explore the fleet</a>
+            <a class="oc-location-secondary" href="#location-quote">Book your drive <span aria-hidden="true">&#8594;</span></a>`}
           </div>
         </div>
-        ${heroCar ? `<a class="oc-location-featured" href="/cars/${heroCar.slug}"><span>Featured vehicle</span><strong>${heroCar.make} ${heroCar.model}</strong><small>From $${Number(heroCar.price).toLocaleString("en-US")}/day <b aria-hidden="true">&#8599;</b></small></a>` : ""}
+        ${heroCar ? `<a class="oc-location-featured" href="/cars/${heroCar.slug}"><span>${evo ? '2022 Lamborghini' : 'Featured vehicle'}</span><strong>${evo ? 'Huracán EVO Spyder' : escapeHtml(vehicleDisplayName(heroCar))}</strong><small>${evo ? 'Photos &amp; rental details' : 'From ' + formatUsd(heroCar.price) + '/day'} <b aria-hidden="true">&#8599;</b></small></a>` : ""}
       </section>
 
       <section class="oc-location-fleet" id="orange-county-fleet" aria-labelledby="oc-fleet-title">
@@ -517,8 +532,9 @@ function orangeCountyPage({ title, description, heading, lead, path }) {
           <div><h3>Irvine &amp; Anaheim plans</h3><p>For a business stay, celebration or hotel handoff, include pickup and return times plus any venue access instructions. Delivery is arranged for your booking; these cities are service areas, not walk-in branches.</p><p><a href="/wedding">Wedding car planning</a></p></div>
           <div><h3>John Wayne Airport arrivals</h3><p>Share your flight timing, passenger count and luggage dimensions. We confirm an eligible meeting point and any delivery charge. A terminal-curbside handoff is not assumed.</p><p><a href="/locations/sna-exotic-car-delivery">SNA delivery arrangements</a></p></div>
         </div>
-        <h3>Compare the total, not just the daily rate</h3>
-        <p>Displayed prices are starting daily rates. Request the same dates and delivery address for each car, then compare included mileage, excess-mile charges, rental duration, applicable fees and the separate deposit hold. Ask about minimum rental length for your selected vehicle and dates.</p>
+        ${evo ? `<h3>A weekend in the blue Huracán</h3>
+        <p>Two days in our <a href="${evo.details}">2022 Huracán EVO Spyder</a> start at <strong>${formatUsd(evo.car.price * 2)}</strong> before delivery, taxes and fees. ${evo.car.mileage ? `The rate includes <strong>${escapeHtml(evo.car.mileage)}</strong>. Each additional mile costs $5.` : ''} The refundable security hold starts at $1,000. We’ll confirm availability and the full price for your dates and delivery address.</p>` :
+        `<h3>Compare rental costs</h3><p>Share your dates and delivery address to compare daily rates, mileage, fees and the separate deposit hold for each car.</p>`}
         <p><a href="/guides/lamborghini-rental-cost-southern-california">Lamborghini pricing guide</a> · <a href="/rental-policies">Driver, insurance and rental requirements</a></p>
       </section>
 
@@ -908,7 +924,7 @@ function collectionCards(cars, variant = "collection") {
   return cars.map((car, index) => `<article class="showroom-card showroom-card-${variant}" data-vehicle-slug="${escapeHtml(car.slug)}"><a class="showroom-card-media" href="/cars/${car.slug}" aria-label="View ${escapeHtml(car.name)}" data-fleet-card-link data-vehicle="${escapeHtml(car.name)}" data-vehicle-slug="${car.slug}">${publicCarPicture(car, { alt: car.name, loading: index < 3 ? "eager" : "lazy" })}</a><div class="showroom-card-body"><div class="showroom-card-title"><span>${escapeHtml(car.make)}</span><h3>${escapeHtml(car.name)}</h3></div><strong>${formatUsd(car.price)}<small>/day</small></strong></div><a class="showroom-request" href="/cars/${car.slug}">View vehicle &amp; request dates</a></article>`).join("");
 }
 const guidePages = rentalGuides(activeInventory, { escapeHtml, formatUsd });
-writeFileSync(join(outDir, 'llms.txt'), businessSummary(guidePages));
+const brandLinks = [{ slug: 'lamborghini', name: 'Lamborghini' }, { slug: 'ferrari', name: 'Ferrari' }, ...brandPages];
 mkdirSync(join(outDir, "guides"), { recursive: true });
 for (const page of guidePages) {
   writeFileSync(join(outDir, `${page.path}.html`), styleEditorialGuide(pageShell({ ...page, schemaType: "Article", eyebrow: "Prestige Luxor rental guides" }),page,activeInventory,publicCarPicture));
@@ -918,7 +934,7 @@ const regionLinks = `<nav class="seo-delivery-nav" aria-label="Explore delivery 
   <div class="seo-delivery-heading"><p>KEEP EXPLORING</p><h2>Southern California delivery.</h2></div>
   <div class="seo-delivery-columns">
     <section class="seo-delivery-areas" aria-label="Delivery areas"><h3>Find your destination</h3><ul>${locationPages.map(page => `<li><a href="/locations/${page.slug}">${escapeHtml(page.area)}<span aria-hidden="true">↗</span></a></li>`).join("")}</ul></section>
-    <section aria-label="Car brands"><h3>Explore by make</h3><ul>${[{slug:'lamborghini',name:'Lamborghini'},{slug:'ferrari',name:'Ferrari'},...brandPages].map(page=>`<li><a href="/${page.slug}">${escapeHtml(page.name)}<span aria-hidden="true">↗</span></a></li>`).join('')}</ul></section>
+    <section aria-label="Car brands"><h3>Explore by make</h3><ul>${brandLinks.map(page=>`<li><a href="/${page.slug}">${escapeHtml(page.name)}<span aria-hidden="true">↗</span></a></li>`).join('')}</ul></section>
     <section class="seo-delivery-guides" aria-label="Rental guides"><h3>Plan your drive</h3><p>Rental pricing, vehicle comparisons, and delivery guides.</p><a href="/guides">Explore the guides <span aria-hidden="true">↗</span></a></section>
   </div>
 </nav>`;
@@ -1036,4 +1052,5 @@ for(const route of [...renderPaths,'quote','agreement']) {
 // A compiled vehicle shell supports active cars added after the last deployment.
 if (sitemapVehicles.length) cpSync(join(templateDir,'cars',sitemapVehicles[0].slug+'.html'),join(templateDir,'vehicle-template.html'));
 writeFileSync(join(templateDir,'seo-routes.json'),JSON.stringify({pages:sitemapPages,fleet:activeInventory.map(({slug,updated_at})=>({slug,updated_at}))}));
+writeFileSync(join(templateDir, 'llms.txt'), businessSummary({ guides: guidePages, locations: locationPages, brands: brandLinks }));
 renameSync(join(outDir,'sitemap.xml'),join(templateDir,'sitemap.xml'));
