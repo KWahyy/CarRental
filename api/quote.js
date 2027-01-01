@@ -1,3 +1,4 @@
+import quo from "./_quo.js";
 import { emailFrame, emailDetails, emailButton } from "./_email-template.js";
 import { sendBusinessEmail } from "./_email.js";
 import { db } from "./_invoice-core.js";
@@ -191,6 +192,7 @@ async function sendOwnerEmail(payload) {
 }
 
 export default async function handler(req, res) {
+  if (req.query?.integration === "quo") return quo(req, res);
   setCors(req, res);
   if (req.method === "OPTIONS") {
     return res.status(204).end();

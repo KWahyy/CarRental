@@ -835,6 +835,7 @@
     }
   },
   "rewrites": [
+    { "source": "/api/quo-webhook", "destination": "/api/quote?integration=quo" },
     {
       "source": "/api/chatgpt-feed",
       "destination": "/api/public-page?page=chatgpt-feed"
