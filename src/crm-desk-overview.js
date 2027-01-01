@@ -46,10 +46,13 @@ const modelKey = value => String(value || "").normalize("NFD").replace(/[\u0300-
 export function inquiryPhoto(lead, car, view) {
   if (lead.source !== "quo-sona" || vehiclePhotoSource(car)) return image(car,"inquiry-photo");
   const model = modelKey(lead.vehicle);
+  // The spoken model can omit the year, make and Spyder trim, even with no fleet cache.
+  if (/^(lamborghini)?huracanevo(spyder)?$/.test(model)) {
+    return image({image_url:"/assets/owned-fleet/huracan-evo/cover.jpg"},"inquiry-photo");
+  }
   const matches = model.length >= 4 ? [...view.carById.values()].filter(c =>
     modelKey(c.name).includes(model) && vehiclePhotoSource(c)) : [];
-  const representative = matches.length === 1 ? matches[0] :
-    matches.find(c => featuredRank(c) === 0 && /^(lamborghini)?huracanevo(spyder)?$/.test(model));
+  const representative = matches.length === 1 ? matches[0] : null;
   return representative ? image(representative,"inquiry-photo") :
     '<span class="inquiry-photo inquiry-phone-icon">'+icon("phone")+'</span>';
 }
@@ -193,7 +196,7 @@ export function bindOverview(root, initialView) {
     setContent(q("#inquiry-list"), ((state.allLeads ? filtered : filtered.slice(0,3)).map(lead=>{
       const source=acquisitionSource(lead), car=carFor(lead,view);
       const row = button(`data-desk-inquiry="${esc(lead.id)}" aria-haspopup="dialog"`,inquiryPhoto(lead,car,view)+`<span class="inquiry-copy"><span class="inquiry-top"><strong>${esc(compactPersonName(lead.name)||"Unnamed lead")}</strong><time datetime="${esc(lead.created_at||"")}">${esc(lead.created_at?(businessDay(lead.created_at)===businessDay()?clock.format(new Date(lead.created_at)):dayLabel(lead.created_at)):"")}</time></span>
-        <span class="inquiry-car">${esc(compactVehicleName(lead.vehicle,car)||"Vehicle not selected")}</span><span class="inquiry-meta">${esc([source?view.sourceLabel(source):"",lead.city||lead.location].filter(Boolean).join(" · "))}</span></span>`,"inquiry-row");
+        <span class="inquiry-car">${esc(compactVehicleName(lead.vehicle,car)||"Vehicle not selected")}</span><span class="inquiry-meta">${esc([lead.source==="quo-sona"?"Sona call":source?view.sourceLabel(source):"",lead.city||lead.location||(lead.source==="quo-sona" && lead.message?.match(/^Delivery city: (.+)$/m)?.[1])].filter(Boolean).join(" · "))}</span></span>`,"inquiry-row");
       const callback = callbackLink(lead);
       return callback ? '<div class="inquiry-call-row">'+row+callback+'</div>' : row;
     }).join("")||empty(incomplete?"Lead records could not be fully loaded.":state.leads==="all"?"No leads recorded.":state.leads==="new"?"No new leads.":"No contacted leads."))+

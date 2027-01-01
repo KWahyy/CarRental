@@ -635,23 +635,41 @@ dialog::backdrop{background:#16181388}
 @media(max-width:600px) {.owned-car,.financial-columns {grid-template-columns:1fr}.desk-report-body,.desk-operations-detail {gap:16px}.vehicle-performance-list article {flex-wrap:wrap}}
 
 .desk-overview {
-.inquiry-call-row { --photo-width: clamp(64px, 18%, 104px); }
-.inquiry-call-row .inquiry-row { padding-bottom: 0; }
+.inquiry-call-row {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.inquiry-call-row .inquiry-row { border: 0; padding: 2px 0; grid-template-columns: clamp(84px, 25%, 108px) minmax(0,1fr); }
+.inquiry-call-row .inquiry-photo { height: 62px; border-radius: 7px; }
+.inquiry-call-row .inquiry-meta { overflow-wrap: anywhere; }
 .inquiry-phone-icon { display: grid; place-items: center; color: var(--ink); }
 .inquiry-callback {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  margin-left: calc(var(--photo-width) + clamp(12px, 3%, 20px));
   min-height: 44px;
-  color: var(--ink);
-  font-size: 15px;
+  padding: 0 12px;
+  background: #e7eae0;
+  color: #28382b;
+  border-radius: 8px;
+  font-size: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-decoration: none;
 }
-.inquiry-callback:hover, .inquiry-callback:focus-visible { text-decoration: underline; }
-@container (max-width: 345px) {
-  .inquiry-callback { margin-left: 70px; }
+.inquiry-callback:hover { background: #dce2d4; }
+.inquiry-row:focus-visible, .inquiry-callback:focus-visible {
+  outline: 2px solid #52664c;
+  outline-offset: 1px;
+}
+@container (max-width: 480px) {
+  .inquiry-call-row .inquiry-row, .inquiry-callback { grid-column: 1 / -1; }
+  .inquiry-callback { margin-top: 8px; }
 }
 }

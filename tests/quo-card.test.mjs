@@ -14,3 +14,8 @@ test("spoken model uses a thumbnail without assigning a vehicle",()=>{
   assert.match(inquiryPhoto({...lead,vehicle:"Other"},null,view),/inquiry-phone-icon/);
   assert.equal(lead.vehicle_id,undefined);
 });
+test("Quo Huracan Evo has a photo before the fleet cache loads",()=>{
+  const empty={carById:new Map()};
+  assert.match(inquiryPhoto(lead,null,empty),/huracan-evo\/cover.jpg/);
+  assert.match(inquiryPhoto(lead,{image_url:"/exact.jpg"},empty),/exact.jpg/);
+});
