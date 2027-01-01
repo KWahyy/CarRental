@@ -77,9 +77,36 @@ function isUsefulPublicFact(value) {
   return Boolean(text) && !INTERNAL_COPY.test(text) && !text.includes("$") && text.length <= 130;
 }
 
+const rentalNotes = {
+  "bmw-m3-competition-xdrive-rental": "The BMW M3 Competition xDrive pairs a performance sedan’s acceleration with four doors. For a business trip that ends with a coastal drive, you can keep the same car for both.",
+  "cadillac-coupe-deville-convertible-rental": "The Cadillac Coupe DeVille Convertible has a long profile that works especially well in side-on wedding portraits. Allow room to open the doors and line up the car at the venue.",
+  "cadillac-escalade-esv-rental": "For a group arriving at LAX with checked bags, the extended Cadillac Escalade ESV is worth comparing with a standard SUV. Send your passenger and suitcase counts together so we can check the fit.",
+  "chevrolet-corvette-z06-rental": "The Corvette Z06 puts its engine behind the two seats. For an overnight trip along the Orange County coast, pack soft bags and check larger luggage dimensions before reserving.",
+  "chevrolet-impala-convertible-rental": "The Chevrolet Impala Convertible’s open cabin makes it a natural choice for sunset portraits. For a Huntington Beach shoot, plan a legal stopping spot with space for the full length of the car.",
+  "ferrari-296-gtb-rental": "The Ferrari 296 GTB brings a hybrid V6 to a two-seat coupe. Compare it with the 458 Italia if you’re choosing between the newer hybrid powertrain and a naturally aspirated V8.",
+  "ferrari-458-italia-rental": "The Ferrari 458 Italia is the choice for a naturally aspirated V8 and a fixed roof. For a weekend in Los Angeles, check the approach to steep hotel garages before planning your arrival.",
+  "ford-f-150-raptor-r-rental": "The Ford F-150 Raptor R is a wide, tall pickup. Check garage clearance and parking width at your destination, especially if you’re staying in downtown Los Angeles.",
+  "lamborghini-aventador-svj-rental": "The Aventador SVJ’s upward-opening doors need overhead clearance. For an event arrival, choose an open drop-off area and confirm access before scheduling delivery.",
+  "lamborghini-urus-performante-yellow-rental": "The yellow Urus Performante gives a group the presence of a bright Lamborghini with rear doors for easier access. For a photo shoot, check the current finish against your color palette with a walkaround video.",
+  "lamborghini-urus-widebody-rental": "The Urus Widebody stands out most from the front and rear. If your hotel uses narrow valet lanes, ask about clearance or arrange a nearby handoff with more room.",
+  "mclaren-720s-spider-black-rental": "The black McLaren 720S Spider lets you switch between an open coastal drive and a closed cabin for the freeway. For a trip for two, check bag sizes before planning an airport handoff.",
+  "mercedes-maybach-gls-600-grey-rental": "The grey Mercedes-Maybach GLS 600 suits a discreet hotel arrival. If rear passenger space matters more than a third row, compare its cabin layout with the Escalade ESV before booking.",
+  "mercedes-maybach-gls-600-tan-rental": "The tan Mercedes-Maybach GLS 600 is a warm-toned option for wedding photos. Request a daylight walkaround to see how the paint looks alongside your venue and floral colors.",
+  "mercedes-maybach-s580-rental": "The Mercedes-Maybach S580 is a low-profile sedan alternative to the GLS 600. For a Beverly Hills hotel stay, confirm the guest entrance and valet handoff time with the front desk.",
+  "porsche-911-carrera-cabriolet-rental": "The Porsche 911 Carrera Cabriolet is an open-top option for a Newport Beach weekend. Pack for the front luggage compartment and check the fit of larger bags before arrival.",
+  "range-rover-p400-se-rental": "The Range Rover P400 SE suits a trip split between city hotels and longer drives to Palm Springs. Include the return leg when comparing your planned distance with the mileage allowance.",
+  "rolls-royce-spectre-rental": "The Rolls-Royce Spectre is an electric coupe. For a multi-day rental, check overnight charging at your hotel and confirm the agreed return charge level before departure.",
+  "rolls-royce-wraith-rental": "The Rolls-Royce Wraith is a two-door grand tourer with rear-hinged doors. For a formal arrival, allow space beside the car so guests can step out comfortably."
+};
+
 export function publicVehicleSummary(vehicle) {
   const existing = cleanPublicText(vehicle?.summary);
-  if (existing && !INTERNAL_COPY.test(existing) && !/added to the .* showroom/i.test(existing)) return existing;
+  const note = rentalNotes[vehicle?.slug];
+  if (note && (!existing || existing.startsWith("Explore Southern California in the "))) return note;
+  if (existing && !INTERNAL_COPY.test(existing) && !/added to the .* showroom/i.test(existing)) {
+    const boilerplate = " Request your dates and delivery location; the exact vehicle and availability are confirmed with your quote.";
+    return note && existing.endsWith(boilerplate) ? existing.slice(0, -boilerplate.length) + " " + note : existing;
+  }
 
   const name = vehicleDisplayName(vehicle);
   const color = cleanPublicText(vehicle?.color);
