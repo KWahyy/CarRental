@@ -66,7 +66,7 @@ export function applySearchMetadata(document,{car,price}={}) {
  let faqs;
  if(car)faqs=vehicleFaqItems(car,usd);
  else faqs=[...document.querySelectorAll('main details')].map(el=>{const summary=el.querySelector('summary')?.cloneNode(true);summary?.querySelectorAll('span').forEach(s=>s.remove());return {question:summary?.textContent.trim(),answer:[...el.querySelectorAll('p')].map(p=>p.textContent.trim()).join(' ')};}).filter(f=>f.question&&f.answer);
- if(faqs?.length)graph.push({'@type':'FAQPage','@id':url+'#faq',mainEntity:faqs.map(f=>({'@type':'Question',name:f.question,acceptedAnswer:{'@type':'Answer',text:f.answer}}))});
+ if(faqs?.length)graph.push({'@type':'FAQPage','@id':url+'#faq',...(path==='/faq'?{url,inLanguage:'en-US'}:{}),mainEntity:faqs.map(f=>({'@type':'Question',name:f.question,acceptedAnswer:{'@type':'Answer',text:f.answer}}))});
  script(document,'search-entities',{'@graph':graph});
 }
 export function sitemapXml(pages,fleet) {
