@@ -1,15 +1,20 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { db } from "./_invoice-core.js";
 
+const businessLine = "+19496200024";
+
 export function rentalLead(event) {
   const { context: c, resource: r } = event?.data || {};
-  const numbers = c?.participants?.external;
+  // Quo may classify both the private Sona line and the caller as external.
+  const external = c?.participants?.external;
+  if (!Array.isArray(external)) return null;
+  const numbers = external.filter(number => number !== businessLine);
   if (event?.type !== "call.transcript.completed" || c?.phoneNumberId !== "PNu6eXDs0P" ||
-      !Array.isArray(numbers) || numbers.length !== 1 || !/^\+\d{8,15}$/.test(numbers[0]) ||
+      numbers.length !== 1 || !/^\+\d{8,15}$/.test(numbers[0]) ||
       !r?.callId || r.processingStatus !== "completed" || !Array.isArray(r.dialogue)) return null;
 
   // Only read the workspace side. Never persist the dialogue or caller's free-form speech.
-  const speech = r.dialogue.filter(d => d && (!d.identifier || d.identifier === "+19496200024" ||
+  const speech = r.dialogue.filter(d => d && (!d.identifier || d.identifier === businessLine ||
     /^sona$/i.test(d.identifier))).map(d => d.content).join(" ").replace(/\s+/g," ");
   if (!/virtual concierge/i.test(speech)) return null;
   const recap = speech.split(/\byour rental request\b/i);

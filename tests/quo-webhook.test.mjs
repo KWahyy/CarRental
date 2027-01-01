@@ -6,9 +6,9 @@ import quo from "../api/_quo.js";
 
 const recap = "Here's your rental request. Name: Sam Lee. Vehicle: 911. Rental dates: May 5 to May 7. Delivery city: Irvine. Is that correct?";
 const caller = "+19495550100";
-async function send(content, {line="PNu6eXDs0P", identifier=null, age=0, bad=false, fail=false}={}) {
+async function send(content, {line="PNu6eXDs0P", identifier=null, external=[caller], age=0, bad=false, fail=false}={}) {
   const raw = JSON.stringify({type:"call.transcript.completed",data:{
-    context:{phoneNumberId:line,participants:{external:[caller]}},
+    context:{phoneNumberId:line,participants:{external}},
     resource:{callId:"ACtest",processingStatus:"completed",dialogue:[
       {content:"I’m Sona, your virtual concierge."},{identifier:caller,content:"Private unrelated statement"},
       {identifier,content}]}}});
@@ -51,4 +51,15 @@ test("spoken labels and alternate callback survive a conversational readback",as
   assert.equal(row.name,"Sam Lee");
   assert.equal(row.phone,"+19495550101");
   assert.equal(row.vehicle,"911");
+});
+test("private Sona lines can include the business in external participants", async()=>{
+  const identifier = "+19496200024";
+  for (const external of [[identifier,caller],[caller,identifier]]) {
+    const {row}=await send(recap.replaceAll(":",","), {identifier,external});
+    assert.equal(row.phone, caller);
+    assert.equal(row.name, "Sam Lee");
+  }
+  for (const external of [[identifier],[identifier,caller,"+19495550102"]]) {
+    assert.equal((await send(recap,{identifier,external})).row,undefined);
+  }
 });
