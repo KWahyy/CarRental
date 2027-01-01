@@ -54,7 +54,7 @@
 /* Preserve the complete photograph instead of magnifying a cropped section. */
 .vehicle-page .vehicle-private-hero .vehicle-gallery-stage { background: #080808; }
 .vehicle-page .vehicle-private-hero .vehicle-gallery-stage img { object-fit: contain; }
-.vehicle-page .vehicle-private-hero .vehicle-gallery-stage img[data-gallery-crop="true"] { object-fit: cover; }
+
 @media (min-width: 901px) {
   .vehicle-page .vehicle-private-hero { grid-template-rows: clamp(500px, 43vw, 620px); }
 }
@@ -208,8 +208,8 @@
 .vehicle-page [data-gallery-dots] button {
   display: grid;
   place-items: center;
-  flex: 0 0 18px;
-  width: 18px;
+  flex: 0 0 26px;
+  width: 26px;
   height: 32px;
   min-height: 0;
   padding: 0;
@@ -563,7 +563,7 @@
 .vehicle-page .vehicle-private-faq summary { min-height: 74px; padding: 18px 0; font-size: 15px; font-weight: 500; line-height: 1.5; }
 .vehicle-page .vehicle-private-faq details p { font-size: 14px; line-height: 1.8; color: #605e57; }
 .vehicle-page .vehicle-private-faq details,.vehicle-page .vehicle-private-faq-list { border-color: #1112; }
-.vehicle-page .vehicle-trip-planning { margin: 32px 0 0; padding: 28px 0; border-block: 1px solid #1112; }
+.vehicle-page .vehicle-trip-planning { margin: 32px 0 0; padding: clamp(24px, 4vw, 56px); background: #232c24; color: #faf7ef; }
 .vehicle-page .vehicle-trip-planning :is(p,a) { font-size: 14px; line-height: 1.8; }
 .vehicle-page .vehicle-private-page .vehicle-product-related { padding: 64px max(5vw,24px); }
 .vehicle-page .vehicle-product-related .section-heading { gap: 16px 32px; margin-bottom: 30px; padding-bottom: 24px; border-color: #ffffff18; }
@@ -686,3 +686,9 @@
   .vehicle-page .vehicle-private-page .vehicle-private-faq summary span::after {transition:transform .18s ease}
 }
 @media(min-width:901px){.vehicle-page .vehicle-private-page .vehicle-private-faq details p {padding-left:84px}}
+
+.vehicle-page .vehicle-trip-planning > .eyebrow { color:#ddc99e; font-size:11px; letter-spacing:.14em; margin-bottom:12px }
+.vehicle-page .vehicle-trip-planning .rental-planning-columns p { color:#dedfd8; margin:0 }
+.vehicle-page .vehicle-trip-planning .rental-planning-links { display:flex; flex-wrap:wrap; gap:10px 24px; margin:28px 0 18px; padding-top:20px; border-top:1px solid #ffffff30 }
+.vehicle-page .vehicle-trip-planning .rental-planning-links a { text-decoration:underline; text-decoration-color:#dbc29388; text-underline-offset:5px }
+.vehicle-page .vehicle-trip-planning > a { display:inline-flex; align-items:center; min-height:46px; padding:8px 18px; color:#232c24; background:#f6f1e6; font-weight:600; border-radius:4px }

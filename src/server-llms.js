@@ -30,6 +30,9 @@ export function vehicleDirectory(fleet) {
       seatsForVehicle(car),
       miles && `${miles} miles/day included`,
       partner ? `$${partner.extra}/mile extra` : `${additionalMileageRate} extra`,
+      !miles && 'confirm included mileage',
+      partner ? 'security deposit ' + partner.deposit : 'security deposit from $1,000',
+      'date availability by request',
     ].filter(Boolean);
     rows.set(slug, { model, line: `- [${title}](${SITE_URL}/cars/${slug}): ${details.join(', ')}.` });
   }
@@ -39,6 +42,8 @@ export function vehicleDirectory(fleet) {
   );
   return `
 ## Vehicle listings
+
+Inventory retrieved (UTC): ${new Date().toISOString()}. ${entries.length} active listings. This time refers to fleet data, not a check of booked dates.
 
 Standard starting rates in USD before promotions. Check each vehicle page for photos, current offers and terms. Confirm any unlisted mileage allowance with the rental team.
 

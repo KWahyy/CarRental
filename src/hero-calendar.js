@@ -84,7 +84,7 @@ export function enhanceDatePicker(input) {
     days.setAttribute('aria-label',title.textContent);
     const first = new Date(month.getFullYear(),month.getMonth(),1,12);
     const last = new Date(month.getFullYear(),month.getMonth()+1,0,12).getDate();
-    for (let cell = 0; cell < 42; cell++) {
+    for (let cell = 0; cell < first.getDay() + last; cell++) {
       const day = cell - first.getDay() + 1;
       if (day < 1 || day > last) { const blank=document.createElement('span'); blank.setAttribute('aria-hidden','true'); days.append(blank); continue; }
       const date = new Date(month.getFullYear(),month.getMonth(),day,12), value = localDate(date);

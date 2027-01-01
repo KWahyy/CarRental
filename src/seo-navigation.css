@@ -54,3 +54,8 @@ body .seo-delivery-guides > a { color: #58442f; border-bottom: 1px solid #8b7254
 .rental-trip-banner span { flex:1 1 300px; color:#bfbab0; }
 .rental-trip-banner a { color:#f4f1e9; text-underline-offset:4px; }
 .rental-trip-note { font-size:13px; line-height:1.6; margin:0 0 18px; }
+main .local-picks{display:grid;grid-template-columns:1fr 1fr;gap:4vw;background:#20251f;color:#faf6ed;padding:clamp(32px,6vw,102px) 7vw}
+main .local-picks h2{font:400 clamp(34px,4vw,68px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:0;color:inherit}
+main .local-picks p{font:400 16px/1.6 system-ui;color:#e0ded5;margin:0 0 20px}
+main .local-picks a{display:block;padding:16px 0;border-top:1px solid #ffffff45;color:#edd6aa;font:500 16px/1.4 system-ui}
+@media(max-width:740px){main .local-picks{grid-template-columns:1fr;gap:26px}}

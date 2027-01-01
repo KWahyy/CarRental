@@ -28,6 +28,13 @@ export function applySiteChrome(document,{path='/',year=2026}={}) {
  const footer=`<footer class="site-footer shared-site-footer"><div class="footer-main"><a class="brand footer-brand" href="/" aria-label="Prestige Luxor home"><span class="footer-logo-frame"><img class="brand-logo-wide" src="/assets/prestige-luxor-logo-light.png" alt="Prestige Luxor" width="1684" height="315" loading="lazy" /></span></a><p>A private automotive concierge for clients who expect discretion, precision, and presence.</p><div class="footer-contact"><a href="tel:+19496200024">Call (949) 620-0024</a><a href="sms:+19496200024">Text concierge</a><a href="mailto:Contact@prestigeluxor.com">Email</a></div></div><div class="footer-columns">${footerGroups.map(([label,items])=>`<nav class="footer-links" aria-label="Footer ${label.toLowerCase()}"><h3>${label}</h3>${links(items,path)}</nav>`).join('')}</div><div class="footer-bottom"><span>© ${year} Prestige Luxor. All rights reserved.</span><span>Rental approval required. Rates subject to availability.</span></div></footer>`;
  document.querySelectorAll('body > header,[data-mobile-menu],body > footer').forEach(node=>node.remove());
  document.body.insertAdjacentHTML('afterbegin',header+mobile);
+ const main=document.querySelector('main');
+ if (!main.id) main.id='main-content';
+ const skip=document.querySelector('a.skip-link') || document.createElement('a');
+ skip.className='skip-link';
+ skip.setAttribute('href','#'+main.id);
+ skip.textContent='Skip to content';
+ document.body.prepend(skip);
  document.body.insertAdjacentHTML('beforeend',footer);
  if(!document.querySelector('[data-call-prompt]')) {
   document.body.insertAdjacentHTML('beforeend', `<dialog class="call-prompt" data-call-prompt aria-labelledby="call-prompt-title" aria-describedby="call-prompt-copy" hidden>

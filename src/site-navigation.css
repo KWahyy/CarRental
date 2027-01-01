@@ -106,55 +106,105 @@ body .site-date-control:focus-within .site-date-placeholder { display:none; }
 }
 
 /* Inline trip picker */
-body form .trip-calendar {color:#24261f;font:14px/1.4 Arial,sans-serif;text-align:left;letter-spacing:normal;text-transform:none}
-body form .trip-month,body form .trip-key {display:flex;align-items:center;justify-content:space-between}
-body form .trip-month strong {font:400 21px Georgia,serif;letter-spacing:-.4px}
-body form .trip-calendar button {background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;margin:0;min-width:0;min-height:0;letter-spacing:normal;text-transform:none}
-body form .trip-month button {width:38px;height:38px;border:1px solid #dcd8cc;border-radius:5px;font-size:21px}
-body form .trip-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
-body form .trip-grid span {font-size:11px;color:#75756a;font-weight:600;padding:10px 0 5px}
-body form .trip-days button {height:42px;border-radius:5px;font-size:15px;font-weight:500;position:relative}
-body form .trip-calendar button:disabled {color:#aaa99e;cursor:default}
-body form .trip-calendar button:focus-visible {outline:2px solid #8b7955;outline-offset:-2px}
-body form .trip-calendar button:is([aria-current],:enabled:hover) {background:#f3f0e9}
-body form .trip-days button.between {background:#e8ebe3;color:#252c26;border-radius:4px}
-body form .trip-days button[aria-pressed=true] {background:#252c26;color:#fffefa}
-body form .trip-key {justify-content:flex-start;gap:15px;min-height:32px;color:#525747;font-size:12px;margin-top:4px}
-body form .trip-key span {display:flex;align-items:center;gap:5px}
-body form .trip-key span::before {content:"";width:12px;height:12px;background:#252c26;border-radius:3px}
-body form .trip-key span+span::before {background:#ded9cd}
-body form .trip-key button {margin-left:auto;text-decoration:underline;padding:7px}
-body form .trip-calendar p {font:13px/1.45 Arial,sans-serif;color:#525747;margin:2px 0 0}
+/* The form supplies the palette. Calendar children size against the actual column. */
+body {
+ --cal-paper:#fffefa;--cal-ink:#24261f;--cal-muted:#525747;--cal-dim:#aaa99e;--cal-line:#ded9cd;
+ --cal-pick:#252c26;--cal-hover:#f3f0e9;--cal-range:#e8ebe3;--cal-ring:#907741;
+ --cal-heading:400 clamp(17px,7cqi,22px)/1.2 Georgia,serif;
+ --cal-round:5px;--cal-frame:12px;--cal-pad:12px;--cal-day:clamp(42px,14cqi,52px)
+}
+body :is(.lambo-lead-form,.availability-form,.wedding-form,.location-quote-form){
+ --cal-paper:#171717;--cal-ink:#faf7ef;--cal-muted:#d1cdc2;--cal-dim:#85847e;--cal-line:#484742;
+ --cal-pick:#ecd7a8;--cal-hover:#383731;--cal-range:#494339;--cal-ring:#f5dc95;
+ --cal-round:3px;--cal-frame:4px;--cal-pad:clamp(10px,1.15vw,18px);
+}
+body .lambo-lead-form{
+ --cal-paper:#101010;--cal-heading:600 clamp(15px,5.6cqi,19px)/1.2 "Helvetica Neue",Arial,sans-serif;
+ --cal-pad:10px;--cal-day:clamp(40px,14cqi,46px);--cal-frame:2px;
+}
+body.edition-ferrari .lambo-lead-form{--cal-pick:#f2c6b5;--cal-range:#493230;--cal-heading:italic 400 clamp(18px,7cqi,22px)/1.2 Georgia,serif}
+body .availability-form{--cal-pick:#f1ede4;--cal-range:#393a36;--cal-frame:8px;--cal-day:clamp(40px,12cqi,46px)}
+body .wedding-form{
+ --cal-paper:#151412;--cal-pick:#f1dfbe;--cal-line:#51483b;--cal-round:50%;
+ --cal-heading:italic 400 clamp(19px,7.5cqi,29px)/1.2 Georgia,serif;--cal-width:490px;
+ --cal-frame:0;--cal-pad:clamp(12px,2vw,28px);--cal-day:clamp(44px,14cqi,58px)
+}
+body .wedding-form .trip-calendar .trip-days button:not(.between){max-width:var(--cal-day);justify-self:center}
+body .wedding-form .trip-calendar .trip-days .between{border-radius:0}
+body .location-quote-form{--cal-frame:6px;--cal-day:clamp(42px,13cqi,51px);--cal-width:490px}
+body.destination-la .location-quote-form{--cal-paper:#182023;--cal-line:#465357;--cal-range:#38494c}
+body.destination-coast .location-quote-form{--cal-paper:#102f40;--cal-line:#416275;--cal-pick:#bce6eb;--cal-range:#275769;--cal-hover:#20485d;--cal-round:10px}
+body.destination-desert .location-quote-form{--cal-paper:#303e34;--cal-line:#697566;--cal-pick:#f4d4ac;--cal-range:#576449;--cal-hover:#4d5a49;--cal-round:8px}
+body.oc-location-page .location-quote-form{--cal-paper:#20221d;--cal-pick:#e4d2a9;--cal-line:#4a4e40}
+body :is([data-location-slug^="sna"],[data-location-slug^="lax"]){--cal-heading:600 clamp(16px,5cqi,20px)/1.2 Arial,sans-serif;--cal-pick:#dce5eb;--cal-range:#36434a;--cal-day:clamp(42px,12cqi,46px)}
+body [data-location-slug^="beverly"]{--cal-pick:#f3ddc8;--cal-round:12px;--cal-line:#564737}
+body [data-location-slug^="riverside"]{--cal-pick:#edd3ac;--cal-range:#493d30}
+body:is(.irvine-page,.newport-page) .location-quote-form{
+ --cal-paper:#f7f8f4;--cal-ink:#1c3026;--cal-muted:#495b51;--cal-dim:#91988f;--cal-line:#cad2c6;
+ --cal-pick:#243b31;--cal-hover:#edf0e9;--cal-range:#dbe6db;--cal-ring:#5f795f;--cal-round:6px
+}
+body.newport-page .location-quote-form{--cal-paper:#f6f9fa;--cal-pick:#213e4b;--cal-line:#cedbe0;--cal-range:#dcebed;--cal-frame:12px}
+body .reservation-form{--cal-pad:10px;--cal-frame:6px}
+body .hero-calendar{--cal-day:clamp(38px,13cqi,44px);--cal-paper:#191a18;--cal-ink:#f9f6ed;--cal-line:#514e46;--cal-muted:#ddd7c8;--cal-pick:#f2e1bd;--cal-hover:#403d35}
+body .booking-page-layout{--cal-day:clamp(44px,13cqi,52px);--cal-pad:clamp(10px,1.5vw,22px)}
+body #reserve-dates{--cal-day:clamp(42px,14cqi,48px)}
+body[data-vehicle-edition="touring"] #reserve-dates{--cal-pick:#19393a;--cal-range:#d9e7e5}
+body[data-vehicle-edition="heritage"] #reserve-dates{--cal-pick:#483124;--cal-range:#efe1d2}
+body[data-vehicle-edition="sport"] #reserve-dates{--cal-round:3px;--cal-heading:600 clamp(16px,6cqi,21px)/1.2 Arial,sans-serif}
 
 body form label.calendar-source[hidden],body form .trip-calendar [hidden]{display:none!important}
-body form .trip-calendar {grid-column:1/-1;width:100%;max-width:440px;min-width:0;justify-self:center;box-sizing:border-box;background:#fffefa;border-radius:10px}
-body form:not(.reservation-form) .trip-calendar {padding:14px;border:1px solid #ded9cd}
-body form .trip-calendar button {display:grid;place-items:center;width:auto;height:auto;box-shadow:none;line-height:1}
-body form .trip-calendar .trip-days button {width:100%;height:42px}
-body form .trip-calendar .trip-month button {width:38px;height:38px}
-body form .trip-calendar .trip-month strong {color:#24261f;font:400 21px Georgia,serif;letter-spacing:-.4px;text-transform:none}
-body form .trip-calendar .trip-key span {font:12px Arial,sans-serif;letter-spacing:normal;text-transform:none;color:#525747}
-body form .trip-calendar .trip-key button {padding:9px 0;font-size:12px}
-body form .trip-calendar .trip-grid span {font:600 11px Arial,sans-serif;letter-spacing:normal;color:#75756a}
-body form .trip-calendar .trip-key span::before {display:block}
-body form .trip-calendar p[role=status] {font:13px/1.45 Arial,sans-serif;letter-spacing:normal;text-transform:none;color:#525747}
-body form .trip-calendar .trip-days button[aria-pressed=true] {background:#252c26;color:#fffefa}
-body .hero-calendar {background:#fffefa;color:#24261f;border-color:#ded9cd;box-shadow:0 15px 40px #15191533}
-body .hero-calendar-header strong {font:400 21px Georgia,serif}
-body .hero-calendar-header button {border:1px solid #dcd8cc}
-body .hero-calendar button {color:#252c26;border-radius:5px}
-body .hero-calendar button:disabled {color:#aaa99e}
-body .hero-calendar button:is([aria-current=date],:hover:not(:disabled),:focus-visible) {color:#252c26;background:#f3f0e9}
-body .hero-calendar button[aria-pressed=true],body .hero-calendar button[aria-pressed=true]:hover {background:#252c26;color:#fffefa}
-body .hero-calendar-weekdays,body .hero-calendar-hint {color:#68685e;border-color:#ded9cd}
-
-body form.location-quote-form .trip-calendar button {margin:0;min-height:0}
-body form.location-quote-form .trip-calendar .trip-grid {gap:0}
+body form .trip-calendar,body .hero-calendar{
+  box-sizing:border-box;background:var(--cal-paper);border:1px solid var(--cal-line);border-radius:var(--cal-frame);
+  color:var(--cal-ink);font:14px/1.4 Arial,sans-serif;text-align:left;letter-spacing:normal;text-transform:none;
+  padding:var(--cal-pad);container-type:inline-size;
+}
+body form .trip-calendar{grid-column:1/-1;min-width:0;width:100%;justify-self:stretch}
+body form .trip-calendar > :is(.trip-month,.trip-grid,.trip-key,p[role=status]){max-width:var(--cal-width,100%);margin-inline:auto}
+body .hero-calendar{width:min(374px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 15px 40px #15191533}
+body form .trip-calendar .trip-month,body .hero-calendar-header{
+ display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:0;margin:0
+}
+body form .trip-calendar .trip-month strong,body .hero-calendar-header strong{
+ color:var(--cal-ink);font:var(--cal-heading);letter-spacing:-.4px;text-align:center;text-transform:none
+}
+body form .trip-calendar :is(.trip-grid,.trip-month,.trip-key) button,body .hero-calendar button{
+ appearance:none;display:grid;place-items:center;color:var(--cal-ink);cursor:pointer;background:none;border:0;
+ font:500 clamp(14px,4.8cqi,16px)/1 Arial,sans-serif;letter-spacing:normal;text-transform:none;min-width:0;
+ width:100%;height:var(--cal-day);min-height:0;padding:0;margin:0;border-radius:var(--cal-round);box-shadow:none;touch-action:manipulation
+}
+body form .trip-calendar .trip-month button,body .hero-calendar .hero-calendar-header button{
+ border:1px solid var(--cal-line);font-size:22px;width:44px;height:44px
+}
+body form .trip-calendar .trip-grid,body .hero-calendar-weekdays,body .hero-calendar-days{
+ display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;text-align:center;margin:0
+}
+body form .trip-calendar .trip-grid span,body .hero-calendar-weekdays span{
+ font:600 11px/1.4 Arial,sans-serif;color:var(--cal-muted);letter-spacing:normal;padding:10px 0 5px;text-transform:uppercase
+}
+body form .trip-calendar :is(.trip-days,.trip-month) button:disabled,body .hero-calendar button:disabled{color:var(--cal-dim);cursor:default}
+body form .trip-calendar :is(.trip-days,.trip-month,.trip-key) button:focus-visible,body .hero-calendar button:focus-visible{outline:2px solid var(--cal-ring);outline-offset:-3px}
+body form .trip-calendar .trip-days button[aria-current=date],body .hero-calendar button[aria-current=date]{background:var(--cal-hover);text-decoration:none}
+@media(hover:hover){
+ body form .trip-calendar :is(.trip-days,.trip-month) button:enabled:hover,body .hero-calendar button:enabled:hover{background:var(--cal-hover);color:var(--cal-ink)}
+}
+body form .trip-calendar .trip-days button.between{background:var(--cal-range);color:var(--cal-ink)}
+body form .trip-calendar .trip-days button[aria-pressed=true]:enabled,body .hero-calendar button[aria-pressed=true]:enabled{background:var(--cal-pick);color:var(--cal-on,var(--cal-paper))}
+body form .trip-calendar .trip-key,body .hero-calendar-hint{
+ border-top:1px solid var(--cal-line);padding-top:8px;margin:10px 0 0;color:var(--cal-muted);font:14px/1.45 Arial,sans-serif
+}
+body form .trip-calendar .trip-key{display:flex;align-items:center;gap:clamp(6px,3cqi,14px);min-height:44px;flex-wrap:wrap}
+body form .trip-calendar .trip-key span{display:flex;align-items:center;gap:5px;font:12px Arial,sans-serif;letter-spacing:normal;text-transform:none;color:var(--cal-muted)}
+body form .trip-calendar .trip-key span::before{content:"";width:11px;height:11px;background:var(--cal-pick);border-radius:3px}
+body form .trip-calendar .trip-key span+span::before{background:var(--cal-line)}
+body form .trip-calendar .trip-key button{width:auto;min-width:40px;margin-left:auto;height:36px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+body form .trip-calendar p[role=status]{font:14px/1.45 Arial,sans-serif;letter-spacing:normal;text-transform:none;color:var(--cal-muted);margin:0}
 @media(max-width:480px){
-  body.site-theme .location-quote-section:has(.trip-calendar){padding-inline:0}
-  body form.location-quote-form .trip-calendar{padding:8px}
-  body form .trip-calendar .trip-key{gap:9px;flex-wrap:wrap}
-  body form .trip-calendar .trip-month strong{font-size:18px}
+ body.site-theme .location-quote-section:has(.trip-calendar){padding-inline:0}
+}
+@media(max-width:360px){
+ body form .trip-calendar{padding-inline:6px}
+ body.site-theme.irvine-page .location-quote-section:has(.trip-calendar) .location-quote-form{padding-inline:10px}
+ body.site-theme.irvine-page .irv-main:has(.trip-calendar){padding-inline:14px}
 }
 .booking-launch form {margin-top:18px;max-width:440px}
 
@@ -179,3 +229,42 @@ body main :is(.faq-category-questions,.location-faq-list,.campaign-faq-list,.hp-
 @media(prefers-reduced-motion:no-preference){
   body main :is(.faq-category-questions,.location-faq-list,.campaign-faq-list,.hp-terms) details > summary::after {transition:background-size .18s,background-color .18s,color .18s}
 }
+
+/* Keep the first keyboard stop above fixed navigation. */
+body > a.skip-link{position:fixed;z-index:9999;top:8px;left:8px;transform:translateY(-160%);background:#fffefa;color:#191c18;padding:14px}
+body > a.skip-link:focus{transform:none;outline:3px solid #b79c66}
+
+/* Contrast for small print on each public surface. */
+body.home-page #shop-brand-title{color:#f3efe7}
+body.home-page :is([data-reservation-eyebrow],.reservation-steps li:not([aria-current]),.reservation-steps li:not([aria-current]) span,.customer-satisfaction-head .quote-kicker,.delivery-editorial-copy .quote-kicker,.delivery-custom-note,.delivery-number,.delivery-destination-name span){color:#57574e;opacity:1}
+body.fleet-page .showroom-card .showroom-card-body strong small{color:#b9b7ae;opacity:1}
+body .seo-copy .mile-estimate label{color:#f8f5ed}
+body.lamborghini-page[data-premium-layout] .lambo-card-body > div > span{color:#5d584e;opacity:1}
+body.lamborghini-page[data-premium-layout] .lambo-process-steps li > span{color:#bcb6a6;opacity:1}
+body.luxor-edition.edition-event .seo-copy .occasion-picks .edition-quote,
+body.luxor-edition.edition-event .seo-copy .edition-quote a{color:#484b42;opacity:1}
+body.site-theme .partner-private-steps li > span,
+body.site-theme .partner-private-review-note > span{color:#554e42;opacity:1}
+body.site-theme .partner-private-standard .partner-private-standard-copy :is(h2,p,a),
+body.site-theme .partner-private-standards article > span,
+body.site-theme [data-partner-status],body.site-theme [data-wedding-status]{color:#eee8db;opacity:1}
+body.wedding-page.site-theme :is(.wedding-reasons-head > p,.wedding-fleet-showcase-head > div > p,.wedding-packages-head > div > p,.wedding-package-number,.wedding-package-label,.wedding-package footer p,.wedding-package footer p span,.wedding-addons-title > p,.wedding-addons li > span,.wedding-arrival-kicker){color:#5e5648;opacity:1}
+body.oc-location-page .oc-showroom-card-copy > div > span{color:#59564e}
+body.oc-location-page main p a{text-decoration:underline;text-underline-offset:3px}
+body.newport-page .location-faq .location-section-heading > div > p{color:#454e51}
+body.site-theme.irvine-page .irv-main :is(.irv-intro,.irv-process,.irv-nearby,#irvine-cars) :is(.irv-fine,.irv-kicker){color:#515a48}
+body.site-theme.destination-page :is(.destination-car-copy p,.destination-fleet-note,.destination-closing .destination-kicker){color:#534e43}
+body.site-theme.destination-desert .destination-story :is(p,p a){color:#474638}
+body.vehicle-page #vehicle-main .vehicle-mobile-specs > div > span,
+body.vehicle-page #vehicle-main .vehicle-private-overview header .eyebrow{color:#57564d;opacity:1;font-size:11px}
+body.vehicle-page #vehicle-main .related-car .related-car-main small em{color:#b5b1a7;opacity:1}
+body #quote [data-reservation-eyebrow],body #quote .reservation-steps li:not([aria-current]){color:#625942}
+body.edition-fleet #main [data-active-filter],body.edition-fleet #main [data-fleet-filter-note],body.edition-fleet #main .showroom-card-title > span{color:#dbcfb7;opacity:1}
+body.lamborghini-page .lambo-card-body .lambo-card-price > span{color:#625b50}
+body.partner-private-page #main .partner-private-steps li > span,
+body.partner-private-page #main .partner-private-review-note > span{color:#544f45;opacity:1}
+body.partner-private-page #main .partner-private-standard-copy > p,
+body.partner-private-page #main .partner-private-standards article > span{color:#e8dfcf;opacity:1}
+body.wedding-page #wedding-service .wedding-reasons-grid article .wedding-reason-number{color:#60605b}
+body.wedding-page.site-theme .wedding-package--featured :is(.wedding-package-number,.wedding-package-label,footer p,footer p span){color:#e4d8c0}
+body.vehicle-page #vehicle-main .vehicle-private-faq header .eyebrow{color:#57564d;opacity:1}

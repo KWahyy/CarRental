@@ -4,6 +4,15 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    {"source": "/date-night-car-rental", "destination": "/date-night", "permanent": true},
+    {"source": "/business-travel-car-rental", "destination": "/business-travel", "permanent": true},
+    {"source": "/corporate-event-car-rental", "destination": "/corporate-events", "permanent": true},
+    {"source": "/ferrari-rental-los-angeles", "destination": "/ferrari-la", "permanent": true},
+    {"source": "/lamborghini-rental-los-angeles", "destination": "/lamborghini-la", "permanent": true},
+    {"source": "/sports-car-rental-san-diego", "destination": "/san-diego-sports-cars", "permanent": true},
+    {"source": "/guides/convertible-rentals-for-two", "destination": "/guides/convertibles", "permanent": true},
+    {"source": "/guides/luxury-suv-rentals-for-groups", "destination": "/guides/group-suvs", "permanent": true},
+    {"source": "/guides/exotic-car-rental-mileage", "destination": "/guides/mileage", "permanent": true},
     {
       "source": "/assets/prestige-luxor-search-preview.jpg",
       "destination": "/assets/prestige-luxor-ferrari-f8-preview.jpg",
@@ -75,12 +84,12 @@
     },
     {
       "source": "/cars/2016-ferrari-488-gtb",
-      "destination": "/fleet",
+      "destination": "/ferrari",
       "permanent": true
     },
     {
       "source": "/cars/2016-ferrari-488-gtb.html",
-      "destination": "/fleet",
+      "destination": "/ferrari",
       "permanent": true
     },
     {

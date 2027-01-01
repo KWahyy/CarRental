@@ -13,6 +13,16 @@ export function vehicleDisplayName(vehicle) {
   return String(vehicle?.name || "Vehicle").replace(/^\d{4}\s+/, "");
 }
 
+export function galleryDescription(vehicle, url, index) {
+  const name = vehicleDisplayName(vehicle);
+  const color = exteriorForVehicle(vehicle);
+  const label = color && !name.toLowerCase().includes(color.toLowerCase()) ? color + ' ' + name : name;
+  if (vehicle?.slug === '2022-lamborghini-huracan' && String(url).includes('/01-1784106393633-')) {
+    return 'Blue Lamborghini Huracán EVO Spyder with the top down at sunset';
+  }
+  return index === 0 ? label : label + ' — photo ' + (index + 1);
+}
+
 export function bodyTypeForVehicle(vehicle) {
   const label = vehicle?.categoryLabel || vehicle?.category_label || vehicle?.category || "";
   const joined = `${vehicle?.name || ""} ${label} ${vehicle?.summary || ""}`.toLowerCase();
@@ -145,6 +155,7 @@ export function publicVehicleTags(vehicle) {
 }
 
 export function luggageGuidance(vehicle) {
+  if (vehicle?.slug === '2022-lamborghini-huracan') return 'The front trunk holds 100 liters. Send the dimensions of hard cases so we can check the fit.';
   const body = bodyTypeForVehicle(vehicle);
   if (body === "SUV" || body === "Truck") return "Best for group luggage; send bag count and sizes for exact cargo confirmation.";
   if (body === "Sedan") return "Suitable for light-to-moderate luggage; confirm bag dimensions before delivery.";
@@ -163,6 +174,9 @@ export function recommendedUseLabel(vehicle) {
 }
 
 export function makePageLink(vehicle) {
+  if (vehicle?.slug?.startsWith('mercedes-maybach-')) return { href: '/maybach', label: 'Compare Maybach sedans and SUVs' };
+  if (['mercedes-amg-g63-rental','mercedes-benz-brabus-g800-rental'].includes(vehicle?.slug)) return { href: '/g-wagon', label: 'Compare the G63 and Brabus G800' };
+  if (vehicle?.slug?.startsWith('mclaren-')) return { href: '/mclaren', label: 'Compare McLaren rentals' };
   const make = String(vehicle?.make || "");
   if (make.toLowerCase() === "lamborghini") return { href: "/lamborghini", label: "Explore Lamborghini rentals" };
   if (make.toLowerCase() === "ferrari") return { href: "/ferrari", label: "Explore Ferrari rentals" };
@@ -182,13 +196,26 @@ export const vehicleCityLinks = [
   { href: "/locations/newport-beach-exotic-car-rental", label: "Newport Beach" },
 ];
 
+export function huracanExample(car, formatPrice) {
+  const included = Number(String(car?.mileage || '').match(/^(\d+)\s*miles?\s*(?:\/|per)\s*day$/i)?.[1]);
+  if (!included || !(Number(car?.price)>0)) return 'Rates depend on your vehicle, dates and mileage. We confirm the total and any security deposit separately before booking.';
+  const over = Math.max(0, 125 - included);
+  const rate = partnerTerms(car.slug)?.extra ?? 5;
+  return `The blue 2022 Huracán EVO Spyder starts at ${formatPrice(car.price)} per day with ${included} miles included. ${over ? `For 125 miles, the extra ${over} miles at ${formatPrice(rate)} each add ${formatPrice(over * rate)}.` : 'A 125-mile trip is within that allowance.'} The starting subtotal is ${formatPrice(Number(car.price) + over * rate)} before delivery, taxes, fees and optional extras. The refundable security deposit is separate.`;
+}
+
 export function vehicleFaqItems(vehicle, formatPrice = (value) => `$${Number(value).toLocaleString("en-US")}`) {
   const name = vehicleDisplayName(vehicle);
   const price = formatPrice(vehicle?.price || 0);
   const partner = partnerTerms(vehicle?.slug);
   const mileage = vehicle?.mileage || "confirmed with the quote";
+  const allowance = String(mileage).match(/^([0-9]+)\s*miles?\s*(?:\/|per)\s*day$/i);
+  const extra = partner?.extra ?? 5;
+  const rateDetails = allowance
+    ? `The ${name} starts at ${price} per day with ${allowance[1]} miles included per day. Each additional mile costs ${formatPrice(extra)}.`
+    : `The ${name} starts at ${price} per day. Ask us to confirm the mileage allowance for your dates.`;
   const faqs = [
-    { question: `What is the starting price for the ${name}?`, answer: `The current starting rate is ${price} per day. Dates, rental length, delivery, mileage, add-ons, driver approval, and availability can change the final quote.` },
+    { question: `What is the starting price for the ${name}?`, answer: `${rateDetails} Delivery and add-ons can change the total. We confirm your rate and availability before booking.` },
     { question: `How many people and bags fit in the ${name}?`, answer: `This listing is configured for ${seatsForVehicle(vehicle)}. ${luggageGuidance(vehicle)}` },
     { question: `What are the driver and insurance requirements?`, answer: `The starting minimum driver age is 18, subject to approval for this specific vehicle. At least one year of driving experience, a valid driver’s license and proof of full-coverage auto insurance are required before confirmation.` },
     { question: `What mileage and security deposit apply?`, answer: `${mileage} is currently listed. Additional mileage is $${partner?.extra ?? 5} per mile. Refundable security-deposit holds start at ${partner?.deposit ?? '$1,000'}; the exact amount and release terms are disclosed before payment.` },
@@ -201,10 +228,14 @@ export function vehicleFaqItems(vehicle, formatPrice = (value) => `$${Number(val
       answer: `At ${formatPrice(vehicle.price)} per day, two days start at ${formatPrice(vehicle.price * 2)} before taxes, delivery and extras. We confirm the rate for your dates and any refundable deposit separately.`
     });
   }
+  if (vehicle.slug === '2022-lamborghini-huracan' && allowance && Number(vehicle.price)>0) {
+    faqs.splice(1, 0, {question: 'What does a 125-mile day cost?', answer: huracanExample(vehicle, formatPrice)});
+  }
   return faqs;
 }
 
 export function vehicleSeoTitle(vehicle) {
+  if (vehicle?.slug === 'mercedes-amg-g63-rental') return 'Mercedes-AMG G63 G-Wagon Rental in Orange County & LA | Prestige Luxor';
   if (vehicle?.slug === 'mclaren-750s-rental') return 'McLaren 750S Rental in LA & Orange County | Prestige Luxor';
   if (vehicle?.slug === '2022-lamborghini-huracan') {
     return `2022 ${vehicleDisplayName(vehicle)} Rental in Orange County | Prestige Luxor`;
@@ -253,7 +284,8 @@ export function vehicleSeoSectionMarkup(vehicle, {
       ${vehicleTripPlanningMarkup(vehicle, escapeHtml)}
       <nav class="vehicle-seo-links" aria-label="Related rental pages">
         <div><h3>Rental guides</h3><a href="/guides/exotic-car-rental-cost-southern-california">Compare rental prices</a>
-        <a href="/guides/choosing-exotic-car-rental">Choose a car for your trip</a>
+        <a href="/guides/mileage">Calculate extra mileage</a>
+        ${bodyTypeForVehicle(vehicle) === 'SUV' ? '<a href="/guides/group-suvs">Compare SUV seating</a>' : bodyTypeForVehicle(vehicle) === 'Convertible' || vehicle.slug === '2022-lamborghini-huracan' ? '<a href="/guides/convertibles">Choose a convertible for two</a>' : '<a href="/guides/choosing-exotic-car-rental">Choose a car for your trip</a>'}
         <a href="${escapeHtml(makeLink.href)}">${escapeHtml(makeLink.label)}</a>
         </div><div><h3>Explore by location</h3>
         ${vehicleCityLinks.map((link) => `<a href="${link.href}" aria-label="${escapeHtml(link.label)} exotic car rentals">${escapeHtml(link.label)}</a>`).join("")}</div>
@@ -271,7 +303,7 @@ const TRIP_PLANNING = {
   '2022-lamborghini-huracan': {
     heading: 'Plan a trip in this blue Huracán.',
     points: [
-      ['Passengers and luggage', 'This listing has two seats. Share the size of your bags before an airport pickup, and ask to see the usable luggage space with the roof in the position you plan to use.'],
+      ['Passengers and luggage', 'The two-seat 2022 Huracán EVO Spyder has a 100-liter front trunk. Pack light with a soft bag. Traveling with two hard cases? Send their dimensions for a fit check or request delivery after dropping them at your hotel.'],
       ['Your route and parking', 'For a Newport Beach stay or a Los Angeles event, send the delivery address and mention steep driveways or restricted parking. Confirm access and the return meeting point before booking.'],
       ['Rental length and total', 'Send pickup and return times, even for a one-day trip. Ask for the approved mileage allowance, excess-mile rate, deposit amount and any delivery charges in the final quote.'],
     ],
@@ -300,5 +332,5 @@ const TRIP_PLANNING = {
 export function vehicleTripPlanningMarkup(vehicle, escapeHtml = value => String(value ?? '')) {
   const plan = TRIP_PLANNING[vehicle?.slug] ?? tripFor(vehicle?.slug);
   if (!plan) return '';
-  return `<section class="rental-planning-section vehicle-trip-planning" data-trip-planning aria-labelledby="trip-planning-title"><p class="eyebrow">Before you choose your dates</p><h2 id="trip-planning-title">${escapeHtml(plan.heading)}</h2><div class="rental-planning-columns">${plan.points.map(([title,copy]) => `<div><h3>${escapeHtml(title)}</h3><p>${escapeHtml(copy)}</p></div>`).join('')}</div><p class="rental-planning-links">${plan.links.map(([href,label]) => `<a href="${href}">${escapeHtml(label)}</a>`).join(' · ')}</p><a href="#vehicle-request">Request this vehicle for your dates →</a></section>`;
+  return `<section class="rental-planning-section vehicle-trip-planning" data-trip-planning aria-labelledby="trip-planning-title"><p class="eyebrow">Before you choose your dates</p><h2 id="trip-planning-title">${escapeHtml(plan.heading)}</h2><div class="rental-planning-columns">${plan.points.map(([title,copy]) => `<div><h3>${escapeHtml(title)}</h3><p>${escapeHtml(copy)}</p></div>`).join('')}</div><p class="rental-planning-links">${plan.links.map(([href,label]) => `<a href="${href}">${escapeHtml(label)}</a>`).join('')}</p><a href="#vehicle-request">Request this vehicle for your dates →</a></section>`;
 }

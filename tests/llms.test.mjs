@@ -81,3 +81,14 @@ test('an inventory outage keeps the guide available without publishing stale pri
   assert.match(body, /\/fleet\)/);
   assert.doesNotMatch(body, /\/cars\/|\$[\d,]+\/day/);
 });
+
+test('directory covers public FAQ questions and distinguishes listings from date inventory', async () => {
+  const { parseHTML } = await import('linkedom');
+  const { document } = parseHTML(readFileSync('dist/faq.html','utf8'));
+  const text = readFileSync('server-pages/llms.txt','utf8');
+  const questions = [...document.querySelectorAll('details[data-faq-item] summary')];
+  assert.ok(questions.length >= 19);
+  for (const q of questions) assert.ok(text.includes(q.textContent.trim()), q.textContent);
+  assert.match(text, /no live calendar/);
+  assert.match(vehicleDirectory([partner]), /security deposit \$5,000, date availability by request/);
+});

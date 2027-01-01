@@ -7,8 +7,8 @@ const read = p => readFileSync(existsSync(`dist/${p}`) ? `dist/${p}` : `server-p
 const sitemap = read('sitemap.xml');
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
 for (const slug of ['san-diego-exotic-car-rental','palm-springs-exotic-car-rental']) assert(urls.includes(`https://www.prestigeluxor.com/locations/${slug}`), `Missing ${slug}`);
-for (const make of ['porsche','rolls-royce']) assert(urls.includes(`https://www.prestigeluxor.com/${make}`), `Missing ${make}`);
-for (const guide of ['guides', 'guides/lamborghini-rental-cost-southern-california', 'guides/lamborghini-huracan-vs-urus-rental', 'guides/exotic-car-delivery-hotels-airports']) assert(urls.includes(`https://www.prestigeluxor.com/${guide}`), `Missing ${guide}`);
+for (const make of ['date-night','business-travel','corporate-events','porsche','rolls-royce','g-wagon','maybach','mclaren']) assert(urls.includes(`https://www.prestigeluxor.com/${make}`), `Missing ${make}`);
+for (const guide of ['guides','guides/group-suvs','guides/convertibles','guides/mileage', 'guides/lamborghini-rental-cost-southern-california', 'guides/lamborghini-huracan-vs-urus-rental', 'guides/exotic-car-delivery-hotels-airports']) assert(urls.includes(`https://www.prestigeluxor.com/${guide}`), `Missing ${guide}`);
 for (const car of fleet) assert(read('fleet.html').includes(`href="/cars/${car.slug}"`), `Fleet HTML cannot link to ${car.slug}`);
 for (const url of urls) {
  const path = new URL(url).pathname;

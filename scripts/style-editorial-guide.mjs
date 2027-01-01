@@ -1,6 +1,9 @@
 import {parseHTML} from 'linkedom';
 
 const guidePhotos = {
+ 'group-suvs': [/escalade esv/i,/range rover/i],
+ 'convertibles': [/911.*cabriolet/i,/720s spider/i],
+ 'mileage': [/m3 competition xdrive/i,/escalade esv/i],
  'lamborghini-urus-vs-rolls-royce-cullinan': [/urus s/i,/cullinan/i],
  'ferrari-rental-cost-southern-california': [/ferrari roma/i,/ferrari f8/i],
  'lamborghini-rental-cost-southern-california': [/hurac[aá]n.*spyder/i,/urus s/i],
@@ -17,6 +20,11 @@ export function editorialCars(page, inventory) {
  const patterns=guidePhotos[page.path.split('/').at(-1)]||[];
  return [...new Set(patterns.map(pattern=>inventory.find(c=>pattern.test(c.name)&&(c.image_url||c.car_photos?.length))).filter(Boolean))];
 }
+function topic(path) {
+ if (/cost|mileage/.test(path)) return 'Rates & mileage';
+ if (/weekend|delivery|wedding|san-diego/.test(path)) return 'Trip planning';
+ return 'Choosing a car';
+}
 export function styleEditorialIndex(html, pages, inventory, picture) {
  const {document:d}=parseHTML(html);
  d.body.classList.add('editorial-guide','editorial-journal');
@@ -24,7 +32,32 @@ export function styleEditorialIndex(html, pages, inventory, picture) {
  d.querySelector('.seo-page-hero .eyebrow').textContent='THE PRESTIGE LUXOR JOURNAL';
  d.querySelector('.seo-page-actions')?.remove();
  const copy=d.querySelector('.seo-copy');copy.classList.add('journal-grid');
+ const chapters=new Map();
+ const contents=d.createElement('nav');
+ contents.className='journal-contents';
+ contents.setAttribute('aria-label','Guide topics');
+ copy.before(contents);
  [...copy.children].forEach((section,i)=>{
+  const name=topic(pages[i].path);
+  if(!chapters.has(name)){
+   const chapter=d.createElement('div');
+   chapter.className='journal-chapter';
+   chapter.id=name.split(' ')[0].toLowerCase();
+   const title=d.createElement('h2');
+   title.textContent=name;
+   const jump=d.createElement('a');jump.href='#'+chapter.id;jump.textContent=name+' ↓';
+   contents.append(jump);
+   chapter.append(title);copy.append(chapter);
+   chapters.set(name,chapter);
+  }
+  const chapter=chapters.get(name);
+  chapter.append(section);
+  const text=d.createElement('div');
+  text.append(...section.children);
+  const title=d.createElement('h3');
+  title.append(text.querySelector('h2 a'));
+  text.querySelector('h2').replaceWith(title);
+  section.append(text);
   const page=pages[i],photos=editorialCars(page,inventory);
   const car=photos[/vs-|convertible-or-suv/.test(page.path)&&photos.length>1?1:0];
   if(!car)return;
@@ -41,7 +74,7 @@ export function styleEditorialGuide(html, page, inventory, picture) {
  const css=d.createElement('link');css.rel='stylesheet';css.href='/src/editorial-guide.css';d.head.append(css);
  const hero=d.querySelector('.seo-page-hero');
  const back=d.createElement('a');back.className='editorial-back';back.href='/guides';back.textContent='Journal / Rental guides';hero.prepend(back);
- hero.querySelector('.eyebrow').textContent=comparison?'THE COMPARISON':'THE RENTAL GUIDE';
+ hero.querySelector('.eyebrow').textContent=topic(page.path);
  hero.querySelector('.seo-page-actions')?.remove();
  const minutes=Math.max(1,Math.ceil(d.querySelector('.seo-copy').textContent.split(/\s+/).length/220));
  const date=new Date(page.datePublished+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
@@ -51,7 +84,7 @@ export function styleEditorialGuide(html, page, inventory, picture) {
   f.innerHTML=picture(car,{alt:car.name,loading:lazy?'lazy':'eager'});
   const cap=d.createElement('figcaption');const a=d.createElement('a');a.href='/cars/'+car.slug;a.textContent=car.name+' — View vehicle ↗';cap.append(a);f.append(cap);return f;
  };
- if(cars.length){const gallery=d.createElement('div');gallery.className='editorial-cover'+(comparison?' editorial-cover-pair':'');gallery.append(figure(cars[0]));if(comparison&&cars[1])gallery.append(figure(cars[1]));hero.after(gallery);}
+ if(cars.length){const gallery=d.createElement('div');gallery.className='editorial-cover'+(comparison?' editorial-cover-pair':'');gallery.append(figure(cars[0]));if(comparison&&cars[1])gallery.append(figure(cars[1]));const spread=d.createElement('div');spread.className='journal-spread'+(comparison?' comparison':'');hero.before(spread);spread.append(hero,gallery);}
  const copy=d.querySelector('.seo-copy');
  const note=copy.querySelector('.guide-note');if(note)note.textContent='Your selected vehicle, dates and final total are confirmed by our team. Any rates shown are starting daily prices from our listed fleet.';
  const nextSteps = {
@@ -73,7 +106,15 @@ export function styleEditorialGuide(html, page, inventory, picture) {
  const nav=d.createElement('nav');nav.className='editorial-index';nav.setAttribute('aria-label','In this article');
  const label=d.createElement('p');label.textContent='IN THIS ARTICLE';nav.append(label);
  [...copy.querySelectorAll(':scope > section')].forEach((section,i)=>{section.id='article-section-'+(i+1);const title=section.querySelector('h2');if(!title)return;const a=d.createElement('a');a.href='#'+section.id;a.textContent=title.textContent;nav.append(a);});
- layout.append(nav,copy);
+ const fold=d.createElement('details');fold.className='editorial-fold';
+ const summary=d.createElement('summary');summary.textContent='In this article';
+ const links=nav.cloneNode(true);links.querySelector('p').remove();fold.append(summary,links);
+ layout.append(nav,fold,copy);
+ const related=copy.querySelector('section:last-of-type');
+ if(related?.querySelectorAll('li').length>=10)related.classList.add('journal-more');
+ for(const section of copy.querySelectorAll(':scope > section')){
+  if(section.querySelector('a.primary-button')) section.classList.add('journal-request');
+ }
  if(!comparison&&cars[1])copy.querySelectorAll(':scope > section')[2]?.after(figure(cars[1],true));
  const preferredSource = d.createElement('a');
  preferredSource.className = 'editorial-preferred-source';

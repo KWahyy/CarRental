@@ -80,10 +80,18 @@ export function cacheSafeFleetImageUrl(url, updatedAt = "") {
   }
 }
 
+const localGalleryCopies = new Map(Object.entries({
+  "https://vqkuggjlpmzqgyouaryt.supabase.co/storage/v1/object/public/fleet/2022-lamborghini-huracan/01-1784106393633-ChatGPT-Image-Jul-15-2026-01-59-45-AM.png": "/assets/owned-fleet/huracan-evo/01-1784106393633-ChatGPT-Image-Jul-15-2026-01-59-45-AM.png",
+  "https://vqkuggjlpmzqgyouaryt.supabase.co/storage/v1/object/public/fleet/2022-lamborghini-huracan/02-1784106394983-ChatGPT-Image-Jul-15-2026-02-05-43-AM.png": "/assets/owned-fleet/huracan-evo/02-1784106394983-ChatGPT-Image-Jul-15-2026-02-05-43-AM.png",
+  "https://vqkuggjlpmzqgyouaryt.supabase.co/storage/v1/object/public/fleet/2022-lamborghini-huracan/03-1784106419676-ChatGPT-Image-Jul-15-2026-02-06-47-AM.png": "/assets/owned-fleet/huracan-evo/03-1784106419676-ChatGPT-Image-Jul-15-2026-02-06-47-AM.png"
+}));
+
 export function optimizedFleetImageUrl(url, { width = 900, height = 675, quality = 78, updatedAt = "" } = {}) {
   const source = cacheSafeFleetImageUrl(url, updatedAt);
   if (!source) return source;
 
+  const localCopy = localGalleryCopies.get(source.split("?")[0]);
+  if (localCopy) return localCopy;
   const galleryKey = galleryAssets[source.split("?")[0]];
   if (galleryKey) return `/assets/vehicle-gallery/${galleryKey}-${width <= 400 ? "thumb" : width <= 1000 ? "view" : "large"}.webp`;
 
@@ -92,8 +100,11 @@ export function optimizedFleetImageUrl(url, { width = 900, height = 675, quality
       const parsed = new URL(source, (typeof window !== "undefined" ? window.location.origin : "https://www.prestigeluxor.com"));
       parsed.pathname = parsed.pathname.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/");
       parsed.searchParams.set("width", String(width));
-      parsed.searchParams.set("height", String(height));
-      parsed.searchParams.set("resize", "cover");
+      // A width-only gallery request preserves the original framing.
+      if (height) {
+        parsed.searchParams.set("height", String(height));
+        parsed.searchParams.set("resize", "cover");
+      }
       parsed.searchParams.set("quality", String(quality));
       return parsed.href;
     } catch {
@@ -132,7 +143,7 @@ const gallerySizes = "(max-width: 680px) calc(100vw - 42px), min(877px, calc(60v
 const galleryWidths = [400, 640, 768, 960, 1200, 1536];
 
 export function galleryImageSources(url, updatedAt = "") {
-  const options = { width: 1200, height: 825, quality: 82, updatedAt };
+  const options = { width: 1200, height: null, quality: 82, updatedAt };
   const { optimized, fallback } = fleetImageSources(url, options);
   const type = /\.webp(?:\?|$)/i.test(optimized) ? "image/webp" : "";
   if (!fallback.includes("/storage/v1/object/public/") || !optimized.includes("/storage/v1/render/image/public/")) {
@@ -140,8 +151,7 @@ export function galleryImageSources(url, updatedAt = "") {
   }
 
   const srcset = galleryWidths.map(width => {
-    const height = Math.round(width * options.height / options.width);
-    const candidate = optimizedFleetImageUrl(fallback, { ...options, width, height });
+    const candidate = optimizedFleetImageUrl(fallback, { ...options, width });
     return `${candidate} ${width}w`;
   }).join(", ");
   return { optimized, fallback, type, srcset, sizes: gallerySizes };

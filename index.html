@@ -78,7 +78,7 @@
             "name": "What do I need to rent an exotic car?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "You will need a valid driver's license, proof of active auto insurance, and an approved security deposit. Vehicle-specific eligibility requirements are reviewed before the reservation is confirmed."
+              "text": "Drivers must be at least 18 with a year of driving experience, a valid license and full-coverage insurance. Approval depends on the car. Ask us to confirm eligibility and the required security deposit for your dates."
             }
           },
           {
@@ -86,7 +86,7 @@
             "name": "How does vehicle delivery work?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Prestige Luxor is a delivery-only service with no customer-facing storefront. The team confirms an eligible Southern California delivery location, arrival window, and any delivery charge with you before booking."
+              "text": "We deliver by arrangement across Southern California. Flying into John Wayne Airport (SNA)? Send your flight number, arrival window and destination. We’ll confirm the meeting point and delivery fee before booking. Call if your flight changes. With two suitcases, consider delivery to your Newport Beach hotel after baggage drop. The 2022 Huracán EVO Spyder has a 100-liter front trunk. Send bag dimensions to check fit or ask about an SUV."
             }
           },
           {
@@ -94,7 +94,7 @@
             "name": "Do I need my own auto insurance?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Proof of active auto insurance is reviewed later during rental approval. You do not need to provide insurance details when submitting your reservation request."
+              "text": "We verify active full coverage before approval. On a family policy? Ask your insurer whether you’re listed as a driver and covered for the specific rental car. We review eligibility separately. You can request dates without submitting insurance documents."
             }
           },
           {
@@ -102,7 +102,7 @@
             "name": "What happens after I request a reservation?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "After you submit the vehicle, rental date, and contact information, the team checks current availability and follows up with pricing and approval steps. Response time can vary with demand and vehicle availability."
+              "text": "No payment is due to request dates. Our team checks availability and confirms the price and approval steps with you. Ask for the reservation payment and refundable security deposit separately. Your request alone does not confirm a booking."
             }
           },
           {
@@ -110,7 +110,7 @@
             "name": "Are the prices shown online the final rental price?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Online prices are starting daily rates. Your final rental price may change based on the vehicle, date, rental length, mileage allowance, delivery location, deposit, and selected add-ons."
+              "text": "No. For example, the blue 2022 Huracán EVO Spyder starts at $1,295 per day with 100 miles included. Drive 125 miles in one day and the extra 25 miles at $5 each add $125. That brings the starting subtotal to $1,420 before delivery, taxes, fees and optional extras. The security deposit is separate. We confirm your final price for your dates."
             }
           },
           {
@@ -186,12 +186,12 @@
         <div class="hero-content">
           <p class="hero-private-label">Exotic &amp; luxury rentals · OC &amp; LA</p>
           <h1 id="home-hero-title">Your next drive,<br class="hero-mobile-break" /> <em>delivered.</em></h1>
-          <p class="hero-copy"><strong>Book in minutes.</strong> Choose your car and dates.<span class="hero-delivery-copy"> We’ll arrange your Southern California delivery.</span></p>
+          <p class="hero-copy">Choose your dates. We’ll bring the car to you.</p>
           <form id="rental-search" class="hero-rental-search" data-hero-search action="/fleet" method="get" aria-label="Plan your car rental">
             <div class="hero-search-city"><span>Delivery city</span><select name="deliveryCity" aria-label="Delivery city" required><option value="Los Angeles">Los Angeles</option><option value="Palm Springs">Palm Springs</option><option value="Orange County">Orange County</option><option value="San Diego">San Diego</option></select></div>
             <label><span>Pickup</span><div class="hero-date-control"><input name="pickup" type="date" aria-label="Pickup date" data-empty required /><span class="hero-date-placeholder" aria-hidden="true">Select date</span></div></label>
             <label><span>Return</span><div class="hero-date-control"><input name="return" type="date" aria-label="Return date" data-empty required /><span class="hero-date-placeholder" aria-hidden="true">Select date</span></div></label>
-            <button type="submit">Book in minutes <span aria-hidden="true">↗</span></button>
+            <button type="submit">Find a car <span aria-hidden="true">↗</span></button>
           </form>
           <p class="hero-search-note">Request online. Our team confirms availability and the final price. <a href="/fleet">Just browsing? View the fleet.</a></p>
         </div>
@@ -279,6 +279,16 @@
         </div>
       </section>
 
+      <section class="occasion-index" aria-labelledby="occasion-title">
+        <div><p class="edition-label">By occasion</p><h2 id="occasion-title">What’s the <em>occasion?</em></h2>
+        <nav aria-label="Rentals by occasion">
+        <a href="/date-night"><span>Date night</span> <span aria-hidden="true">↗</span></a>
+        <a href="/wedding"><span>Wedding day</span> <span aria-hidden="true">↗</span></a>
+        <a href="/business-travel"><span>Business travel</span> <span aria-hidden="true">↗</span></a>
+        <a href="/corporate-events"><span>Corporate events</span> <span aria-hidden="true">↗</span></a>
+        </nav></div>
+        <figure aria-hidden="true"><img src="/assets/locations/orange-county-sunset.webp" alt="" loading="lazy"><img hidden src="/assets/optimized/wedding-rolls-arrival.webp" alt="" loading="lazy"><img hidden src="/assets/locations/newport-harbor-daylight.jpg" alt="" loading="lazy"><img hidden src="/assets/locations/los-angeles-sunset.webp" alt="" loading="lazy"></figure>
+      </section>
       <section class="customer-care" id="customer-care" aria-labelledby="customer-care-title">
         <div class="customer-care-inner">
           <div class="customer-care-copy">
@@ -510,23 +520,23 @@
         <div class="faq-home-list">
           <details name="rental-faq" open>
             <summary><span class="faq-index">01</span><span class="faq-question">What do I need to rent an exotic car?</span></summary>
-            <p>You will need a valid driver&apos;s license, proof of active auto insurance, and an approved security deposit. Vehicle-specific eligibility requirements are reviewed before your reservation is confirmed.</p>
+            <p>Drivers must be at least 18 with a year of driving experience, a valid license and full-coverage insurance. Approval depends on the car. Ask us to confirm eligibility and the required security deposit for your dates.</p>
           </details>
           <details name="rental-faq">
             <summary><span class="faq-index">02</span><span class="faq-question">How does vehicle delivery work?</span></summary>
-            <p>Prestige Luxor is a delivery-only service with no customer-facing storefront. We confirm an eligible Southern California delivery location, arrival window, and any delivery charge with you before booking.</p>
+            <p>We deliver by arrangement across Southern California. Flying into John Wayne Airport (SNA)? Send your flight number, arrival window and destination. We’ll confirm the meeting point and delivery fee before booking. Call if your flight changes. With two suitcases, consider delivery to your Newport Beach hotel after baggage drop. The 2022 Huracán EVO Spyder has a 100-liter front trunk. Send bag dimensions to check fit or ask about an SUV.</p>
           </details>
           <details name="rental-faq">
             <summary><span class="faq-index">03</span><span class="faq-question">Do I need my own auto insurance?</span></summary>
-            <p>Proof of active auto insurance is reviewed later during rental approval. You do not need to provide insurance details when submitting your reservation request.</p>
+            <p>We verify active full coverage before approval. On a family policy? Ask your insurer whether you’re listed as a driver and covered for the specific rental car. We review eligibility separately. You can request dates without submitting insurance documents.</p>
           </details>
           <details name="rental-faq">
             <summary><span class="faq-index">04</span><span class="faq-question">What happens after I request a reservation?</span></summary>
-            <p>You will see a request-received message. A team member will then contact you to confirm your car, dates, final price, and approval steps. Your reservation remains pending until we confirm it with you.</p>
+            <p>No payment is due to request dates. Our team checks availability and confirms the price and approval steps with you. Ask for the reservation payment and refundable security deposit separately. Your request alone does not confirm a booking.</p>
           </details>
           <details name="rental-faq">
             <summary><span class="faq-index">05</span><span class="faq-question">Are the prices shown online the final rental price?</span></summary>
-            <p>Online prices are starting daily rates. Your final rental price may change based on the vehicle, date, rental length, mileage allowance, delivery location, deposit, and selected add-ons.</p>
+            <p data-price-example>No. For example, the blue 2022 Huracán EVO Spyder starts at $1,295 per day with 100 miles included. Drive 125 miles in one day and the extra 25 miles at $5 each add $125. That brings the starting subtotal to $1,420 before delivery, taxes, fees and optional extras. The security deposit is separate. We confirm your final price for your dates.</p>
           </details>
           <details name="rental-faq">
             <summary><span class="faq-index">06</span><span class="faq-question">Can I add a photographer to my rental?</span></summary>

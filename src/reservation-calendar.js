@@ -18,7 +18,7 @@ export function mountCalendar(form, iso = localDay) {
       <strong aria-live="polite"></strong>
       <button type="button" aria-label="Next month">›</button>
     </div>
-    <div class="trip-grid" aria-hidden="true">${[...'SMTWTFS'].map(s=>'<span>'+s+'</span>').join('')}</div>
+    <div class="trip-grid" aria-hidden="true">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(s=>'<span>'+s+'</span>').join('')}</div>
     <div class="trip-grid trip-days"></div>
     <div class="trip-key"><span>Your dates</span><span>Unavailable</span><button type="button" hidden>Clear</button></div>
     <p role="status"></p>`;
@@ -77,7 +77,10 @@ export function mountCalendar(form, iso = localDay) {
     render();
   }
   restore();
-  window.addEventListener('pageshow',restore);
+  // Initial pageshow can arrive after the visitor has already changed months.
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) restore();
+  });
   form.addEventListener('reset',()=>queueMicrotask(restore));
   anchor.before(calendar);
   if(single) calendar.setAttribute('aria-label','Wedding date');

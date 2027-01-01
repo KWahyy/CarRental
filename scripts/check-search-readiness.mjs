@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {parseHTML} from 'linkedom';
 const base=process.env.AUDIT_BASE_URL||'http://127.0.0.1:8772';
-const output='output/seo/2026-10-09';await mkdir(output,{recursive:true});
+const output='output/seo/'+new Date().toISOString().slice(0,10);await mkdir(output,{recursive:true});
 const response=await fetch(base+'/sitemap.xml');assert.equal(response.status,200);
 const xml=await response.text(),urls=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
 assert.equal(new Set(urls).size,urls.length);assert(!urls.some(u=>/\/(admin|quote|agreement)(\/|$|\?)/.test(u)));

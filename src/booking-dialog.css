@@ -133,11 +133,6 @@ body[data-booking-page] main{padding-top:120px;}
 .booking-launch header {display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid #ded9cd;padding-bottom:18px}
 .booking-launch header h2 {margin:0;font:400 clamp(24px,1.85vw,30px)/1.2 Georgia,serif;letter-spacing:-.025em}
 .booking-launch header span {font:500 14px/1.5 Arial,sans-serif;color:#525747}
-.vehicle-private-information .booking-launch form .trip-calendar {border:0;padding:0;max-width:none}
-.booking-launch form .trip-calendar .trip-month button {width:44px;height:44px}
-.booking-launch form .trip-calendar .trip-days button {height:44px}
-.booking-launch form .trip-calendar .trip-key {border-top:1px solid #ded9cd;padding-top:10px;margin-top:12px}
-.booking-launch form .trip-calendar p[role=status] {font-size:14px}
 .vehicle-private-information .booking-launch a {border-radius:5px;background:#252c26;color:#fffefa;font-size:16px;min-height:54px;margin-top:18px}
 .vehicle-private-information .booking-launch a:hover {background:#39463c}
 .vehicle-private-information .booking-launch a:focus-visible {outline:3px solid #827047;outline-offset:3px}
@@ -172,12 +167,11 @@ body[data-booking-page] main{padding-top:120px;}
 #reserve-dates .reserve-dates-title {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px;margin:24px 0 12px;font:400 22px/1.2 Georgia,serif}
 #reserve-dates .reserve-dates-title span {font:13px Arial,sans-serif;color:#575c51}
 #reserve-dates form {margin:0}
-#reserve-dates form .trip-calendar {padding:12px 12px 6px;border:1px solid #ded9cd;border-radius:12px 12px 0 0;border-bottom:0}
+#reserve-dates form .trip-calendar {padding-bottom:6px;border-radius:12px 12px 0 0;border-bottom:0}
 #reserve-dates form + a {margin:0;background:#252c26;border:12px solid #fffefa;border-radius:0 0 12px 12px;box-shadow:0 1px 0 1px #ded9cd;min-height:74px}
 #reserve-dates form + a:hover {background:#39463c}
 #reserve-dates .reserve-note,.booking-page-layout form .reserved-dates {margin:18px 0 0;color:#55594f;font:14px/1.5 Arial,sans-serif}
 .booking-page-layout form .reserved-dates {margin:0;font-weight:600}
-@media(max-width:360px){#reserve-dates form .trip-calendar{padding-inline:5px}}
 
 .vehicle-private-overview .rental-prep {margin-top:28px;color:#252c26}
 .rental-prep h3 {margin:0 0 8px;font:400 26px/1.2 Georgia,serif;letter-spacing:-.025em}

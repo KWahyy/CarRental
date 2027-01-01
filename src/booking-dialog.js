@@ -8,6 +8,16 @@ export function initBookingDialog(car, doc = document) {
   destination.search = doc.defaultView.location.search;
   destination.searchParams.set('vehicle', car.slug);
   destination.searchParams.delete('preview');
+  if (!bookingPage && !destination.searchParams.has('city') && doc.referrer) {
+    const from = new URL(doc.referrer);
+    const cities = new Map([
+      ['/ferrari-la', 'Los Angeles'],
+      ['/lamborghini-la', 'Los Angeles'],
+      ['/san-diego-sports-cars', 'San Diego'],
+    ]);
+    const city = cities.get(from.pathname);
+    if (city && from.origin === destination.origin) destination.searchParams.set('city', city);
+  }
   if (!bookingPage) {
     const launch = doc.createElement('div');
     launch.className = 'booking-launch';
@@ -52,6 +62,9 @@ export function initBookingDialog(car, doc = document) {
       dates.scrollIntoView({block:'center'});
     }));
     dates.addEventListener('change', updateLinks);
+    doc.defaultView.addEventListener('pageshow', event => {
+      if (event.persisted) updateLinks();
+    });
     updateLinks();
     const style = doc.createElement('link'); style.rel='stylesheet'; style.href='/src/booking-dialog.css'; doc.head.append(style);
     return;

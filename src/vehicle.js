@@ -25,7 +25,7 @@ import {
   bodyTypeForVehicle,
   engineForVehicle,
   overviewDetails, publicVehicleDetails,
-  publicVehicleSummary,
+  galleryDescription, publicVehicleSummary,
   seatsForVehicle,
   vehicleSeoDescription,
   vehicleSeoSectionMarkup,
@@ -204,7 +204,7 @@ function renderGallery(gallery) {
       else mainSource.removeAttribute('sizes');
       mainSource.srcset = srcset;
     }
-    mainImage.alt = `${car.name} photo ${activeIndex + 1}`;
+    mainImage.alt = galleryDescription(car,url,activeIndex);
     mainImage.src = fallback;
     const shown = activeIndex;
     if (mainImage.decode && mainImage.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -223,8 +223,8 @@ function renderGallery(gallery) {
     if (!dialog?.open || !gallery.length || activeIndex === lightboxIndex) return;
     lightboxIndex = activeIndex;
     const url = gallery[activeIndex];
-    dialogImage.src = fleetImageSources(url, { width: 1600, height: 1100, quality: 85, updatedAt }).optimized;
-    dialogImage.alt = `${car.name} — photo ${activeIndex + 1} of ${gallery.length}`;
+    dialogImage.src = fleetImageSources(url, { width: 1600, height: null, quality: 85, updatedAt }).optimized;
+    dialogImage.alt = galleryDescription(car,url,activeIndex);
     dialog.querySelector('[data-lightbox-count]').textContent = `${activeIndex + 1} / ${gallery.length}`;
     dialog.querySelector('[data-lightbox-original]').href = url;
   }

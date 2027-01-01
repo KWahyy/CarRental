@@ -1,3 +1,9 @@
+import { localPicks, localLinks } from './local-picks.mjs';
+import { supportArt } from './support-art.mjs';
+import { luxorArt } from './luxor-art.mjs';
+import { destinationArt } from './destination-art.mjs';
+import { occasions, occasionPage } from './occasions.mjs';
+import { modelCollections, modelGallery } from './model-collections.mjs';
 import { refineIrvinePage } from './irvine-page.mjs';
 import { featuredHuracan } from './featured-huracan.mjs';
 import { addLocationPlanning } from './location-planning.mjs';
@@ -212,7 +218,7 @@ const formatUsd = (value) => new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 0,
 }).format(Number(value) || 0);
 
-function optimizedPublicImageUrl(value, { width = 900, height = 675, quality = 78 } = {}) {
+function optimizedPublicImageUrl(value, { resize = "cover", width = 900, height = 675, quality = 78 } = {}) {
   const source = String(value || "");
   if (!source) return "/assets/optimized/prestige-luxor-hero.webp";
   if (source.includes("/storage/v1/object/public/")) {
@@ -220,7 +226,7 @@ function optimizedPublicImageUrl(value, { width = 900, height = 675, quality = 7
     url.pathname = url.pathname.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/");
     url.searchParams.set("width", String(width));
     url.searchParams.set("height", String(height));
-    url.searchParams.set("resize", "cover");
+    url.searchParams.set("resize", resize);
     url.searchParams.set("quality", String(quality));
     return url.href;
   }
@@ -243,8 +249,8 @@ function publicCarOriginalImage(car) {
   return photos.find(({ url }) => url)?.url || car?.image_url || "/assets/prestige-luxor-hero.png";
 }
 
-function publicCarPicture(car, { alt = "", width = 900, height = 675, quality = 78, loading = "lazy", fetchPriority = "" } = {}) {
-  const optimized = publicCarImage(car, { width, height, quality });
+function publicCarPicture(car, { resize, alt = "", width = 900, height = 675, quality = 78, loading = "lazy", fetchPriority = "" } = {}) {
+  const optimized = publicCarImage(car, { resize, width, height, quality });
   const fallback = publicCarOriginalImage(car);
   const sourceType = /\.webp(?:\?|$)/i.test(optimized) ? ' type="image/webp"' : "";
   return `<picture><source srcset="${escapeHtml(optimized)}"${sourceType} /><img src="${escapeHtml(fallback)}" alt="${escapeHtml(alt)}" width="${width}" height="${height}" loading="${loading}" decoding="async"${fetchPriority ? ` fetchpriority="${fetchPriority}"` : ""} /></picture>`;
@@ -316,9 +322,10 @@ function locationEnhancements({ slug, area }, { includeFleet = true } = {}) {
       </section>`;
 }
 
-function pageShell({ title, description, path, eyebrow, heading, lead, content, schemaType = "WebPage", area = "", collection = [], datePublished = "2026-10-08" }) {
+function pageShell({ modelPage = false, title, description, path, eyebrow, heading, lead, content, schemaType = "WebPage", area = "", collection = [], datePublished = "2026-10-08" }) {
   const canonical = `${siteUrl}/${path}`;
   const isLocationPage = path.startsWith("locations/");
+  const preview = modelPage ? new URL(publicCarOriginalImage(collection[0]), siteUrl).href : siteUrl + "/assets/prestige-luxor-ferrari-f8-preview.jpg";
   const isGuide = path === "guides" || path.startsWith("guides/");
   const pageEntity = {
     "@type": schemaType,
@@ -360,7 +367,7 @@ function pageShell({ title, description, path, eyebrow, heading, lead, content, 
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
     <meta property="og:url" content="${canonical}" />
-    <meta property="og:image" content="${siteUrl}/assets/prestige-luxor-ferrari-f8-preview.jpg" />
+    <meta property="og:image" content="${escapeHtml(preview)}" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">${escapeJson(schema)}</script>
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/prestige-luxor-favicon-48.png" />
@@ -368,8 +375,9 @@ function pageShell({ title, description, path, eyebrow, heading, lead, content, 
     <link rel="icon" type="image/png" sizes="16x16" href="/assets/prestige-luxor-favicon-16.png" />
     <link rel="apple-touch-icon" href="/assets/prestige-luxor-apple-touch-icon.png?v=prestige-luxor-20260806" />
     <link rel="stylesheet" href="/src/styles.css?v=site-theme-20260719" />
+    ${modelPage ? '<link rel="stylesheet" href="/src/model-collections.css" />' : ""}
   </head>
-  <body class="site-theme site-content-page${isGuide ? " rental-guide-page" : ""}">
+  <body class="site-theme site-content-page${modelPage ? " model-page" : ""}${isGuide ? " rental-guide-page" : ""}">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header scrolled" data-header>
       <a class="brand" href="/" aria-label="Prestige Luxor home"><img class="brand-logo brand-logo-wide" src="/assets/prestige-luxor-logo-light.png" alt="Prestige Luxor" width="1684" height="315" /></a>
@@ -383,7 +391,7 @@ function pageShell({ title, description, path, eyebrow, heading, lead, content, 
         <p class="eyebrow">${eyebrow}</p>
         <h1>${heading}</h1>
         <p class="seo-page-lead">${lead}</p>
-        <div class="seo-page-actions"><a class="primary-button" href="/fleet">Browse the fleet</a><a class="ghost-button" href="tel:${phoneHref}">Call ${phoneLabel}</a></div>
+        <div class="seo-page-actions"><a class="primary-button" href="${modelPage ? '#models' : '/fleet'}">${modelPage ? 'Compare rates' : 'Browse the fleet'}</a><a class="ghost-button" href="tel:${phoneHref}">Call ${phoneLabel}</a></div>
       </header>
       <div class="seo-copy">${content}</div>
     </main>
@@ -540,13 +548,13 @@ function orangeCountyPage({ title, description, heading, lead, path }) {
 
       <section class="oc-location-service" aria-labelledby="oc-service-title">
         <div class="oc-service-intro">
-          <p>Three steps. No rental counter.</p>
-          <h2 id="oc-service-title">A great drive starts here.</h2>
+          <p>Delivery guide</p>
+          <h2 id="oc-service-title">Orange County delivery</h2>
         </div>
         <div class="oc-service-steps">
-          <article><span>01</span><h3>Choose the car</h3><p>Send the vehicle, date, and driver details.</p></article>
-          <article><span>02</span><h3>Get approved</h3><p>We confirm availability, insurance, deposit, mileage, and delivery.</p></article>
-          <article><span>03</span><h3>Take the keys</h3><p>Meet your vehicle at the confirmed handoff.</p></article>
+          <article><span>01</span><h3>Choose the car</h3><p>Send your dates, preferred car and exact hotel, venue or residential address.</p></article>
+          <article><span>02</span><h3>Get approved</h3><p>We check driver eligibility and insurance, then confirm the deposit, mileage and delivery fees.</p></article>
+          <article><span>03</span><h3>Take the keys</h3><p>Agree on a meeting point and return time. Flying into SNA? Include your flight details so we can arrange a permitted handoff.</p></article>
         </div>
       </section>
 
@@ -581,7 +589,7 @@ const locationPages = [
     description: "Compare luxury SUVs and exotic cars for rent in Irvine. See daily rates and request delivery to your hotel, home or office in Orange County.",
     heading: "Exotic and luxury car rental in Irvine.",
     lead: "Choose a car for an Irvine business stay, celebration or Orange County weekend, with the exact vehicle and delivery address confirmed before booking.",
-    content: `<section><h2>Plan around your Irvine stay</h2><p>For meetings or a hotel stay near the Irvine Business Complex, consider passengers, luggage and parking access before choosing between a sports car and a luxury SUV. Tell us your hotel or business address and the time you need the vehicle. Property access and permission for the handoff are confirmed separately; no hotel partnership is implied.</p></section><section><h2>Arriving through John Wayne Airport</h2><p>If you are flying into SNA, send flight details and your onward Irvine address. The concierge will confirm a permitted meeting location and delivery window. Airport terminal pickup is not assumed. Read our <a href="/locations/sna-exotic-car-delivery">SNA delivery guide</a> for the information to include.</p></section><section><h2>Coastal trips and return arrangements</h2><p>Planning time in Newport Beach or another Orange County city? Share the route and return address so your quote can account for the listed mileage allowance and delivery arrangements. Additional mileage is $5 per mile. Confirm the total with your concierge before accepting the quote.</p><p>Compare <a href="/locations/newport-beach-exotic-car-rental">Newport Beach rentals</a>, <a href="/locations/orange-county-exotic-car-rental">Orange County delivery</a> and the <a href="/rental-policies">driver and insurance requirements</a>.</p></section>`
+    content: `<section><h2>Plan around your Irvine stay</h2><p>For meetings or a hotel stay near the Irvine Business Complex, consider passengers, luggage and parking access before choosing between a sports car and a luxury SUV. Tell us your hotel or business address and the time you need the vehicle. Property access and permission for the handoff are confirmed separately; no hotel partnership is implied.</p></section><section><h2>Arriving through John Wayne Airport</h2><p>If you are flying into SNA, send flight details and your onward Irvine address. The concierge will confirm a permitted meeting location and delivery window. Airport terminal pickup is not assumed. Read our <a href="/locations/sna-exotic-car-delivery">SNA delivery guide</a> for the information to include.</p></section><section><h2>Coastal trips and return arrangements</h2><p>Planning time in Newport Beach or another Orange County city? Share the route and return address so your quote can account for the listed mileage allowance and delivery arrangements. The standard extra-mile rate is $5, with exceptions by vehicle. Confirm the total with your concierge before accepting the quote.</p><p>Compare <a href="/locations/newport-beach-exotic-car-rental">Newport Beach rentals</a>, <a href="/locations/orange-county-exotic-car-rental">Orange County delivery</a> and the <a href="/rental-policies">driver and insurance requirements</a>.</p></section>`
   },
   {
     slug: "riverside-county-exotic-car-rental", area: "Riverside County",
@@ -589,7 +597,7 @@ const locationPages = [
     description: "Request exotic or luxury car delivery in Riverside County. Share your address, dates and itinerary for confirmed vehicle availability and delivery pricing.",
     heading: "Exotic car rental requests in Riverside County.",
     lead: "From a Palm Springs resort stay to a private event elsewhere in Riverside County, send the exact address and dates so we can confirm whether delivery works for your booking.",
-    content: `<section><h2>Confirm the address before planning the handoff</h2><p>Riverside County covers a wide area. A request in Riverside, Temecula or the Coachella Valley can involve different travel distances and delivery windows. We confirm coverage for your exact address, selected vehicle and dates rather than promising every location or same-day delivery.</p></section><section><h2>Palm Springs and the desert communities</h2><p>For resort stays and celebrations in Palm Springs, Palm Desert or Rancho Mirage, provide the property name, parking access and preferred arrival window. Review our <a href="/locations/palm-springs-exotic-car-rental">Palm Springs rental page</a> for desert-stay planning. A luxury SUV and a two-seat convertible offer different passenger and luggage options; check the exact listing.</p></section><section><h2>Events and longer itineraries</h2><p>For a wedding or private event, include the venue, arrival time, photography schedule and return address. Venue permission and any special access arrangements need confirmation. If the trip starts in Los Angeles or Orange County, share the complete route and expected mileage.</p><p>Your quote confirms the vehicle, included mileage, additional mileage at $5 per mile, delivery charges and security-deposit hold starting from $1,000. Read our <a href="/wedding">wedding rental information</a> and <a href="/rental-policies">rental requirements</a> before requesting dates.</p></section>`
+    content: `<section><h2>Confirm the address before planning the handoff</h2><p>Riverside County covers a wide area. A request in Riverside, Temecula or the Coachella Valley can involve different travel distances and delivery windows. We confirm coverage for your exact address, selected vehicle and dates rather than promising every location or same-day delivery.</p></section><section><h2>Palm Springs and the desert communities</h2><p>For resort stays and celebrations in Palm Springs, Palm Desert or Rancho Mirage, provide the property name, parking access and preferred arrival window. Review our <a href="/locations/palm-springs-exotic-car-rental">Palm Springs rental page</a> for desert-stay planning. A luxury SUV and a two-seat convertible offer different passenger and luggage options; check the exact listing.</p></section><section><h2>Events and longer itineraries</h2><p>For a wedding or private event, include the venue, arrival time, photography schedule and return address. Venue permission and any special access arrangements need confirmation. If the trip starts in Los Angeles or Orange County, share the complete route and expected mileage.</p><p>Your quote confirms the vehicle, included mileage, the vehicle’s extra-mile rate, delivery charges and security-deposit hold starting from $1,000. Read our <a href="/wedding">wedding rental information</a> and <a href="/rental-policies">rental requirements</a> before requesting dates.</p></section>`
   },
   {
     slug: "san-diego-exotic-car-rental", area: "San Diego",
@@ -670,7 +678,7 @@ locationPages.sort((a,b)=>locationPriority.indexOf(a.slug)-locationPriority.inde
 
 const companyPages = [
   { slug: "about", title: "About Prestige Luxor | LA & Orange County Car Rentals", description: "Meet Prestige Luxor, a delivery-only exotic and luxury car rental service. Learn how we confirm your vehicle, review driver documents and arrange a handoff.", eyebrow: "About Prestige Luxor", heading: "The car is only part of the experience.", lead: "Prestige Luxor brings together distinctive vehicles, direct booking support, and planned delivery for private clients, events, brands, and productions.", content: `<section><h2>What we do</h2><p>We are a delivery-only service with no customer-facing storefront. We help clients find and reserve exotic cars, luxury SUVs, convertibles, and performance vehicles in Southern California, including Orange County, Los Angeles, San Diego and Palm Springs. Riverside County requests are reviewed for the exact address, vehicle and schedule.</p></section><section><h2>How we work</h2><p>Every request is reviewed for vehicle availability, driver requirements, dates, mileage, delivery access, and the intended experience. Our public fleet reflects vehicles marked active in the inventory system. A quote is not a guaranteed reservation until the vehicle, driver, documents, deposit, agreement, and payment details are approved.</p></section><section><h2>Talk with the team</h2><p>Call or text <a href="tel:${phoneHref}">${phoneLabel}</a>, or email <a href="mailto:Contact@prestigeluxor.com">Contact@prestigeluxor.com</a> with the vehicle, date, and delivery area you have in mind. Find <a href="${GOOGLE_BUSINESS_PROFILE_URL}">Prestige Luxor on Google Maps</a>, visit our <a href="https://www.instagram.com/prestige.luxor/">Instagram profile</a>, or watch our <a href="/#customer-care">customer experience video</a>.</p></section>` },
-  { slug: "rental-policies", title: "Exotic Car Rental Requirements & Policies | Prestige Luxor", description: "Check driver’s license and insurance requirements, deposits, mileage charges, delivery arrangements and cancellation terms before requesting a rental.", eyebrow: "Before You Book", heading: "Rental policies and requirements.", lead: "These general guidelines help you prepare. Your signed rental agreement and confirmed quote control the final terms for a specific booking.", content: `<section><h2>Driver approval</h2><ul><li>A valid driver’s license is required.</li><li>Proof of full-coverage auto insurance is required before confirmation.</li><li>The minimum age starts at 18, subject to vehicle-specific approval, with at least one year of driving experience. Additional-driver rules are confirmed for each rental.</li></ul></section><section><h2>Deposit, payment, and agreement</h2><p>A security deposit, signed agreement, and confirmed payment arrangement may be required before the scheduled delivery. Security-deposit holds start at $1,000; the exact amount and release timing are confirmed for the vehicle and booking before payment.</p></section><section><h2>Delivery-only service</h2><p>Prestige Luxor does not operate a customer-facing rental counter or storefront. Every approved booking includes a confirmed delivery and return plan for an eligible address. Access, timing, distance, and delivery fees vary by location.</p></section><section><h2>Mileage and vehicle use</h2><p>The vehicle page lists its included mileage. Additional mileage is $5 per mile; your quote confirms the allowance and full charges. Track use, racing, reckless driving, smoking, unauthorized drivers, illegal activity, subleasing, and travel outside approved areas are prohibited unless explicitly authorized in writing.</p></section><section><h2>Fuel, damage, and cancellations</h2><p>Return condition, fuel or charge level, tolls, tickets, cleaning, damage, late returns, cancellation, and rescheduling terms are confirmed in the rental agreement.</p></section>` },
+  { slug: "rental-policies", title: "Exotic Car Rental Requirements & Policies | Prestige Luxor", description: "Check driver’s license and insurance requirements, deposits, mileage charges, delivery arrangements and cancellation terms before requesting a rental.", eyebrow: "Before You Book", heading: "Rental policies and requirements.", lead: "These general guidelines help you prepare. Your signed rental agreement and confirmed quote control the final terms for a specific booking.", content: `<section><h2>Driver approval</h2><ul><li>A valid driver’s license is required.</li><li>Proof of full-coverage auto insurance is required before confirmation.</li><li>The minimum age starts at 18, subject to vehicle-specific approval, with at least one year of driving experience. Additional-driver rules are confirmed for each rental.</li></ul></section><section><h2>Deposit, payment, and agreement</h2><p>A security deposit, signed agreement, and confirmed payment arrangement may be required before the scheduled delivery. Security-deposit holds start at $1,000; the exact amount and release timing are confirmed for the vehicle and booking before payment.</p></section><section><h2>Delivery-only service</h2><p>Prestige Luxor does not operate a customer-facing rental counter or storefront. Every approved booking includes a confirmed delivery and return plan for an eligible address. Access, timing, distance, and delivery fees vary by location.</p></section><section><h2>Mileage and vehicle use</h2><p>The vehicle page lists its included mileage. The standard extra-mile rate is $5, with exceptions by vehicle; your quote confirms the allowance and full charges. Track use, racing, reckless driving, smoking, unauthorized drivers, illegal activity, subleasing, and travel outside approved areas are prohibited unless explicitly authorized in writing.</p></section><section><h2>Fuel, damage, and cancellations</h2><p>Return condition, fuel or charge level, tolls, tickets, cleaning, damage, late returns, cancellation, and rescheduling terms are confirmed in the rental agreement.</p></section>` },
   { slug: "privacy", title: "Privacy Policy for Rental Requests | Prestige Luxor", description: "Learn how Prestige Luxor handles contact details, rental requests, partner applications and website activity, and how to contact us about privacy.", eyebrow: "Privacy", heading: "Privacy policy.", lead: "This policy explains the information we may receive and how it may be used when you contact Prestige Luxor or use this website.", content: `<section><h2>Information you provide</h2><p>We may receive contact details, requested dates, vehicle preferences, delivery information, event details, partner-vehicle information, and messages you submit. Driver’s-license, insurance, payment, and agreement information may be requested later through an approved booking process.</p></section><section><h2>How information is used</h2><p>Information may be used to respond, verify availability, evaluate eligibility, prepare quotes, coordinate bookings, prevent fraud, meet legal obligations, and improve service. We do not claim to sell personal information.</p></section><section><h2>Service providers and retention</h2><p>Information may be processed by hosting, database, communications, analytics, payment, insurance, verification, or booking providers as needed. Records may be retained for operational, security, dispute, tax, insurance, and legal purposes.</p></section><section><h2>Your choices</h2><p>To ask about your information or request a correction or deletion where applicable, email Contact@prestigeluxor.com. Do not send sensitive identity or payment information through an unsecured website message.</p></section>` },
   { slug: "terms", title: "Website Terms | Prestige Luxor", description: "Review the website terms, quote limitations, availability notices, and acceptable-use rules for Prestige Luxor.", eyebrow: "Website Terms", heading: "Terms of use.", lead: "By using this website, you agree to these website terms. A separate signed agreement governs any approved vehicle rental.", content: `<section><h2>Website information and quotes</h2><p>Vehicle descriptions, photos, rates, promotions, and availability may change. Online rates are starting points unless expressly confirmed. A submitted form, call, text, or email does not create a reservation.</p></section><section><h2>Rental approval</h2><p>All rentals remain subject to vehicle availability, driver approval, insurance or coverage requirements, deposit, payment, identity verification, and a signed agreement.</p></section><section><h2>Acceptable use and ownership</h2><p>Do not misuse the website, attempt unauthorized access, interfere with service, scrape protected information, impersonate another person, or submit unlawful content. Website branding, design, copy, and owned media remain protected by applicable intellectual-property laws.</p></section><section><h2>Limitations and updates</h2><p>The website is provided on an “as available” basis to the extent permitted by law. These terms may be updated as the business and services change. Contact Contact@prestigeluxor.com with questions.</p></section>` }
 ];
@@ -917,6 +925,7 @@ async function inlinePublicPageStyles(directory, relativePath = "", cache = new 
 }
 
 const brandPages = [
+  ...modelCollections(activeInventory),
   { slug: "porsche", name: "Porsche", cars: activeInventory.filter(car => /porsche/i.test(car.make)), copy: "Choose the 911 Carrera Cabriolet for an open-air coastal drive or compare the 911 GTS and GT3 RS for a performance-focused weekend. Check each model’s mileage and daily rate below." },
   { slug: "rolls-royce", name: "Rolls-Royce", cars: activeInventory.filter(car => /rolls/i.test(car.make)), copy: "Compare the electric Spectre and the Wraith for a two-door grand tourer, or choose the Cullinan Black Badge for easier rear-seat access and luggage space." },
 ].filter(page => page.cars.length);
@@ -934,11 +943,25 @@ const regionLinks = `<nav class="seo-delivery-nav" aria-label="Explore delivery 
   <div class="seo-delivery-heading"><p>KEEP EXPLORING</p><h2>Southern California delivery.</h2></div>
   <div class="seo-delivery-columns">
     <section class="seo-delivery-areas" aria-label="Delivery areas"><h3>Find your destination</h3><ul>${locationPages.map(page => `<li><a href="/locations/${page.slug}">${escapeHtml(page.area)}<span aria-hidden="true">↗</span></a></li>`).join("")}</ul></section>
-    <section aria-label="Car brands"><h3>Explore by make</h3><ul>${brandLinks.map(page=>`<li><a href="/${page.slug}">${escapeHtml(page.name)}<span aria-hidden="true">↗</span></a></li>`).join('')}</ul></section>
-    <section class="seo-delivery-guides" aria-label="Rental guides"><h3>Plan your drive</h3><p>Rental pricing, vehicle comparisons, and delivery guides.</p><a href="/guides">Explore the guides <span aria-hidden="true">↗</span></a></section>
+    <section aria-label="Vehicle collections"><h3>Explore collections</h3><ul>${brandLinks.map(page=>`<li><a href="/${page.slug}">${escapeHtml(page.name)}<span aria-hidden="true">↗</span></a></li>`).join('')}</ul></section>
+    <section class="seo-delivery-guides" aria-label="Rental guides"><h3>By occasion</h3><ul>${[...occasions,{slug:'wedding',name:'Weddings'}].map(page=>`<li><a href="/${page.slug}">${page.name}<span aria-hidden="true">↗</span></a></li>`).join('')}</ul><a href="/guides">Explore the guides <span aria-hidden="true">↗</span></a></section>
   </div>
 </nav>`;
+for (const page of [...occasions,...localPicks]) {
+  writeFileSync(join(outDir,page.slug+'.html'), occasionPage(page,activeInventory,{pageShell,escapeHtml,publicCarPicture,formatUsd}));
+}
 for (const page of brandPages) {
+  if (page.advice) {
+    const html = pageShell({
+      modelPage: true, path: page.slug, schemaType: "CollectionPage", collection: page.cars,
+      title: `${page.name} Rental Los Angeles & Orange County | Prestige Luxor`,
+      description: page.description, eyebrow: "Los Angeles &amp; Orange County",
+      heading: `${page.name} rentals`, lead: page.copy,
+      content: modelGallery(page, { escapeHtml, publicCarPicture, seatsForVehicle, formatUsd }) + regionLinks
+    });
+    writeFileSync(join(outDir, `${page.slug}.html`), html);
+    continue;
+  }
   const html = pageShell({ path: page.slug, schemaType: "CollectionPage", collection: page.cars, title: `${page.name} Rental Los Angeles & Southern California | Prestige Luxor`, description: `Explore ${page.name} rentals with Prestige Luxor. Compare active vehicles, daily rates and delivery options across Southern California.`, eyebrow: `${page.name} collection`, heading: `${page.name} rentals in Southern California.`, lead: page.copy, content: `<section><h2>Explore available ${page.name} models</h2><div class="fleet-showroom-grid">${collectionCards(page.cars)}</div></section><section><h2>Delivery and rental requirements</h2><p>Delivery is available across Southern California, subject to the confirmed vehicle, dates and address. Your quote covers mileage, driver eligibility, insurance requirements, security deposit and any delivery fees. <a href="/rental-policies">Review rental policies</a>.</p></section>${regionLinks}` });
   writeFileSync(join(outDir, `${page.slug}.html`), html);
 }
@@ -963,7 +986,11 @@ function normalizePublicLinks(directory, relative = "") {
   if (entry.name.endsWith(".html") && /<main/.test(source) && !source.includes('class="seo-delivery-nav"') && !/name="robots" content="noindex/.test(source)) source = source.replace("</main>", `${regionLinks}</main>`);
   if (entry.name.endsWith(".html")) {
    source = source.replace("</head>", '<link rel="stylesheet" href="/src/seo-navigation.css" /></head>');
-   const {document}=parseHTML(source); applySiteChrome(document,{path:'/'+key.replace(/\.html$/,'')}); applySearchMetadata(document); source='<!doctype html>\n'+document.documentElement.outerHTML;
+   const {document}=parseHTML(source); const publicPath='/'+key.replace(/\.html$/,'');
+   applySiteChrome(document,{path:publicPath});
+   supportArt(document,publicPath); destinationArt(document,publicPath);
+   luxorArt(document,publicPath,activeInventory); localLinks(document,publicPath);
+   applySearchMetadata(document); source='<!doctype html>\n'+document.documentElement.outerHTML;
   }
   writeFileSync(path, source);
  }
@@ -1027,6 +1054,7 @@ const sitemapPages = [
   "lamborghini",
   "ferrari",
   ...brandPages.map(({ slug }) => slug),
+  ...[...occasions,...localPicks].map(({slug})=>slug),
   "faq",
   "partner",
   "wedding",
@@ -1052,5 +1080,5 @@ for(const route of [...renderPaths,'quote','agreement']) {
 // A compiled vehicle shell supports active cars added after the last deployment.
 if (sitemapVehicles.length) cpSync(join(templateDir,'cars',sitemapVehicles[0].slug+'.html'),join(templateDir,'vehicle-template.html'));
 writeFileSync(join(templateDir,'seo-routes.json'),JSON.stringify({pages:sitemapPages,fleet:activeInventory.map(({slug,updated_at})=>({slug,updated_at}))}));
-writeFileSync(join(templateDir, 'llms.txt'), businessSummary({ guides: guidePages, locations: locationPages, brands: brandLinks }));
+writeFileSync(join(templateDir, 'llms.txt'), businessSummary({ faqHtml: readFileSync(join(outDir,'faq.html'),'utf8'), guides: guidePages, locations: locationPages, brands: brandLinks }));
 renameSync(join(outDir,'sitemap.xml'),join(templateDir,'sitemap.xml'));

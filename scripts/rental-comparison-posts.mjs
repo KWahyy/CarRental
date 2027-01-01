@@ -1,3 +1,4 @@
+import { partnerTerms } from '../src/partner-terms.js';
 // Editorial copy uses the same active inventory snapshot as the vehicle pages.
 export function rentalComparisonPosts(inventory, {escapeHtml: e, formatUsd: usd}) {
  const ferraris=inventory.filter(c=>/ferrari/i.test(c.make)&&Number(c.price)>0).sort((a,b)=>a.price-b.price);
@@ -5,6 +6,63 @@ export function rentalComparisonPosts(inventory, {escapeHtml: e, formatUsd: usd}
  const table=(cars,label)=>`<div class="guide-table-wrap" tabindex="0" role="region" aria-label="${e(label)}"><table class="guide-table"><caption>${e(label)}</caption><thead><tr><th>Vehicle</th><th>Starting daily rate</th><th>Listed seats</th><th>Included mileage</th></tr></thead><tbody>${cars.map(c=>`<tr><th scope="row"><a href="/cars/${e(c.slug)}">${e(c.name)}</a></th><td>${usd(c.price)}</td><td>${e(c.seats||'Confirm configuration')}</td><td>${e(c.mileage||'Confirm for your dates')}</td></tr>`).join('')}</tbody></table></div>`;
  const note='<p class="guide-note">By Prestige Luxor · Updated October 27, 2026. Starting rates below reflect our listed inventory at the latest review. Open the vehicle page for current details; your selected car, dates and final total require confirmation.</p>';
  const cta='<section><h2>Plan your rental</h2><p>Send your preferred car, dates and delivery city. Our team will confirm availability, driver eligibility and the final price before your reservation is finalized.</p><p><a class="primary-button" href="/#quote">Start your reservation</a> <a href="/rental-policies">Review rental policies</a></p></section>';
+ const shortlist=pattern=>inventory.filter(c=>pattern.test(c.name)&&Number(c.price)>0).sort((a,b)=>a.price-b.price);
+ const group=shortlist(/escalade|range rover|g63|urus s\b|cullinan/i);
+ const open=shortlist(/cabriolet|spyder|spider|continental gt convertible|m4.*convertible/i);
+ const mileage=shortlist(/m3 competition xdrive|escalade esv|911.*cabriolet/i);
+ const options=(cars,label)=>cars.length?table(cars,label):'<p>Ask our team for current options and rates for your dates.</p>';
+ const currentNote='<p class="guide-note">By Prestige Luxor · Starting daily rates and availability depend on your dates.</p>';
+ const estimates=inventory.filter(c=>Number(c.price)>0 && /^\d+ miles?\/day$/i.test(c.mileage) && /^[a-z0-9-]+$/.test(c.slug)).sort((a,b)=>a.name.localeCompare(b.name));
+ const carLabel=car=>{
+   if(car.slug==='2022-lamborghini-huracan')return 'Blue Huracán EVO Spyder';
+   const name=car.name.replace(/^\d{4} /,'');
+   return car.color && !name.toLowerCase().includes(car.color.toLowerCase()) ? name+' · '+car.color : name;
+ };
+ const calculator=estimates.length ? `<section><h2>Estimate a one-day drive</h2>
+ <p>Choose a car with a listed allowance. This starting subtotal excludes taxes, delivery, other fees and optional extras. The security deposit is separate.</p>
+ <div hidden class="mile-estimate" data-mileage-estimate>
+ <label>Vehicle<select>${estimates.map(c=>`<option value="${c.slug}" data-rate="${partnerTerms(c.slug)?.extra??5}" data-included="${parseInt(c.mileage,10)}" data-price="${Number(c.price)}" ${c.slug==='2022-lamborghini-huracan'?'selected':''}>${e(carLabel(c))}</option>`).join('')}</select></label>
+ <label>Trip miles<input type="number" min="0" max="2000" required step="1" inputmode="numeric" value="125"></label>
+ <div>Starting subtotal<output aria-live="polite"></output><div data-equation></div><a>View this car →</a></div></div>
+ <script type="module" src="/src/guide-mileage.js"></script></section>` : '';
+ const newer=[
+ {
+  path:'guides/group-suvs',
+  title:'Luxury SUV Rentals for Groups in Southern California | Prestige Luxor',
+  heading:'Which luxury SUV fits your group?',
+  description:'Compare Escalade, Range Rover and G63 rentals by seats, starting rate and mileage. Check third-row access and luggage space before airport delivery.',
+  lead:'Count everyone riding together, including the driver. Six people need at least six seats, even if the whole group only shares the ride from the airport.',
+  content:`${currentNote}
+  <section><h2>Five seats or a third row?</h2>
+  <p>For four adults meeting for dinner, compare the five-seat options first. For six or seven people, check the Escalade ESV listing and confirm which rows you’ll need on the busiest leg of the trip.</p>
+  ${options(group,'Luxury SUVs by starting daily rate')}
+  </section>
+  <section><h2>What fits behind the last row?</h2><p>Picture six travelers arriving with four rolling suitcases and a stroller. A seven-seat layout leaves one seat free. Whether the bags fit depends on the space behind the occupied seats and which sections of the rear bench can fold.</p><p>Send the dimensions of the largest case and the folded stroller. Ask for a photo of the cargo area with the third row in the position you’ll use. If someone needs easy access, check how they reach their seat with any child seats installed.</p></section>
+  <section><h2>When everyone arrives separately</h2><p>If guests are already at the hotel, you might only need space for the dinner party. For a smaller group choosing between two five-seat SUVs, <a href="/guides/lamborghini-urus-vs-rolls-royce-cullinan">compare the Urus and Cullinan</a>. Check the garage entrance height with the hotel before arranging delivery.</p></section>
+  <section><h2>A sample airport request</h2><p>“Six adults arriving at SNA on Friday at 2 p.m. We have four medium suitcases and two backpacks. Can we fit everything with six seats in use? We’re returning the SUV at our Newport Beach hotel on Sunday at noon.”</p><p>Include the actual dates and hotel address. See <a href="/locations/sna-exotic-car-delivery">how to arrange SNA delivery</a> for meeting details.</p></section>${cta}`
+ },{
+  path:'guides/convertibles',
+  title:'Convertible Rentals for Two in Southern California | Prestige Luxor',
+  heading:'Which convertible should you rent for two?',
+  description:'Compare Cabriolet, Spyder and Spider rentals for a coastal drive. Check daily rates, luggage fit with the roof down and delivery timing for two travelers.',
+  lead:'If you can leave your bags at the hotel, a two-seat Spyder or Spider makes a simple choice for a coastal drive. If you’re heading straight from the airport to the coast, start with the size of your luggage.',
+  content:`${currentNote}
+  <section><h2>Compare open-top cars</h2><p>Cabriolet, Spyder and Spider are names you’ll see on convertible listings. Open the specific car to check its photos and seating. A model family can also include fixed-roof cars.</p>${options(open,'Convertibles for a two-person trip')}</section>
+  <section><h2>Two carry-ons and the roof down</h2><p>Measure both bags, including wheels and handles. Ask whether they fit together with the roof stowed and whether the luggage has to move before the roof can open. A pair of soft overnight bags gives you more flexibility than rigid cases.</p></section>
+  <section><h2>Plan the drive around check-in</h2><p>For a Newport Beach weekend, ask the hotel whether it can hold your bags before check-in. Arrange <a href="/guides/exotic-car-delivery-hotels-airports">hotel delivery</a> after you drop them off, then take the coast road toward Laguna Beach. On departure day, plan where the luggage will go after checkout.</p></section>
+  <section><h2>Before the first stop</h2><p>At handoff, ask for a demonstration of the roof controls, the luggage divider if fitted and the indicator that confirms the roof is latched. If you both plan to drive, get approval for the second driver in advance.</p><p>For a longer route, <a href="/guides/mileage">estimate the cost of additional miles</a> before choosing a car.</p></section>${cta}`
+ },{
+  path:'guides/mileage',
+  title:'Exotic Car Rental Mileage and Extra Mile Costs | Prestige Luxor',
+  heading:'What if you drive more than the included miles?',
+  description:'Estimate extra mileage at $5 per mile, compare 100- and 125-mile daily allowances and see what to confirm for a multi-day rental.',
+  lead:'A 140-mile drive adds $200 on a one-day rental with 100 included miles at $5 per extra mile. Check your car below. Rates vary by vehicle.',
+  content:`${currentNote}
+  ${calculator}<section><h2>One route, two allowances</h2><p>For that same 140-mile route, a 125-mile allowance leaves 15 extra miles, or $75. You save $125 in mileage charges. If the second car costs $80 more per day, it still comes out $45 ahead before other charges.</p></section>
+  <section><h2>Where to find the included miles</h2>${options(mileage,'Sample vehicle allowances and daily rates')}<p>If the listing says the allowance comes with your quote, ask for the number of included miles in writing before comparing totals.</p></section>
+  <section><h2>Can you carry miles into the next day?</h2><p>Ask how the agreement handles uneven driving days. Suppose you drive 140 miles on Saturday and 60 on Sunday with 100 miles per day. A pooled 200-mile allowance would cover the trip. Separate daily limits would leave 40 billable miles on Saturday, costing $200. Confirm which calculation applies to your booking.</p></section>
+  <section><h2>Map the entire rental</h2><p>Start at the delivery address, add each stop and finish at the agreed return location. Include the drive back from dinner and any hotel changes. Ask how the team records the starting and ending odometer readings and check the <a href="/rental-policies">rental policies</a> for route restrictions.</p></section>${cta}`
+ }];
  return [
  {path:'guides/lamborghini-urus-vs-rolls-royce-cullinan',title:'Lamborghini Urus vs. Rolls-Royce Cullinan Rental | Prestige Luxor',heading:'Urus or Cullinan: which luxury SUV should you rent?',description:'Compare Prestige Luxor Lamborghini Urus and Rolls-Royce Cullinan rentals using listed rates, seats, mileage and your wedding, airport or weekend plans.',lead: "Choose the Urus if the drive is the highlight. Choose the Cullinan if your guests will spend most of the trip in the rear seats. Compare the exact seating layout before committing to either SUV.",content:note+`
  <section><h2>The quick choice</h2><p>Put the Urus on your shortlist if driving a Lamborghini is a central part of your trip. Put the Cullinan on your shortlist if the Rolls-Royce cabin and arrival are your priorities. For either choice, the specific car matters more than a generic model comparison: trim, interior, condition and included mileage can differ.</p><p>Our practical recommendation is to decide the occasion first, then compare the listings below for the same dates. Neither badge tells you whether a car is available or what the delivered rental will cost.</p></section>
@@ -20,5 +78,5 @@ export function rentalComparisonPosts(inventory, {escapeHtml: e, formatUsd: usd}
  <section><h2>Choose the Ferrari around your plans</h2><p>For a drive for two, compare the two-seat listings and the specific experience you want. For additional passengers, check the exact configuration and practical seating space rather than assuming every Ferrari has the same layout. For a roof-down trip, choose a listing explicitly identified as a convertible; do not infer roof style from a photograph or a model family name.</p><p>Airport luggage deserves its own check. Send the number and dimensions of bags before reserving, particularly if you are moving between hotels. A separate luggage plan may be needed; ask what arrangements are available rather than assuming they are included.</p></section>
  <section><h2>Mileage and delivery can change the comparison</h2><p>Where the table gives an allowance, use it to plan your distance. Where it asks you to confirm, request the allowance and extra-mile rate before setting an itinerary. Include travel between your accommodation, planned stops and the agreed return point.</p><p>Send the exact delivery address for <a href="/locations/orange-county-exotic-car-rental">Orange County</a>, <a href="/locations/los-angeles-exotic-car-rental">Los Angeles</a> or your other destination. Review the <a href="/guides/exotic-car-delivery-hotels-airports">airport and hotel delivery guide</a> if your handoff involves property access or a flight.</p></section>
  <section><h2>What to send for an accurate total</h2><p>Provide the selected Ferrari, pickup and return times, delivery and collection addresses, passenger and bag counts, and expected mileage. With the same details for each car, you can make a useful comparison. Browse the <a href="/ferrari">Ferrari collection</a> or compare the wider fleet in our <a href="/guides/exotic-car-rental-cost-southern-california">rental pricing guide</a>.</p></section>`+cta}
- ].map(p=>({...p,datePublished:'2026-10-27'}));
+ ].map(p=>({...p,datePublished:'2026-10-27'})).concat(newer.map(p=>({...p,datePublished:'2026-12-31'})));
 }
