@@ -19,7 +19,7 @@ const when = value => {
   if (!Number.isFinite(+date)) return "";
   return dayLabel(value)+(String(value).includes("T")?" · "+clock.format(date)+" PT":"");
 };
-const iconPaths = {right:'m9 6 6 6-6 6',left:'m15 6-6 6 6 6',arrow:'M4 12h15m-6-6 6 6-6 6',calendar:'M4 5h16v16H4z M8 3v5m8-5v5M4 11h16',clock:'M12 6v6l4 2',close:'m6 6 12 12M18 6 6 18'};
+const iconPaths = {phone:'M6 3H3a17 17 0 0 0 18 18v-4l-5-2-2 2a15 15 0 0 1-7-7l2-2-2-5Z',right:'m9 6 6 6-6 6',left:'m15 6-6 6 6 6',arrow:'M4 12h15m-6-6 6 6-6 6',calendar:'M4 5h16v16H4z M8 3v5m8-5v5M4 11h16',clock:'M12 6v6l4 2',close:'m6 6 12 12M18 6 6 18'};
 const icon = name => `<svg class="small-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${name==="clock"?'<circle cx="12" cy="12" r="9"/>':""}<path d="${iconPaths[name]}"/></svg>`;
 const button = (attrs,body,cls="")=>`<button type="button" ${attrs} class="${cls}">${body}</button>`;
 const empty = copy => '<p class="clear-state">'+esc(copy)+'</p>';
@@ -41,6 +41,23 @@ const featuredVehicles = new Map([
 const featuredRank = car => featuredVehicles.get(car.id)?.order ?? featuredVehicles.size;
 const statusText = {available:"Available",reserved:"Scheduled",vehicle_out:"On rent",maintenance:"Maintenance",on_hold:"On hold",partner_unavailable:"Partner unavailable",inactive:"Inactive",unknown:"Status unavailable"};
 const carFor = (record,view) => view.carById.get(String(record?.vehicle_id || "")) || view.resolveVehicle(record?.vehicle_name || record?.vehicle,view.carByName);
+// Model thumbnails are illustrative only. Never assign a fleet record from spoken shorthand.
+const modelKey = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+export function inquiryPhoto(lead, car, view) {
+  if (lead.source !== "quo-sona" || vehiclePhotoSource(car)) return image(car,"inquiry-photo");
+  const model = modelKey(lead.vehicle);
+  const matches = model.length >= 4 ? [...view.carById.values()].filter(c =>
+    modelKey(c.name).includes(model) && vehiclePhotoSource(c)) : [];
+  const representative = matches.length === 1 ? matches[0] :
+    matches.find(c => featuredRank(c) === 0 && /^(lamborghini)?huracanevo(spyder)?$/.test(model));
+  return representative ? image(representative,"inquiry-photo") :
+    '<span class="inquiry-photo inquiry-phone-icon">'+icon("phone")+'</span>';
+}
+export function callbackLink(lead) {
+  if (lead.source !== "quo-sona" || !/^\+\d{8,15}$/.test(lead.phone)) return "";
+  const label = lead.phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, "($1) $2-$3");
+  return '<a class="inquiry-callback" href="tel:'+lead.phone+'" aria-label="Call '+esc(compactPersonName(lead.name)||"caller")+' at '+label+'">'+icon("phone")+label+'</a>';
+}
 function handoffs(view) {
   const today = businessDay(), rows = [];
   for (const item of view.model.agreements) {
@@ -175,8 +192,10 @@ export function bindOverview(root, initialView) {
     q("[data-desk-lead-filter]").value=state.leads;
     setContent(q("#inquiry-list"), ((state.allLeads ? filtered : filtered.slice(0,3)).map(lead=>{
       const source=acquisitionSource(lead), car=carFor(lead,view);
-      return button(`data-desk-inquiry="${esc(lead.id)}" aria-haspopup="dialog"`,image(car,"inquiry-photo")+`<span class="inquiry-copy"><span class="inquiry-top"><strong>${esc(compactPersonName(lead.name)||"Unnamed lead")}</strong><time datetime="${esc(lead.created_at||"")}">${esc(lead.created_at?(businessDay(lead.created_at)===businessDay()?clock.format(new Date(lead.created_at)):dayLabel(lead.created_at)):"")}</time></span>
+      const row = button(`data-desk-inquiry="${esc(lead.id)}" aria-haspopup="dialog"`,inquiryPhoto(lead,car,view)+`<span class="inquiry-copy"><span class="inquiry-top"><strong>${esc(compactPersonName(lead.name)||"Unnamed lead")}</strong><time datetime="${esc(lead.created_at||"")}">${esc(lead.created_at?(businessDay(lead.created_at)===businessDay()?clock.format(new Date(lead.created_at)):dayLabel(lead.created_at)):"")}</time></span>
         <span class="inquiry-car">${esc(compactVehicleName(lead.vehicle,car)||"Vehicle not selected")}</span><span class="inquiry-meta">${esc([source?view.sourceLabel(source):"",lead.city||lead.location].filter(Boolean).join(" · "))}</span></span>`,"inquiry-row");
+      const callback = callbackLink(lead);
+      return callback ? '<div class="inquiry-call-row">'+row+callback+'</div>' : row;
     }).join("")||empty(incomplete?"Lead records could not be fully loaded.":state.leads==="all"?"No leads recorded.":state.leads==="new"?"No new leads.":"No contacted leads."))+
       (filtered.length>3?button('data-desk-inquiry-list aria-expanded="'+state.allLeads+'"',state.allLeads?"Show fewer leads":"View all "+filtered.length+" leads →","desk-link"):""));
   };
@@ -205,7 +224,7 @@ export function bindOverview(root, initialView) {
     const customerId=proposals.find(p=>p.customer_id)?.customer_id;
     const message=String(l.message||"").split(/(?:^|\n)(?:Acquisition source|Source|Landing page): /)[0].trim();
     openDialog("Lead details",l.name||"Unnamed lead",
-      '<div class="inquiry-detail-car">'+image(car,"inquiry-photo")+'<strong>'+esc(l.vehicle||"Vehicle not selected")+'</strong></div>'+
+      '<div class="inquiry-detail-car">'+inquiryPhoto(l,car,view)+'<strong>'+esc(l.vehicle||"Vehicle not selected")+'</strong></div>'+
       (message?'<p class="inquiry-request">'+esc(message)+'</p>':'')+detailFields([["Source",source&&view.sourceLabel(source)],["Requested date",l.rental_date&&dayLabel(l.rental_date)],["Received",when(l.created_at)],["Status",isNew(l)?"New":"Contacted"],["Phone",l.phone],["Email",l.email]])+
       '<div class="desk-sheet-actions">'+(isNew(l)&&!readOnly?button('data-desk-contact="'+esc(l.id)+'"',"Mark contacted","sheet-primary"):"")+
       (!readOnly?button('data-desk-create-proposal="'+esc(l.id)+'"',"Create quote →","desk-link"):"")+

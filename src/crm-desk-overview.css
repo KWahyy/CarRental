@@ -633,3 +633,25 @@ dialog::backdrop{background:#16181388}
 .owned-months,.owned-chart-block {margin:16px 0}.owned-month {padding:7px 0}
 @media(max-width:850px) {.executive-two-column {grid-template-columns:1fr}.executive-kpis,.operations-strip,.owned-totals,.traffic-kpis {grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px) {.owned-car,.financial-columns {grid-template-columns:1fr}.desk-report-body,.desk-operations-detail {gap:16px}.vehicle-performance-list article {flex-wrap:wrap}}
+
+.desk-overview {
+.inquiry-call-row { --photo-width: clamp(64px, 18%, 104px); }
+.inquiry-call-row .inquiry-row { padding-bottom: 0; }
+.inquiry-phone-icon { display: grid; place-items: center; color: var(--ink); }
+.inquiry-callback {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: calc(var(--photo-width) + clamp(12px, 3%, 20px));
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+.inquiry-callback:hover, .inquiry-callback:focus-visible { text-decoration: underline; }
+@container (max-width: 345px) {
+  .inquiry-callback { margin-left: 70px; }
+}
+}
