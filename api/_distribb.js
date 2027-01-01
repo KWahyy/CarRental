@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual, randomUUID } from 'node:crypto';
-import sanitize from 'sanitize-html';
+import sanitize from '../server-pages/sanitize.cjs';
 import { serverConfig } from './_invoice-core.js';
 
 const hash = value => createHash('sha256').update(value).digest();

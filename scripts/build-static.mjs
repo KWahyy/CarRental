@@ -1093,3 +1093,9 @@ const blogShell = pageShell({path:'blog',title:'BLOG_SLOT_TITLE',description:'BL
   .replace('property="og:type" content="website"','property="og:type" content="BLOG_SLOT_TYPE"')
   .replace('</head>','<style>.seo-copy article{max-width:72ch;overflow-wrap:anywhere;line-height:1.75}.seo-copy article img{max-width:100%;height:auto}.seo-copy article :is(table,pre){display:block;overflow:auto}.seo-page-hero h1{overflow-wrap:anywhere}</style></head>');
 writeFileSync(join(templateDir,'blog.html'),blogShell);
+
+// Vercel disables require(ESM). Bundle the sanitizer and its ESM parser together
+// in the private server output rather than downgrading either dependency.
+const {buildSync}=await import('esbuild');
+buildSync({entryPoints:['sanitize-html'],platform:'node',format:'cjs',bundle:true,
+  outfile:join(templateDir,'sanitize.cjs'),minify:true});
