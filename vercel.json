@@ -844,6 +844,9 @@
     }
   },
   "rewrites": [
+    { "source": "/api/blog-webhook", "destination": "/api/public-page?page=distribb" },
+    { "source": "/blog", "destination": "/api/public-page?page=blog" },
+    { "source": "/blog/:slug", "destination": "/api/public-page?page=blog/:slug" },
     { "source": "/api/quo-webhook", "destination": "/api/quote?integration=quo" },
     {
       "source": "/api/chatgpt-feed",

@@ -12,6 +12,12 @@ http.createServer(async(req,res)=>{
  res.status=code=>{res.statusCode=code;return res;};res.send=body=>res.end(body);res.json=data=>res.end(JSON.stringify(data));
  try {
   const url=new URL(req.url,'http://localhost'),path=decodeURIComponent(url.pathname);
+  if(path==='/blog'||path.startsWith('/blog/')){req.query={page:path.slice(1)};return await handler(req,res);}
+  if(path==='/api/blog-webhook'){
+   let data='';req.setEncoding('utf8');
+   for await(const part of req){data+=part;if(data.length>4500000)return jsonError(res,413,'Too large');}
+   req.body=data;req.query={page:'distribb'};return await handler(req,res);
+  }
   if(path.startsWith('/api/')){
    const route=path.slice(5);
    if(!apiRoutes.has(route))return jsonError(res,404,'API route not found.');

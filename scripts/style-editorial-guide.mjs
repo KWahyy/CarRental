@@ -36,6 +36,8 @@ export function styleEditorialIndex(html, pages, inventory, picture) {
  const contents=d.createElement('nav');
  contents.className='journal-contents';
  contents.setAttribute('aria-label','Guide topics');
+ const journal=d.createElement('a');
+ journal.href='/blog';journal.textContent='Latest articles →';contents.append(journal);
  copy.before(contents);
  [...copy.children].forEach((section,i)=>{
   const name=topic(pages[i].path);

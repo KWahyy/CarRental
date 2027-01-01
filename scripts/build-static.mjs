@@ -1082,3 +1082,14 @@ if (sitemapVehicles.length) cpSync(join(templateDir,'cars',sitemapVehicles[0].sl
 writeFileSync(join(templateDir,'seo-routes.json'),JSON.stringify({pages:sitemapPages,fleet:activeInventory.map(({slug,updated_at})=>({slug,updated_at}))}));
 writeFileSync(join(templateDir, 'llms.txt'), businessSummary({ faqHtml: readFileSync(join(outDir,'faq.html'),'utf8'), guides: guidePages, locations: locationPages, brands: brandLinks }));
 renameSync(join(outDir,'sitemap.xml'),join(templateDir,'sitemap.xml'));
+
+// Render the existing site chrome once. The server fills typed article slots.
+const blogShell = pageShell({path:'blog',title:'BLOG_SLOT_TITLE',description:'BLOG_SLOT_DESCRIPTION',
+  eyebrow:'<a href="/guides">Rental guides</a> / <a href="/blog">Journal</a>',
+  heading:'BLOG_SLOT_TITLE',lead:'BLOG_SLOT_BYLINE',content:'BLOG_SLOT_BODY'+regionLinks})
+  .replaceAll(siteUrl+'/blog','BLOG_SLOT_LINK')
+  .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,'<script type="application/ld+json">BLOG_SLOT_SCHEMA</script>')
+  .replace(/<meta property="og:image"[^>]*>/,'<meta property="og:image" content="BLOG_SLOT_IMAGE">')
+  .replace('property="og:type" content="website"','property="og:type" content="BLOG_SLOT_TYPE"')
+  .replace('</head>','<style>.seo-copy article{max-width:72ch;overflow-wrap:anywhere;line-height:1.75}.seo-copy article img{max-width:100%;height:auto}.seo-copy article :is(table,pre){display:block;overflow:auto}.seo-page-hero h1{overflow-wrap:anywhere}</style></head>');
+writeFileSync(join(templateDir,'blog.html'),blogShell);
