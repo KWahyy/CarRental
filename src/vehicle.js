@@ -8,6 +8,7 @@ import { fleet, formatPrice, getVehicle, isPublicRendered } from "./live-fleet.j
 import {
   cacheSafeFleetImageUrl,
   fleetImageSources,
+  galleryImageSources,
   galleryPreviewPosition,
   fleetPictureMarkup,
   isSupabaseFleetConfigured,
@@ -23,7 +24,7 @@ import {
   applyVehicleFactVisibility,
   bodyTypeForVehicle,
   engineForVehicle,
-  publicVehicleDetails,
+  overviewDetails, publicVehicleDetails,
   publicVehicleSummary,
   seatsForVehicle,
   vehicleSeoDescription,
@@ -110,7 +111,7 @@ function ensureVehicleShell() {
   const staticSeo = page.querySelector("[data-vehicle-seo]");
   const hasStaticSeo = Boolean(staticSeo);
   staticSeo?.remove();
-  page.innerHTML = vehicleShellMarkup(hasStaticSeo ? "" : vehicleSeoMarkup(car));
+  page.innerHTML = vehicleShellMarkup(hasStaticSeo ? "" : vehicleSeoMarkup(car), car);
   if (staticSeo) {
     const relatedSection = page.querySelector(".vehicle-product-related");
     relatedSection?.before(staticSeo);
@@ -178,18 +179,59 @@ function renderGallery(gallery) {
   const dialogImage = dialog?.querySelector('[data-lightbox-image]');
   const openButton = document.querySelector('[data-gallery-open]');
   const photoTotal = document.querySelector('[data-gallery-total]');
+  if (!mainImage || !galleryStage || galleryStage.hasAttribute('data-gallery-ready')) return;
+  galleryStage.setAttribute('data-gallery-ready', '');
   if (photoTotal) photoTotal.textContent = `${gallery.length} photos`;
   let restoreFocus = null;
   let previousOverflow = '';
   let activeIndex = 0;
-  function updateDialog() {
-    if (!dialog?.open) return;
+  let previewIndex = isPublicRendered && mainImage.hasAttribute('src') ? 0 : -1;
+  let lightboxIndex = -1;
+  const updatedAt = car.updatedAt || car.updated_at;
+
+  function updatePreview() {
+    if (activeIndex === previewIndex || !gallery.length) return;
+    previewIndex = activeIndex;
     const url = gallery[activeIndex];
-    dialogImage.src = fleetImageSources(url, {width:1600,height:1100,quality:85,updatedAt:car.updatedAt}).optimized;
+    const previewPosition = galleryPreviewPosition(url);
+    const { fallback, srcset, sizes, type } = galleryImageSources(url, updatedAt);
+    mainImage.dataset.galleryCrop = String(Boolean(previewPosition));
+    mainImage.style.objectPosition = previewPosition || '50% 50%';
+    if (mainSource) {
+      if (type) mainSource.type = type;
+      else mainSource.removeAttribute('type');
+      if (sizes) mainSource.sizes = sizes;
+      else mainSource.removeAttribute('sizes');
+      mainSource.srcset = srcset;
+    }
+    mainImage.alt = `${car.name} photo ${activeIndex + 1}`;
+    mainImage.src = fallback;
+    const shown = activeIndex;
+    if (mainImage.decode && mainImage.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      mainImage.decode().then(() => {
+        if (shown === activeIndex) mainImage.animate([{opacity:.72},{opacity:1}], {duration:240,easing:'ease-out'});
+      }).catch(() => {});
+    }
+  }
+
+  const useOriginalPhoto = () => mainSource?.removeAttribute('srcset');
+  mainImage.addEventListener('error', useOriginalPhoto);
+  // The server-rendered cover can finish loading before hydration attaches the listener.
+  if (mainImage.currentSrc && mainImage.complete && !mainImage.naturalWidth) useOriginalPhoto();
+
+  function updateDialog() {
+    if (!dialog?.open || !gallery.length || activeIndex === lightboxIndex) return;
+    lightboxIndex = activeIndex;
+    const url = gallery[activeIndex];
+    dialogImage.src = fleetImageSources(url, { width: 1600, height: 1100, quality: 85, updatedAt }).optimized;
     dialogImage.alt = `${car.name} — photo ${activeIndex + 1} of ${gallery.length}`;
     dialog.querySelector('[data-lightbox-count]').textContent = `${activeIndex + 1} / ${gallery.length}`;
     dialog.querySelector('[data-lightbox-original]').href = url;
   }
+  dialogImage?.addEventListener('error', () => {
+    const original = gallery[lightboxIndex];
+    if (original && dialogImage.getAttribute('src') !== original) dialogImage.src = original;
+  });
   openButton?.addEventListener('click', () => {
     restoreFocus = document.activeElement;
     previousOverflow = document.body.style.overflow;
@@ -199,7 +241,11 @@ function renderGallery(gallery) {
     updateDialog();
   });
   dialog?.querySelector('[data-gallery-close]').addEventListener('click', () => dialog.close());
-  dialog?.addEventListener('close', () => {document.body.style.overflow = previousOverflow;restoreFocus?.focus({preventScroll:true});});
+  dialog?.addEventListener('close', () => {
+    updatePreview();
+    document.body.style.overflow = previousOverflow;
+    restoreFocus?.focus({ preventScroll: true });
+  });
   dialog?.addEventListener('click', event => {if(event.target === dialog) dialog.close();});
   dialog?.addEventListener('keydown', event => {
     if(event.key === 'ArrowRight' || event.key === 'ArrowLeft') {event.preventDefault();setActiveImage(activeIndex + (event.key === 'ArrowRight' ? 1 : -1));}
@@ -220,22 +266,10 @@ function renderGallery(gallery) {
   let isHorizontalSwipe = false;
 
   function setActiveImage(index) {
-    if (!gallery.length || !mainImage) return;
+    if (!gallery.length) return;
     activeIndex = (index + gallery.length) % gallery.length;
-    const originalImage = gallery[activeIndex];
-    const previewPosition = galleryPreviewPosition(originalImage);
-    mainImage.dataset.galleryCrop = String(Boolean(previewPosition));
-    mainImage.style.objectPosition = previewPosition || '50% 50%';
-    const { optimized, fallback } = fleetImageSources(originalImage, { width: 1200, height: 825, quality: 82, updatedAt: car.updatedAt || car.updated_at });
-    const displaySource = optimized;
-    if (mainSource) {
-      mainSource.srcset = displaySource;
-      if (/\.webp(?:\?|$)/i.test(displaySource)) mainSource.type = "image/webp";
-      else mainSource.removeAttribute("type");
-    }
-    mainImage.src = fallback;
-    mainImage.alt = `${car.name} photo ${activeIndex + 1}`;
-    updateDialog();
+    if (dialog?.open) updateDialog();
+    else updatePreview();
     if (galleryCount) galleryCount.textContent = `${activeIndex + 1} / ${gallery.length}`;
     galleryDots?.querySelectorAll("button").forEach((dot, dotIndex) => {
       dot.classList.toggle("active", dotIndex === activeIndex);
@@ -250,16 +284,15 @@ function renderGallery(gallery) {
     });
   }
 
-  if (mainImage) {
-    mainImage.draggable = false;
-    if (gallery.length && !isPublicRendered) setActiveImage(0);
-  }
+  mainImage.draggable = false;
+  mainImage.loading = 'eager';
+  updatePreview();
 
   if (galleryThumbs && !isPublicRendered) {
     galleryThumbs.innerHTML = gallery
       .map(
         (image, index) => `
-          <button class="vehicle-side-thumb ${index === 0 ? "active" : ""}" type="button" data-gallery-image="${image}" data-gallery-index="${index}" aria-pressed="${index === 0}" aria-label="Show photo ${index + 1} of ${car.name}">
+          <button class="vehicle-side-thumb ${index === 0 ? "active" : ""}" type="button" data-gallery-image="${escapeHtml(image)}" data-gallery-index="${index}" aria-pressed="${index === 0}" aria-label="Show photo ${index + 1} of ${escapeHtml(car.name)}">
             ${fleetPictureMarkup(image, { alt: "", width: 360, height: 240, quality: 78, updatedAt: car.updatedAt || car.updated_at, loading: "lazy" })}
           </button>
         `,
@@ -270,6 +303,17 @@ function renderGallery(gallery) {
 
 
   galleryDots?.querySelectorAll("[data-gallery-dot]").forEach(button => button.addEventListener("click", () => setActiveImage(Number(button.dataset.galleryDot))));
+
+  galleryStage.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || !gallery.length) return;
+    const steps = { ArrowLeft: activeIndex - 1, ArrowRight: activeIndex + 1, Home: 0, End: gallery.length - 1 };
+    if (!Object.hasOwn(steps, event.key)) return;
+    event.preventDefault();
+    setActiveImage(steps[event.key]);
+    if (event.target.closest('[data-gallery-dot]')) {
+      galleryDots.querySelector(`[data-gallery-dot="${activeIndex}"]`).focus({ preventScroll: true });
+    }
+  });
 
   document.querySelectorAll("[data-gallery-image]").forEach((button) => {
     button.addEventListener("click", () => setActiveImage(Number(button.dataset.galleryIndex)));
@@ -314,7 +358,7 @@ function renderGallery(gallery) {
       galleryStage.classList.remove("is-touching");
       mainImage.style.removeProperty("transform");
       mainImage.style.removeProperty("opacity");
-      if (isHorizontalSwipe && Math.abs(pointerOffsetX) >= 42) {
+      if (event.type !== 'pointercancel' && isHorizontalSwipe && Math.abs(pointerOffsetX) >= 42) {
         galleryStage.classList.add("is-settling");
         setActiveImage(activeIndex + (pointerOffsetX < 0 ? 1 : -1));
         window.setTimeout(() => galleryStage.classList.remove("is-settling"), 260);
@@ -343,7 +387,8 @@ function bindVehicleRequestForm() {
   const continueButton = form.querySelector("[data-request-continue]");
   const backButton = form.querySelector("[data-request-back]");
   const detailsStep = form.querySelector("[data-request-step='details']");
-  const dateFields = [pickup, returnDate, form.elements.deliveryLocation].filter(Boolean);
+  const dateFields = [pickup, returnDate].filter(Boolean);
+  if (!document.body.hasAttribute("data-booking-page")) dateFields.push(form.elements.deliveryLocation);
   pickup.min = localDateTimeValue();
   applyTripToForm(form);
   [pickup, returnDate].filter(Boolean).forEach(field => {
@@ -377,7 +422,7 @@ function bindVehicleRequestForm() {
 
   backButton?.addEventListener("click", () => {
     form.classList.remove("show-details");
-    pickup.focus({ preventScroll: true });
+    (form.querySelector('.trip-days button[aria-pressed="true"]') || form.querySelector('.trip-days button:enabled') || pickup).focus({ preventScroll: true });
   });
 
   form.addEventListener("submit", async (event) => {
@@ -513,7 +558,7 @@ function renderVehicle() {
   }
   const detailsNode = document.querySelector("[data-vehicle-details]");
   if (detailsNode) {
-    detailsNode.innerHTML = publicVehicleDetails(car)
+    detailsNode.innerHTML = overviewDetails(car)
       .map(
         (detail) => `
           <li>
@@ -574,3 +619,20 @@ function initVehicle() {
 }
 
 initVehicle();
+
+const mileageSlider = document.querySelector('#drive-miles');
+if (mileageSlider) {
+  const panel = mileageSlider.closest('.drive-distance');
+  const updateMileage = () => {
+    const miles = mileageSlider.valueAsNumber;
+    const over = Math.max(0, miles - Number(mileageSlider.dataset.included));
+    panel.querySelector('output').value = miles;
+    mileageSlider.setAttribute('aria-valuetext', miles + ' miles');
+    panel.querySelector('.drive-result').textContent = over
+      ? '$' + (over * Number(mileageSlider.dataset.rate)).toLocaleString('en-US') + ' estimated extra mileage charge'
+      : 'No extra mileage charge';
+  };
+  mileageSlider.addEventListener('input', updateMileage);
+  window.addEventListener('pageshow', updateMileage);
+  updateMileage();
+}

@@ -9,6 +9,7 @@ export function vehicleYear(vehicle) {
 }
 
 export function vehicleDisplayName(vehicle) {
+  if (vehicle?.slug === '2022-lamborghini-huracan') return 'Lamborghini Huracán EVO Spyder';
   return String(vehicle?.name || "Vehicle").replace(/^\d{4}\s+/, "");
 }
 
@@ -91,6 +92,15 @@ export function publicVehicleSummary(vehicle) {
   return `The ${colorLead}${name} is a focused performance choice for VIP arrivals, coastal drives, events, and content-ready bookings across Los Angeles and Orange County.`;
 }
 
+export function overviewDetails(vehicle) {
+  const facts = publicVehicleDetails(vehicle);
+  return facts.filter(text => {
+    if (/^Exterior: | in the listed configuration$/.test(text)) return false;
+    if (text === 'Delivery by arrangement' && facts.some(f => f.startsWith('Delivery available by arrangement in '))) return false;
+    return true;
+  });
+}
+
 export function publicVehicleDetails(vehicle) {
   const details = Array.isArray(vehicle?.details) ? vehicle.details.map(cleanPublicText).filter(isUsefulPublicFact) : [];
   const tags = Array.isArray(vehicle?.tags) ? vehicle.tags.map(cleanPublicText).filter(isUsefulPublicFact) : [];
@@ -169,6 +179,9 @@ export function vehicleFaqItems(vehicle, formatPrice = (value) => `$${Number(val
 
 export function vehicleSeoTitle(vehicle) {
   if (vehicle?.slug === 'mclaren-750s-rental') return 'McLaren 750S Rental in LA & Orange County | Prestige Luxor';
+  if (vehicle?.slug === '2022-lamborghini-huracan') {
+    return `2022 ${vehicleDisplayName(vehicle)} Rental in Orange County | Prestige Luxor`;
+  }
   return `${vehicleDisplayName(vehicle)} Rental Los Angeles | Prestige Luxor`;
 }
 
@@ -189,24 +202,34 @@ export function vehicleSeoSectionMarkup(vehicle, {
   if (!vehicle) return "";
   const name = vehicleDisplayName(vehicle);
   const makeLink = makePageLink(vehicle);
+  const miles = Number(String(vehicle.mileage || '').match(/^\s*(\d+)\s*(?:miles?|mi)\s*(?:\/|per)\s*day\b/i)?.[1]);
+  const extra = partnerTerms(vehicle.slug)?.extra ?? 5;
   const faqs = vehicleFaqItems(vehicle, formatPrice);
   return `
     <section class="vehicle-seo-details" data-vehicle-seo aria-labelledby="vehicle-seo-title">
-      <header class="vehicle-seo-intro">
-        <p class="eyebrow">Vehicle rental guide</p>
-        <h2 id="vehicle-seo-title">Plan your drive.</h2>
+      <div class="drive-guide">
+        <div class="drive-copy">
+          <p class="drive-kicker">Vehicle rental guide</p>
+          <h2 id="vehicle-seo-title">Plan your drive.</h2>
         <p>${escapeHtml(vehicle.slug === 'mclaren-750s-rental' ? `Planning a coastal drive from Los Angeles to Orange County? The 750S seats two. Share your route and return address so we can check the mileage allowance and delivery cost before you book.` : `Arrange your ${name} rental in Los Angeles, Orange County or across Southern California. Your concierge will confirm delivery and the details for your trip.`)}</p>
-      </header>
-      <div class="vehicle-seo-planning">
-        <article><p class="eyebrow">Best uses</p><h3>Choose it for the right moment.</h3><p>${escapeHtml(`This ${bodyTypeForVehicle(vehicle).toLowerCase()} is recommended for ${recommendedUseLabel(vehicle)}.`)}</p></article>
-        <article class="vehicle-walkaround"><p class="eyebrow">Current-condition check</p><h3>Request the walkaround.</h3><p>Ask for the latest video and current-condition photos of this exact vehicle before you approve the booking.</p><a href="sms:+19496200024?body=${encodeURIComponent(`Please send me the latest walkaround video for the ${name}.`)}">Request walkaround video <span aria-hidden="true">↗</span></a></article>
+          <a href="sms:+19496200024?body=${encodeURIComponent(`Please send me the latest walkaround video for the ${name}.`)}">Request walkaround video <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+        </div>
+        <div class="drive-distance">
+          ${miles ? `<label for="drive-miles">One-day mileage estimate</label>
+          <div class="drive-reading"><output for="drive-miles">${miles}</output> miles</div>
+          <input id="drive-miles" type="range" min="0" max="${miles*2}" value="${miles}" data-rate="${extra}" data-included="${miles}" aria-valuetext="${miles} miles">
+          <div class="drive-scale"><span>0</span><span>${miles} included</span><span>${miles*2} mi</span></div>
+          <p class="drive-result" role="status">No extra mileage charge</p>
+          <small>$${extra} per mile beyond the daily allowance.</small>` : `<h3>What to pack</h3><p>${escapeHtml(luggageGuidance(vehicle))}</p>`}
+        </div>
       </div>
       ${vehicleTripPlanningMarkup(vehicle, escapeHtml)}
       <nav class="vehicle-seo-links" aria-label="Related rental pages">
-        <a href="/guides/exotic-car-rental-cost-southern-california">Compare rental prices</a>
+        <div><h3>Rental guides</h3><a href="/guides/exotic-car-rental-cost-southern-california">Compare rental prices</a>
         <a href="/guides/choosing-exotic-car-rental">Choose a car for your trip</a>
         <a href="${escapeHtml(makeLink.href)}">${escapeHtml(makeLink.label)}</a>
-        ${vehicleCityLinks.map((link) => `<a href="${link.href}">${escapeHtml(link.label)} exotic car rentals</a>`).join("")}
+        </div><div><h3>Explore by location</h3>
+        ${vehicleCityLinks.map((link) => `<a href="${link.href}" aria-label="${escapeHtml(link.label)} exotic car rentals">${escapeHtml(link.label)}</a>`).join("")}</div>
       </nav>
       <section class="vehicle-private-faq" aria-labelledby="vehicle-faq-title">
         <header><p class="eyebrow">About this vehicle</p><h2 id="vehicle-faq-title">Your questions, answered.</h2></header>

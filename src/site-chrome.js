@@ -32,11 +32,11 @@ export function applySiteChrome(document,{path='/',year=2026}={}) {
  if(!document.querySelector('[data-call-prompt]')) {
   document.body.insertAdjacentHTML('beforeend', `<dialog class="call-prompt" data-call-prompt aria-labelledby="call-prompt-title" aria-describedby="call-prompt-copy" hidden>
    <div class="call-prompt-layout">
-    <button class="call-prompt-close" type="button" data-call-prompt-close aria-label="Dismiss call invitation">×</button>
+    <button class="call-prompt-close" type="button" data-call-prompt-close aria-label="Dismiss call invitation"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" stroke="currentColor" stroke-width="1.6"><path d="M3 3l12 12M15 3 3 15"/></svg></button>
     <div class="call-prompt-content">
      <p class="call-prompt-label">24/7 reservations</p>
-     <h2 class="call-prompt-title" id="call-prompt-title">Driving soon?</h2>
-     <p class="call-prompt-copy" id="call-prompt-copy">Call with your dates and delivery city. We’ll check the fleet and give you a price over the phone.</p>
+     <h2 class="call-prompt-title" id="call-prompt-title" tabindex="-1" autofocus>Have dates in mind?</h2>
+     <p class="call-prompt-copy" id="call-prompt-copy">Call for availability and a price for delivery to your city.</p>
      <a class="call-prompt-link" href="tel:+19496200024"><span class="call-prompt-action">Call</span> <span class="call-prompt-number">(949) 620-0024</span></a>
      <button class="call-prompt-later" type="button" data-call-prompt-later>Keep browsing</button>
     </div>

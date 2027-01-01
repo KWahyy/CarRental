@@ -77,7 +77,7 @@ export function enhanceHuracanProduct(car) {
   overview.querySelector('[data-vehicle-summary]').textContent = 'Blue exterior, open-top driving, and V10 power. Explore the photos of this vehicle and request your preferred rental date.';
   overview.querySelector('[data-vehicle-seats]').textContent = '2';
   overview.querySelector('.vehicle-private-inclusions').remove();
-  overview.querySelector('.vehicle-private-rates').remove();
+  overview.querySelector('.vehicle-private-rates')?.remove();
   const seo = page.querySelector('[data-vehicle-seo]');
   const tripPlanning = seo?.querySelector("[data-trip-planning]");
   if (tripPlanning) page.querySelector(".vehicle-private-information").after(tripPlanning);
@@ -94,10 +94,10 @@ export function enhanceHuracanProduct(car) {
     <details><summary>Luggage & vehicle walkaround</summary><p>This two-seat convertible is best for light luggage. Ask for current-condition photos or a walkaround video and confirm luggage space with the concierge.</p><a href="sms:+19496200024?body=Please%20send%20a%20walkaround%20of%20the%202022%20Lamborghini%20Huracan.">Request a walkaround video ↗</a></details>`;
   terms.querySelector('[data-hp-mileage]').textContent = car.mileage;
   page.querySelector('.vehicle-private-information').append(terms);
-  setupPhotoViewer(stage, thumbs);
+  setupPhotoViewer(stage);
 }
 
-function setupPhotoViewer(stage, thumbs) {
+function setupPhotoViewer(stage) {
   const open = document.createElement('button');
   open.type = 'button';
   open.className = 'hp-expand';
@@ -112,15 +112,13 @@ function setupPhotoViewer(stage, thumbs) {
   document.body.append(dialog);
   const sync = () => {
     const main = stage.querySelector('[data-gallery-main]');
-    dialog.querySelector('img').src = main.src;
-    dialog.querySelector('img').alt = main.alt;
+    const image = dialog.querySelector('img');
+    if (image.getAttribute('src') !== main.src) image.src = main.src;
+    image.alt = main.alt;
     dialog.querySelector('[data-viewer-count]').textContent = stage.querySelector('[data-gallery-count]').textContent;
-    thumbs.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.classList.contains('active'))));
   };
-  sync();
-  new MutationObserver(sync).observe(stage.querySelector('[data-gallery-main]'), { attributes: true, attributeFilter: ['src'] });
   let previousOverflow = '';
-  open.addEventListener('click', () => { sync(); previousOverflow = document.body.style.overflow; dialog.showModal(); document.body.style.overflow = 'hidden'; });
+  open.addEventListener('click', () => { previousOverflow = document.body.style.overflow; dialog.showModal(); sync(); document.body.style.overflow = 'hidden'; });
   dialog.querySelector('[data-viewer-close]').onclick = () => dialog.close();
   dialog.addEventListener('close', () => { document.body.style.overflow = previousOverflow; open.focus({ preventScroll: true }); });
   const advance = direction => { stage.querySelector(direction < 0 ? '[data-gallery-prev]' : '[data-gallery-next]').click(); sync(); };

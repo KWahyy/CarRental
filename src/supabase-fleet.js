@@ -127,6 +127,26 @@ export function fleetImageSources(url, options = {}) {
   return { optimized, fallback };
 }
 
+// Matches the inset mobile gallery and the 60% column in the desktop grid.
+const gallerySizes = "(max-width: 680px) calc(100vw - 42px), min(877px, calc(60vw - 40px - clamp(12px, 1.5vw, 21.6px)))";
+const galleryWidths = [400, 640, 768, 960, 1200, 1536];
+
+export function galleryImageSources(url, updatedAt = "") {
+  const options = { width: 1200, height: 825, quality: 82, updatedAt };
+  const { optimized, fallback } = fleetImageSources(url, options);
+  const type = /\.webp(?:\?|$)/i.test(optimized) ? "image/webp" : "";
+  if (!fallback.includes("/storage/v1/object/public/") || !optimized.includes("/storage/v1/render/image/public/")) {
+    return { optimized, fallback, type, srcset: optimized, sizes: "" };
+  }
+
+  const srcset = galleryWidths.map(width => {
+    const height = Math.round(width * options.height / options.width);
+    const candidate = optimizedFleetImageUrl(fallback, { ...options, width, height });
+    return `${candidate} ${width}w`;
+  }).join(", ");
+  return { optimized, fallback, type, srcset, sizes: gallerySizes };
+}
+
 export function fleetPictureMarkup(url, {
   alt = "",
   width = 900,

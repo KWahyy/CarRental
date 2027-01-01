@@ -21,6 +21,33 @@ test('server gallery contains all photos, a compact strip and an accessible full
  assert.equal(d.querySelectorAll('[data-gallery-thumbs] [aria-pressed="true"]').length,1);
 });
 
+test('the preload and first slide agree on sharp variants, and retain the original', () => {
+  const original = 'https://fleet.example/storage/v1/object/public/cars/blue-evospyder.png';
+  const car = { ...row, image_url: original, car_photos: [{url: original, position: 1}] };
+  const template = readFileSync('server-pages/cars/porsche-911-gt3-rs-rental.html', 'utf8');
+  const { document } = parseHTML(renderPublicDocument(template, [car], {path: '/cars/' + car.slug}));
+  const source = document.querySelector('[data-gallery-source]');
+  const image = document.querySelector('[data-gallery-main]');
+  const preload = document.querySelector('link[rel="preload"][as="image"]');
+  const candidates = source.getAttribute('srcset').split(',').map(entry => {
+    const [url, descriptor] = entry.trim().split(/\s+/);
+    const requested = new URL(url).searchParams;
+    assert.equal(descriptor, requested.get('width') + 'w');
+    assert.equal(requested.get('quality'), '82');
+    return Number(requested.get('width'));
+  });
+
+  assert.ok(candidates.some(width => width >= 700 && width <= 840), 'sharp 2× phone candidate');
+  assert.ok(candidates.some(width => width >= 1080), 'high-density phone candidate');
+  assert.ok(source.getAttribute('sizes'));
+  assert.equal(preload.getAttribute('imagesrcset'), source.getAttribute('srcset'));
+  assert.equal(preload.getAttribute('imagesizes'), source.getAttribute('sizes'));
+  assert.equal(image.getAttribute('src'), original);
+  assert.notEqual(image.getAttribute('loading'), 'lazy');
+  assert.equal(image.getAttribute('fetchpriority'), 'high');
+  assert.ok(!document.querySelector('[data-lightbox-image]').getAttribute('src'));
+});
+
 test('CRM save persists a large gallery and removes only positions omitted by the editor',async()=>{
  const {runInNewContext}=await import('node:vm');
  const code=readFileSync('src/admin.js','utf8');

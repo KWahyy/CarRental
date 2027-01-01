@@ -61,8 +61,14 @@ function initCallPrompt(prompt) {
     && new URLSearchParams(location.search).get('preview') === 'call';
   if ((!preview && alreadyShown()) || typeof prompt.showModal !== 'function') return;
 
+  const path = location.pathname.replace(/\/$/, '').replace(/\.html$/, '');
+  const params = new URLSearchParams(location.search);
+  if (!(/^\/cars\/[^/]+$/.test(path) || ['/fleet','/lamborghini','/ferrari','/exotic-car-rental'].includes(path))) return;
+  if (params.has('pickup') || params.has('return') || location.hash || document.body.hasAttribute('data-booking-page')) return;
+
   const controller = new AbortController();
   const { signal } = controller;
+  let engaged = false;
   let timer;
   let revision = 0;
   let loading = false;
@@ -74,7 +80,11 @@ function initCallPrompt(prompt) {
   }
 
   function busy() {
-    return document.activeElement?.closest('form, input, textarea, select, [contenteditable="true"]')
+    const bookingVisible = [...document.querySelectorAll('#reserve-dates,main form:not([role=search]),main details[open]')].some(node => {
+      const rect = node.getBoundingClientRect();
+      return rect.height && rect.top < innerHeight && rect.bottom > 0;
+    });
+    return bookingVisible || document.activeElement?.closest('form, input, textarea, select, [contenteditable="true"]')
       || document.querySelector(competingUI);
   }
 
@@ -112,7 +122,7 @@ function initCallPrompt(prompt) {
   }
 
   function schedule() {
-    if (signal.aborted || prompt.open) return;
+    if (!engaged || signal.aborted || prompt.open) return;
     if (document.hidden || busy()) { pause(); return; }
     if (timer === undefined && !loading) timer = setTimeout(show, delay);
   }
@@ -133,6 +143,20 @@ function initCallPrompt(prompt) {
   prompt.addEventListener('cancel', event => { event.preventDefault(); dismiss(); }, { signal });
   prompt.addEventListener('close', dismiss, { signal });
 
+  function activity(event) {
+    if (prompt.open || signal.aborted) return;
+    if (event.target.closest?.('#reserve-dates, a[href^="/booking"], a[href^="tel:"], a[href^="sms:"], a[href^="mailto:"], [data-request-continue], .trip-calendar, [data-check-availability]')) {
+      if (!preview) { try { sessionStorage.setItem(sessionKey, '1'); } catch {} }
+      dismiss();
+      return;
+    }
+    if (window.scrollY >= 250 || event.target.closest?.('[data-gallery-next],[data-gallery-prev],[data-gallery-dots]')) engaged = true;
+    if (engaged) { pause(); schedule(); }
+  }
+  window.addEventListener('scroll', activity, { passive:true, signal });
+  document.addEventListener('click', activity, { capture:true, signal });
+  document.addEventListener('input', activity, { signal });
+  window.addEventListener('hashchange', () => { if (location.hash) dismiss(); }, { signal });
   for (const event of ['focusin', 'focusout', 'click', 'toggle']) {
     document.addEventListener(event, () => queueMicrotask(schedule), { capture: event === 'toggle', signal });
   }

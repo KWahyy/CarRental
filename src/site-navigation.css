@@ -104,3 +104,78 @@ body .site-date-control:focus-within .site-date-placeholder { display:none; }
  body[class] .shared-site-header .header-actions { gap:8px; }
  body[class] .shared-site-header .header-actions a { padding-inline:16px; }
 }
+
+/* Inline trip picker */
+body form .trip-calendar {color:#24261f;font:14px/1.4 Arial,sans-serif;text-align:left;letter-spacing:normal;text-transform:none}
+body form .trip-month,body form .trip-key {display:flex;align-items:center;justify-content:space-between}
+body form .trip-month strong {font:400 21px Georgia,serif;letter-spacing:-.4px}
+body form .trip-calendar button {background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;margin:0;min-width:0;min-height:0;letter-spacing:normal;text-transform:none}
+body form .trip-month button {width:38px;height:38px;border:1px solid #dcd8cc;border-radius:5px;font-size:21px}
+body form .trip-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+body form .trip-grid span {font-size:11px;color:#75756a;font-weight:600;padding:10px 0 5px}
+body form .trip-days button {height:42px;border-radius:5px;font-size:15px;font-weight:500;position:relative}
+body form .trip-calendar button:disabled {color:#aaa99e;cursor:default}
+body form .trip-calendar button:focus-visible {outline:2px solid #8b7955;outline-offset:-2px}
+body form .trip-calendar button:is([aria-current],:enabled:hover) {background:#f3f0e9}
+body form .trip-days button.between {background:#e8ebe3;color:#252c26;border-radius:4px}
+body form .trip-days button[aria-pressed=true] {background:#252c26;color:#fffefa}
+body form .trip-key {justify-content:flex-start;gap:15px;min-height:32px;color:#525747;font-size:12px;margin-top:4px}
+body form .trip-key span {display:flex;align-items:center;gap:5px}
+body form .trip-key span::before {content:"";width:12px;height:12px;background:#252c26;border-radius:3px}
+body form .trip-key span+span::before {background:#ded9cd}
+body form .trip-key button {margin-left:auto;text-decoration:underline;padding:7px}
+body form .trip-calendar p {font:13px/1.45 Arial,sans-serif;color:#525747;margin:2px 0 0}
+
+body form label.calendar-source[hidden],body form .trip-calendar [hidden]{display:none!important}
+body form .trip-calendar {grid-column:1/-1;width:100%;max-width:440px;min-width:0;justify-self:center;box-sizing:border-box;background:#fffefa;border-radius:10px}
+body form:not(.reservation-form) .trip-calendar {padding:14px;border:1px solid #ded9cd}
+body form .trip-calendar button {display:grid;place-items:center;width:auto;height:auto;box-shadow:none;line-height:1}
+body form .trip-calendar .trip-days button {width:100%;height:42px}
+body form .trip-calendar .trip-month button {width:38px;height:38px}
+body form .trip-calendar .trip-month strong {color:#24261f;font:400 21px Georgia,serif;letter-spacing:-.4px;text-transform:none}
+body form .trip-calendar .trip-key span {font:12px Arial,sans-serif;letter-spacing:normal;text-transform:none;color:#525747}
+body form .trip-calendar .trip-key button {padding:9px 0;font-size:12px}
+body form .trip-calendar .trip-grid span {font:600 11px Arial,sans-serif;letter-spacing:normal;color:#75756a}
+body form .trip-calendar .trip-key span::before {display:block}
+body form .trip-calendar p[role=status] {font:13px/1.45 Arial,sans-serif;letter-spacing:normal;text-transform:none;color:#525747}
+body form .trip-calendar .trip-days button[aria-pressed=true] {background:#252c26;color:#fffefa}
+body .hero-calendar {background:#fffefa;color:#24261f;border-color:#ded9cd;box-shadow:0 15px 40px #15191533}
+body .hero-calendar-header strong {font:400 21px Georgia,serif}
+body .hero-calendar-header button {border:1px solid #dcd8cc}
+body .hero-calendar button {color:#252c26;border-radius:5px}
+body .hero-calendar button:disabled {color:#aaa99e}
+body .hero-calendar button:is([aria-current=date],:hover:not(:disabled),:focus-visible) {color:#252c26;background:#f3f0e9}
+body .hero-calendar button[aria-pressed=true],body .hero-calendar button[aria-pressed=true]:hover {background:#252c26;color:#fffefa}
+body .hero-calendar-weekdays,body .hero-calendar-hint {color:#68685e;border-color:#ded9cd}
+
+body form.location-quote-form .trip-calendar button {margin:0;min-height:0}
+body form.location-quote-form .trip-calendar .trip-grid {gap:0}
+@media(max-width:480px){
+  body.site-theme .location-quote-section:has(.trip-calendar){padding-inline:0}
+  body form.location-quote-form .trip-calendar{padding:8px}
+  body form .trip-calendar .trip-key{gap:9px;flex-wrap:wrap}
+  body form .trip-calendar .trip-month strong{font-size:18px}
+}
+.booking-launch form {margin-top:18px;max-width:440px}
+
+/* Public question rows share a fixed circular control. */
+body main :is(.faq-category-questions,.location-faq-list,.campaign-faq-list,.hp-terms) details > summary {
+  display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;
+  list-style:none;user-select:none;position:relative;min-height:64px;
+}
+body main :is(.faq-category-questions,.location-faq-list,.campaign-faq-list,.hp-terms) summary::-webkit-details-marker {display:none}
+body main .faq-category-questions details summary > span[aria-hidden=true] {display:none}
+body main :is(.faq-category-questions,.location-faq-list,.campaign-faq-list,.hp-terms) details > summary::after {
+  content:"";display:block;position:static;transform:none;flex:0 0 36px;width:36px;height:36px;
+  box-sizing:border-box;border-radius:50%;border:1px solid #95968d;
+  color:#252c26;background:linear-gradient(currentColor,currentColor) center/14px 2px no-repeat,
+    linear-gradient(currentColor,currentColor) center/2px 14px no-repeat #fffefa;
+}
+body main :is(.faq-category-questions,.location-faq-list,.campaign-faq-list,.hp-terms) details[open] > summary::after {
+  content:"";transform:none;background-size:14px 2px,2px 0;color:#fffefa;background-color:#252c26;border-color:#252c26;
+}
+body main :is(.faq-category-questions,.location-faq-list,.campaign-faq-list,.hp-terms) details > summary:focus {outline:none}
+body main :is(.faq-category-questions,.location-faq-list,.campaign-faq-list,.hp-terms) details > summary:focus-visible {outline:2px solid #647e6e;outline-offset:-2px;border-radius:5px}
+@media(prefers-reduced-motion:no-preference){
+  body main :is(.faq-category-questions,.location-faq-list,.campaign-faq-list,.hp-terms) details > summary::after {transition:background-size .18s,background-color .18s,color .18s}
+}

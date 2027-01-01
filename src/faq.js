@@ -2,6 +2,8 @@ const searchInput = document.querySelector("[data-faq-search]");
 const filterButtons = [...document.querySelectorAll("[data-faq-filter]")];
 const categories = [...document.querySelectorAll("[data-faq-category]")];
 const emptyState = document.querySelector("[data-faq-empty]");
+const status = document.querySelector("[data-faq-status]");
+const clearButton = document.querySelector("[data-faq-clear]");
 let activeFilter = "all";
 
 
@@ -29,6 +31,8 @@ function filterQuestions() {
   });
 
   if (emptyState) emptyState.hidden = visibleCount !== 0;
+  if (status) status.textContent = query || activeFilter !== "all" ? `${visibleCount} matching ${visibleCount === 1 ? "answer" : "answers"}` : "Browse answers by topic";
+  if (clearButton) clearButton.hidden = !query && activeFilter === "all";
 }
 
 filterButtons.forEach((button) => {
@@ -50,4 +54,17 @@ document.addEventListener("keydown", (event) => {
   if (document.activeElement?.matches("input, textarea, select")) return;
   event.preventDefault();
   searchInput?.focus();
+});
+
+clearButton?.addEventListener("click", () => {
+  searchInput.value = "";
+  activeFilter = "all";
+  filterButtons.forEach(button => {
+    const selected = button.dataset.faqFilter === "all";
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+  filterQuestions();
+  document.querySelector(".faq-category-rail")?.scrollTo({ left: 0 });
+  searchInput.focus();
 });

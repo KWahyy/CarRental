@@ -1,3 +1,4 @@
+import { mountCalendar } from './reservation-calendar.js';
 // Shared server/browser markup keeps empty native dates consistent from first paint.
 export function decorateDateFields(root) {
   root.querySelectorAll('input[type="date"],input[type="datetime-local"]').forEach(input => {
@@ -18,7 +19,12 @@ export function decorateDateFields(root) {
   });
 }
 export function initDateFields() {
-  const sync = () => decorateDateFields(document);
+  const sync = () => {
+    decorateDateFields(document);
+    for (const form of document.querySelectorAll('form[data-availability-form],form[data-location-quote],form[data-lamborghini-form],form[data-campaign-form],form[data-wedding-form],.booking-page-layout form[data-vehicle-request-form]')) {
+      if (form.elements.date?.type === 'date' && !form.querySelector('.trip-calendar')) mountCalendar(form);
+    }
+  };
   sync();
   document.addEventListener('input', sync);
   document.addEventListener('change', sync);

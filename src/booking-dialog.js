@@ -1,3 +1,4 @@
+import { mountCalendar } from './reservation-calendar.js';
 import { fleet, formatPrice } from './live-fleet.js';
 export function initBookingDialog(car, doc = document) {
   const request = doc.querySelector('#vehicle-request');
@@ -10,10 +11,48 @@ export function initBookingDialog(car, doc = document) {
   if (!bookingPage) {
     const launch = doc.createElement('div');
     launch.className = 'booking-launch';
-    launch.innerHTML = '<h2>Your next drive.</h2><p>Choose your dates and delivery location.</p><a>Start reservation →</a>';
-    launch.querySelector('a').href = destination.pathname + destination.search;
+    launch.id = 'reserve-dates';
+    launch.innerHTML = `
+      <div class="reserve-price"><h2>Reserve this car</h2>
+        <div>From <strong></strong> / day</div>
+      </div>
+      <a data-start>Start reservation</a>
+      <a class="reserve-quote">Get a custom quote</a>
+      <a class="reserve-phone" href="tel:+19496200024">
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h4l2 5-3 2c1 3 3 5 6 6l2-3 5 2v4c0 2-2 3-5 2C9 19 5 15 3 8 2 5 3 3 5 3Z"/></svg>
+        (949) 620-0024
+      </a>
+      <div class="reserve-dates-title">Rental dates <span>Return optional</span></div>
+      <form><label>Pickup<input type="date" name="date"></label><label>Return<input type="date" name="returnDate"></label></form>
+      <a data-start>Start reservation</a>
+      <p class="reserve-note">No payment now. We’ll confirm availability and the final price with you.</p>`;
+    if (car.price) launch.querySelector('strong').textContent = formatPrice(car.price);
+    else launch.querySelector('.reserve-price div').textContent = 'Rate on request';
     request.replaceWith(launch);
-    doc.querySelectorAll('a[href="#vehicle-request"]').forEach(link => { link.href = destination.pathname + destination.search; });
+    const dates = launch.querySelector('form');
+    dates.elements.date.value = destination.searchParams.get('pickup') || '';
+    dates.elements.returnDate.value = destination.searchParams.get('return') || '';
+    const focusDates = mountCalendar(dates);
+    const links = [...launch.querySelectorAll('[data-start]'), ...doc.querySelectorAll('a[href="#vehicle-request"]')];
+    function updateLinks() {
+      for (const [key, input] of [['pickup', dates.elements.date], ['return', dates.elements.returnDate]]) {
+        if (input.value) destination.searchParams.set(key, input.value);
+        else destination.searchParams.delete(key);
+      }
+      const pickup = dates.elements.date.value;
+      const end = dates.elements.returnDate.value;
+      const quote = [car.name, pickup, end].filter(Boolean).join(' · ');
+      launch.querySelector('.reserve-quote').href = 'mailto:contact@prestigeluxor.com?subject=' + encodeURIComponent('Custom quote request · ' + quote);
+      links.forEach(link => { link.href = pickup ? destination.pathname + destination.search : '#reserve-dates'; });
+    }
+    links.forEach(link => link.addEventListener('click', event => {
+      if (dates.elements.date.value) return;
+      event.preventDefault();
+      focusDates();
+      dates.scrollIntoView({block:'center'});
+    }));
+    dates.addEventListener('change', updateLinks);
+    updateLinks();
     const style = doc.createElement('link'); style.rel='stylesheet'; style.href='/src/booking-dialog.css'; doc.head.append(style);
     return;
   }
@@ -67,10 +106,24 @@ export function initBookingDialog(car, doc = document) {
     input.addEventListener('click',()=>{try{input.showPicker?.();}catch{ /* Native control remains usable. */ }});
     sync();
   }
+  const details = form.querySelector('[data-request-step="details"]');
+  const summary = doc.createElement('p');
+  summary.className = 'reserved-dates';
+  details.querySelector('.vehicle-request-step-heading').after(summary, form.elements.deliveryLocation.closest('label'));
+  function updateSummary() {
+    const format = value => new Date(value+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    summary.textContent = [form.elements.date.value,form.elements.returnDate.value].filter(Boolean).map(format).join(' – ');
+  }
+  form.addEventListener('change',updateSummary);
+  updateSummary();
+  const start = form.elements.date, end = form.elements.returnDate;
+  if (start.value && start.validity.valid && end.validity.valid && (!end.value || end.value > start.value)) {
+    form.classList.add('show-details');
+  }
   vehicle.remove();
   request.querySelector('.eyebrow').textContent = 'YOUR RESERVATION';
   heading.textContent = 'A drive to remember.';
-  if (intro?.tagName === 'P') intro.textContent = 'Tell us when and where. We’ll take care of the rest.';
+  if (intro?.tagName === 'P') intro.textContent = 'We’ll contact you to confirm availability and pricing.';
   dialog.append(close, visual, request);
   close.remove();
   const back = doc.createElement('a'); back.className = 'booking-page-back';

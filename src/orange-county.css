@@ -58,7 +58,7 @@ body.oc-location-page .location-form-grid { gap:20px 16px; }
 body.oc-location-page .location-quote-form label > span { font:500 10px/1.5 Arial,sans-serif; letter-spacing:.07em; color:#d2d4cc; }
 body.oc-location-page .location-quote-form input,body.oc-location-page .location-quote-form select,body.oc-location-page .location-quote-form textarea { background:#11130f; color:#f0efe7; border:1px solid #ffffff30; min-height:48px; border-radius:3px; font:400 14px/1.5 Arial,sans-serif; padding:12px; color-scheme:dark; min-width:0; width:100%; box-sizing:border-box; }
 body.oc-location-page .location-quote-form input:focus,body.oc-location-page .location-quote-form select:focus,body.oc-location-page .location-quote-form textarea:focus { outline:2px solid #d6c7a1; outline-offset:2px; }
-body.oc-location-page .location-quote-form button { min-height:52px; background:#ede8db; color:#20211b; font:500 13px/1.5 Arial,sans-serif; letter-spacing:0; text-transform:none; border-radius:3px; }
+body.oc-location-page .location-quote-form button:not([type="button"]) { min-height:52px; background:#ede8db; color:#20211b; font:500 13px/1.5 Arial,sans-serif; letter-spacing:0; text-transform:none; border-radius:3px; }
 body.oc-location-page .location-quote-status { color:#b7bbb0; font:400 12px/1.6 Arial,sans-serif; }
 body.oc-location-page .oc-location-final { min-height:0; background:#ded8c8; gap:16px 45px; grid-template-columns:1fr 280px; }
 body.oc-location-page .oc-location-final::before { content:none; }

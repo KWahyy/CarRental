@@ -605,3 +605,84 @@
 @media(max-width:680px) {
  .vehicle-page .vehicle-private-specs > [data-spec-last] { grid-column:span var(--spec-end-mobile,1); }
 }
+
+/* Rental guide */
+.vehicle-page .drive-guide {
+  display:grid;grid-template-columns:1fr 1fr;gap:clamp(42px,9vw,150px);align-items:center;
+  margin-inline:calc(-1 * max(5vw,24px));padding:clamp(44px,5vw,88px) max(5vw,24px);background:#202b25;color:#fffaf0;
+}
+.drive-guide .drive-kicker {margin:0;color:#ddc89d;font:600 11px/1.5 Arial,sans-serif;text-transform:uppercase;letter-spacing:.15em}
+.drive-guide #vehicle-seo-title {margin:16px 0 20px;color:inherit;font:400 clamp(40px,4.7vw,68px)/1.1 Georgia,serif;letter-spacing:-.035em;text-transform:none}
+.drive-copy h2+p {margin:0;max-width:52ch;font-size:16px;line-height:1.7;color:#e7e8de}
+.drive-copy a {display:inline-flex;align-items:center;gap:16px;color:#edd7aa;border-bottom:1px solid #b59d71;margin-top:22px;min-height:44px;font-size:15px;font-weight:500;text-decoration:none}
+.drive-copy a:hover {color:white}
+.drive-guide :focus-visible {outline:2px solid #edd7aa;outline-offset:4px}
+.drive-distance {max-width:580px}
+.drive-distance label {font-size:16px;font-weight:500;color:#fffaf0}
+.drive-reading {margin-top:12px;font-size:20px;color:#edd7aa}
+.drive-reading output {font:400 56px/1.1 Georgia,serif;letter-spacing:-.03em}
+.drive-distance #drive-miles {width:100%;height:44px;cursor:pointer;accent-color:#edd7aa;padding:0;margin:0;display:block;background:none;border:none}
+.drive-scale {display:flex;justify-content:space-between;color:#d1d5ca;font-size:13px}
+.drive-distance .drive-result {margin:22px 0 6px;padding-top:18px;border-top:1px solid #ffffff38;font-size:17px;color:#fffaf0}
+.drive-distance small {color:#d1d5ca;font-size:14px}
+.vehicle-page .vehicle-seo-links:has(h3) {display:grid;grid-template-columns:1fr 2fr;gap:32px;padding:36px 0;align-items:start}
+.vehicle-seo-links>div {display:grid;grid-template-columns:1fr}
+.vehicle-seo-links>div+div {grid-template-columns:repeat(3,minmax(0,1fr));column-gap:12px}
+.vehicle-page .vehicle-seo-links h3 {grid-column:1/-1;font:400 24px/1.2 Georgia,serif;letter-spacing:-.02em;margin:0 0 12px;color:#252c26;text-transform:none}
+.vehicle-page .vehicle-seo-links div a {font-size:14px;justify-content:start;color:#494d45;min-height:40px}
+
+@media(max-width:800px){
+  .vehicle-page .drive-guide {grid-template-columns:1fr;margin-inline:-22px;padding:36px 22px;gap:36px}
+  .vehicle-page .vehicle-seo-links:has(h3) {grid-template-columns:1fr;gap:22px}
+  .vehicle-seo-links>div+div {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vehicle-page .vehicle-seo-links div a {min-height:44px}
+}
+
+.vehicle-page .vehicle-rental-information .eyebrow,
+.vehicle-page .vehicle-private-overview .eyebrow,
+.vehicle-page .vehicle-private-overview .vehicle-private-specs span {
+  font:600 12px/1.5 system-ui,sans-serif;letter-spacing:.09em;
+}
+.vehicle-page .vehicle-private-overview .eyebrow {color:#635f53;opacity:1}
+.vehicle-page .vehicle-rental-information dl>div {font:500 15px/1.55 system-ui,sans-serif;gap:12px}
+.vehicle-page .vehicle-rental-information dt {color:#dddcd4}
+.vehicle-page .vehicle-rental-information dd strong {font-size:16px;font-weight:700;color:#fffdf7}
+.vehicle-page .vehicle-rental-information dl>div:first-child dd strong {font-size:clamp(18px,1.6vw,24px);color:#efdbad}
+.vehicle-page .vehicle-rental-terms-grid h3 {font:700 22px/1.3 system-ui,sans-serif;color:#fffaf0}
+.vehicle-page .vehicle-rental-terms-grid p,.vehicle-page .vehicle-rental-information .vehicle-rental-footnote,.vehicle-page .vehicle-rental-intro {font:400 15px/1.6 system-ui,sans-serif;color:#d3d1c9}
+.vehicle-page .vehicle-private-overview .vehicle-private-specs strong {font-weight:700}
+@media(prefers-reduced-motion:no-preference){
+  .vehicle-page .vehicle-rental-information dl>div,.vehicle-page .vehicle-rental-terms-grid>div,.vehicle-page #reserve-dates a,.vehicle-page .drive-copy a {transition:background-color .22s,color .22s,border-color .22s}
+  .vehicle-page .vehicle-rental-information dl>div:hover {background-color:#ffffff08}
+  .vehicle-page .vehicle-rental-terms-grid>div:hover {border-color:#ddc89d85;background-color:#1e201c}
+  .vehicle-page .vehicle-private-faq details[open] p,.vehicle-page .trip-days button[aria-pressed=true] {animation:vehicle-appear .24s ease-out}
+  .vehicle-page .drive-copy a svg {transition:transform .24s ease-out}
+  .vehicle-page .drive-copy a:hover svg {transform:translate(2px,-2px)}
+  .vehicle-page .vehicle-gallery-nav {transition:background-color .2s,border-color .2s}
+  @keyframes vehicle-appear {from{opacity:.55}to{opacity:1}}
+  @supports (animation-timeline:view()) {
+    .vehicle-page .vehicle-rental-terms-grid>div,.vehicle-page .drive-guide,.vehicle-page .vehicle-private-overview {
+      animation:vehicle-appear linear both;animation-timeline:view();animation-range:entry 0% entry 24%;
+    }
+  }
+}
+
+/* Keep focus inside the FAQ row and animate only the vertical stroke. */
+.vehicle-page .vehicle-private-page .vehicle-private-faq summary:focus {outline:none}
+.vehicle-page .vehicle-private-page .vehicle-private-faq summary:focus-visible {outline:2px solid #526454;outline-offset:-2px;border-radius:5px}
+.vehicle-page .vehicle-private-page .vehicle-private-faq summary {padding-inline:12px;user-select:none}
+.vehicle-page .vehicle-private-page .vehicle-private-faq summary span {
+  position:relative;transform:none;font-size:0;line-height:0;overflow:hidden;
+  transition:background-color .18s,color .18s;
+}
+.vehicle-page .vehicle-private-page .vehicle-private-faq summary span::before,
+.vehicle-page .vehicle-private-page .vehicle-private-faq summary span::after {
+  content:"";position:absolute;inset:0;margin:auto;width:14px;height:2px;background:currentColor;
+}
+.vehicle-page .vehicle-private-page .vehicle-private-faq summary span::after {transform:rotate(90deg)}
+.vehicle-page .vehicle-private-page .vehicle-private-faq details[open] summary span::after {transform:rotate(0)}
+.vehicle-page .vehicle-private-page .vehicle-private-faq details[open] summary span {transform:none;background:#252c26;color:#fffefa}
+@media(prefers-reduced-motion:no-preference){
+  .vehicle-page .vehicle-private-page .vehicle-private-faq summary span::after {transition:transform .18s ease}
+}
+@media(min-width:901px){.vehicle-page .vehicle-private-page .vehicle-private-faq details p {padding-left:84px}}

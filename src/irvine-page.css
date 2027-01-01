@@ -23,7 +23,7 @@ body.site-theme.irvine-page .location-quote-form{background:#fff;padding:26px;bo
 body.site-theme.irvine-page .location-quote-form label>span,body.site-theme.irvine-page .location-quote-status{color:#586452;}
 body.site-theme.irvine-page .location-quote-form input,body.site-theme.irvine-page .location-quote-form select,body.site-theme.irvine-page .location-quote-form textarea{background:#fff;color:#24332d;color-scheme:light;border:1px solid #ccd2c2;border-radius:3px;font-size:16px;}
 body.site-theme.irvine-page .site-date-placeholder{color:#62675d;}
-body.site-theme.irvine-page .location-quote-form button{background:#243b31;color:#fff;box-shadow:none;}
+body.site-theme.irvine-page .location-quote-form button:not([type="button"]){background:#243b31;color:#fff;box-shadow:none;}
 body.site-theme.irvine-page .location-faq-list details{background:transparent;border-color:#ccd2c2;}
 body.site-theme.irvine-page .location-faq-list summary{color:#24332d;}
 body.site-theme.irvine-page .location-faq-list p{color:#586452;}

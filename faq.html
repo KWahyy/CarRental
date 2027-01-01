@@ -118,7 +118,9 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/assets/prestige-luxor-favicon-16.png?v=prestige-luxor-20260806" />
     <link rel="apple-touch-icon" href="/assets/prestige-luxor-apple-touch-icon.png?v=prestige-luxor-20260806" />
     <link rel="stylesheet" href="/src/styles.css?v=prestige-scrollbars-20260906-1" />
-  </head>
+    <link rel="stylesheet" href="/src/faq-refinements.css" />
+  <link rel="stylesheet" href="/src/support-pages.css?v=20261021" />
+</head>
   <body class="site-theme faq-guide-page">
     <a class="skip-link" href="#main">Skip to content</a>
 
@@ -152,33 +154,25 @@
     <main id="main">
       <section class="faq-guide-hero" aria-labelledby="faq-guide-title">
         <div class="faq-guide-hero-copy">
-          <p class="eyebrow">The rental guide</p>
+          <p class="eyebrow">Prestige Luxor / Frequently asked questions</p>
           <h1 id="faq-guide-title">Know before<br />you <em>drive.</em></h1>
           <p class="faq-guide-lead">
-            Approval, pricing, delivery, and the details that matter. Start here, then request the exact car and dates
-            you have in mind.
+            From choosing your car to taking the keys. The details you need for a smooth Prestige Luxor experience.
           </p>
           <div class="faq-guide-actions">
-            <a class="primary-button" href="/#quote">Request a quote</a>
+            <a class="primary-button" href="#faq-library-title">Find your answer <span aria-hidden="true">↓</span></a>
             <a class="faq-text-link" href="tel:+19496200024">Call (949) 620-0024 <span aria-hidden="true">↗</span></a>
           </div>
         </div>
         <figure class="faq-guide-hero-media">
-          <picture class="native-picture"><source srcset="/assets/optimized/prestige-luxor-porsche-gt3rs-wide.webp" type="image/webp" /><img
-            src="/assets/prestige-luxor-porsche-gt3rs-wide.jpg"
-            alt="Porsche GT3 RS prepared for a Prestige Luxor rental"
-            width="2200"
-            height="844"
-            fetchpriority="high"
-            decoding="async"
-          /></picture>
-          <figcaption>Private rental desk / Delivery only</figcaption>
+          <img src="/assets/partner-fleet/ferrari-roma/01.png" alt="Ferrari Roma from the Prestige Luxor fleet" width="1200" height="900" fetchpriority="high" decoding="async" />
+          <figcaption><span>From our fleet</span><a href="/fleet">Ferrari Roma <span aria-hidden="true">↗</span></a></figcaption>
         </figure>
         <div class="faq-guide-essentials" aria-label="Rental essentials">
-          <span>01</span><strong>Valid license</strong>
-          <span>02</span><strong>Active insurance</strong>
-          <span>03</span><strong>Approved deposit</strong>
-          <span>04</span><strong>Signed agreement</strong>
+          <div><span>01</span><strong>Valid license</strong></div>
+          <div><span>02</span><strong>Active insurance</strong></div>
+          <div><span>03</span><strong>Approved deposit</strong></div>
+          <div><span>04</span><strong>Signed agreement</strong></div>
         </div>
       </section>
 
@@ -186,9 +180,9 @@
         <header class="faq-library-head">
           <div>
             <p class="eyebrow">Rental desk answers</p>
-            <h2 id="faq-library-title">Everything in one place.</h2>
+            <h2 id="faq-library-title">Good questions.<br /><em>Clear answers.</em></h2>
           </div>
-          <p>Your written quote and rental agreement control if a vehicle-specific term differs from this guide.</p>
+          <p>Find what you need below, or speak directly with our rental team.</p>
         </header>
 
         <div class="faq-search-shell">
@@ -198,7 +192,7 @@
               <circle cx="11" cy="11" r="7"></circle>
               <path d="m16 16 4 4"></path>
             </svg>
-            <input type="search" placeholder="Search insurance, deposits, delivery..." autocomplete="off" data-faq-search />
+            <input type="search" placeholder="Search rental questions…" autocomplete="off" data-faq-search />
             <kbd>/</kbd>
           </label>
           <div class="faq-category-rail" aria-label="Filter questions by category">
@@ -212,15 +206,18 @@
           </div>
         </div>
 
+
+        <div class="faq-search-feedback"><span role="status" aria-live="polite" data-faq-status>Browse answers by topic</span><button type="button" data-faq-clear hidden>Clear filters</button></div>
         <div class="faq-library">
           <aside class="faq-checklist">
-            <p class="eyebrow">Before requesting</p>
-            <h2>Have these ready.</h2>
+            <figure class="faq-checklist-photo"><img src="/assets/partner-fleet/rolls-royce-cullinan-black-badge/01.jpg" alt="Rolls-Royce Cullinan Black Badge from our fleet" width="900" height="600" loading="lazy" decoding="async" /><figcaption>A little preparation. A smoother arrival.</figcaption></figure>
+            <p class="eyebrow">Your rental checklist</p>
+            <h2>A smooth start.</h2>
             <ol>
               <li><span>01</span><p><strong>Exact vehicle</strong>Choose the model, not only the brand.</p></li>
               <li><span>02</span><p><strong>Rental dates</strong>Include preferred delivery and return times.</p></li>
               <li><span>03</span><p><strong>Driver details</strong>Use the name and contact information of the renter.</p></li>
-              <li><span>04</span><p><strong>Insurance</strong>Know the active insurance provider for the driver.</p></li>
+              <li><span>04</span><p><strong>Insurance</strong>Have your current coverage details handy.</p></li>
             </ol>
             <a href="/fleet">Choose a vehicle <span aria-hidden="true">→</span></a>
           </aside>
@@ -349,7 +346,7 @@
                 </details>
                 <details data-faq-item>
                   <summary>What is the cancellation or rescheduling policy?<span aria-hidden="true"></span></summary>
-                  <p>Cancellation and rescheduling terms can depend on the vehicle, dates, and notice provided. Review the written terms sent with your quote before completing payment.</p>
+                  <p>Cancellation and rescheduling terms can depend on the vehicle, dates, and notice provided. Review the written cancellation and rescheduling terms sent with your quote before completing payment. Contact the rental desk promptly if your plans change; submitting a change request does not confirm a refund or a new date. <a href="/rental-policies#policy-section-5">Review the rental policies</a>.</p>
                 </details>
                 <details data-faq-item>
                   <summary>What if my requested car becomes unavailable?<span aria-hidden="true"></span></summary>
@@ -367,6 +364,12 @@
         </div>
       </section>
 
+      <section class="faq-reading" aria-labelledby="faq-reading-title">
+        <div><p class="eyebrow">A little more detail</p><h2 id="faq-reading-title">Plan the finer details.</h2></div>
+        <nav class="faq-help-shortcuts" aria-label="Rental help"><a href="/rental-policies">Rental requirements ↗</a><a href="/guides/exotic-car-rental-cost-southern-california">Compare rental costs ↗</a><a href="/guides/exotic-car-delivery-hotels-airports">Plan your delivery ↗</a></nav>
+        <p class="faq-terms-note">Your written quote and rental agreement control if a vehicle-specific term differs from this guide.</p>
+      </section>
+
       <section class="faq-final-cta" aria-labelledby="faq-cta-title">
         <div>
           <p class="eyebrow">Ready when you are</p>
@@ -375,7 +378,7 @@
         <div class="faq-final-actions">
           <p>Send the exact vehicle and dates. We will verify availability, approval requirements, delivery, and your final rate.</p>
           <a class="primary-button" href="/fleet">Browse the fleet</a>
-          <a class="ghost-button" href="/#quote">Request a quote</a>
+          <a class="ghost-button" href="/#quote">Start your reservation</a>
         </div>
       </section>
     </main>

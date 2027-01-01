@@ -1,3 +1,4 @@
+import { mountCalendar } from "./reservation-calendar.js";
 import { showBookingReceipt } from './booking-receipt.js';
 import './brand-carousel.js';
 import { readTripSearch } from './rental-search.js';
@@ -997,6 +998,7 @@ if (quoteForm?.querySelector('[data-reservation-step]')) {
     end.min = pickup.value || localDateValue();
     end.setCustomValidity(end.value && pickup.value && end.value <= pickup.value ? 'Choose a return date after your pickup date.' : '');
   };
+  const focusCalendar = mountCalendar(quoteForm, localDateValue);
   const showStep = step => {
     first.hidden = step === 2;
     second.hidden = step === 1;
@@ -1018,6 +1020,7 @@ if (quoteForm?.querySelector('[data-reservation-step]')) {
       const trigger = quoteForm.querySelector('[data-car-trigger]');
       trigger.setAttribute('aria-invalid','true'); trigger.focus(); return;
     }
+    if (!quoteForm.elements.date.validity.valid || !quoteForm.elements.returnDate.validity.valid) { focusCalendar(); return; }
     const invalid = [...first.querySelectorAll('input,select')].find(field => !field.checkValidity());
     if (invalid) { invalid.reportValidity(); return; }
     showStep(2);

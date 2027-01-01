@@ -1,5 +1,7 @@
 import { additionalMileageRate } from './vehicle-rental-info.js';
-export function vehicleShellMarkup(seoMarkup = "") {
+import { partnerTerms } from './partner-terms.js';
+export function vehicleShellMarkup(seoMarkup = "", vehicle) {
+  const deposit = partnerTerms(vehicle?.slug)?.deposit ?? '$1,000';
   return `
     <div class="vehicle-private-page">
       <a class="vehicle-private-back" href="/fleet.html"><span aria-hidden="true">←</span> Return to collection</a>
@@ -65,13 +67,21 @@ export function vehicleShellMarkup(seoMarkup = "") {
             <div><span>Body</span><strong data-vehicle-type></strong></div>
             <div><span>Exterior</span><strong data-vehicle-color></strong></div>
             <div><span>Included mileage</span><strong data-vehicle-mileage></strong></div>
-            <div><span>Additional mileage</span><strong>${additionalMileageRate}</strong></div>
+            <div><span>Additional mileage</span><strong>${partnerTerms(vehicle?.slug) ? '$' + partnerTerms(vehicle.slug).extra + '/mile' : additionalMileageRate}</strong></div>
           </div>
 
           <div class="vehicle-private-inclusions">
             <p class="eyebrow">The vehicle</p>
             <ul data-vehicle-details></ul>
           </div>
+          <section class="rental-prep" aria-label="Rental requirements">
+            <h3>Before you drive</h3>
+            <dl>
+              <div><dt>Driver eligibility</dt><dd>18 or older with at least one year of driving experience. Approval depends on the vehicle.</dd></div>
+              <div><dt>What to bring</dt><dd>A valid driver’s license and proof of full-coverage auto insurance.</dd></div>
+              <div><dt>Refundable hold</dt><dd>From ${deposit}. We’ll confirm the amount and release terms before payment.</dd></div>
+            </dl>
+          </section>
 
         </article>
 

@@ -25106,7 +25106,7 @@ body.site-theme {
   grid-column: 1 / -1;
 }
 
-.location-quote-form button {
+.location-quote-form button:not([type="button"]) {
   width: 100%;
   min-height: 56px;
   margin-top: 24px;
@@ -25122,7 +25122,7 @@ body.site-theme {
   cursor: pointer;
 }
 
-.location-quote-form button:disabled {
+.location-quote-form button:not([type="button"]):disabled {
   opacity: 0.62;
   cursor: wait;
 }

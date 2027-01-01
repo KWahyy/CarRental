@@ -5,9 +5,9 @@ import { vehicleRentalInfoMarkup } from './vehicle-rental-info.js';
 import {readTripSearch,tripSearchParams,tripSummary} from './rental-search.js';
 import { parseHTML } from 'linkedom';
 import { homeFleetCard, sortHomeFleet, fleetCategory, homeFleetFilterMarkup } from './home-fleet-model.js';
-import { fleetPictureMarkup, fleetImageSources, optimizedFleetImageUrl, mapCar, galleryPreviewPosition } from './supabase-fleet.js';
+import { fleetPictureMarkup, galleryImageSources, optimizedFleetImageUrl, mapCar, galleryPreviewPosition } from './supabase-fleet.js';
 import { vehicleShellMarkup } from './vehicle-shell.js';
-import { exteriorForVehicle, vehicleListingDisclosure, applyVehicleFactVisibility, vehicleSeoTitle, vehicleSeoDescription, vehicleYear, vehicleDisplayName, publicVehicleDetails, publicVehicleSummary, vehicleSeoSectionMarkup, seatsForVehicle, engineForVehicle, accelerationForVehicle, bodyTypeForVehicle } from './vehicle-content.js';
+import { exteriorForVehicle, vehicleListingDisclosure, applyVehicleFactVisibility, vehicleSeoTitle, vehicleSeoDescription, vehicleYear, vehicleDisplayName, overviewDetails, publicVehicleDetails, publicVehicleSummary, vehicleSeoSectionMarkup, seatsForVehicle, engineForVehicle, accelerationForVehicle, bodyTypeForVehicle } from './vehicle-content.js';
 export const escapeHtml = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const formatPrice = value => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(Number(value)||0);
 const put = (doc, selector, html) => {const node=doc.querySelector(selector);if(node)node.innerHTML=html;};
@@ -419,7 +419,7 @@ text(document,'[data-lamborghini-summary]',`${marque} not selected · date not s
 }
 function renderVehicle(document,car,vehicleFleet,special,month) {
 const page=document.querySelector('[data-vehicle-page]'); if(!page||!car)return;
-page.innerHTML=vehicleShellMarkup(vehicleSeoSectionMarkup(car,{formatPrice,escapeHtml}));
+page.innerHTML=vehicleShellMarkup(vehicleSeoSectionMarkup(car,{formatPrice,escapeHtml}), car);
 const title=vehicleDisplayName(car);
 put(document,'[data-vehicle-rental-info]',vehicleRentalInfoMarkup(car));
 const facts={year:vehicleYear(car),title,category:car.categoryLabel,price:formatPrice(car.price)+'/day',summary:publicVehicleSummary(car),mileage:car.mileage,'mileage-short':String(car.mileage||'').match(/\d+/)?.[0]||'Confirm',color:exteriorForVehicle(car),make:car.make,model:car.model,engine:engineForVehicle(car),seats:seatsForVehicle(car),acceleration:accelerationForVehicle(car),type:bodyTypeForVehicle(car)};
@@ -430,11 +430,36 @@ document.title=vehicleSeoTitle(car);
 const description=document.querySelector('meta[name="description"]');if(description)description.setAttribute('content',vehicleSeoDescription(car,formatPrice));
 const h=document.querySelector('[data-vehicle-title]');h.classList.toggle('vehicle-title-long',title.length>18);h.classList.toggle('vehicle-title-extra-long',title.length>28);
 const gallery=[...new Set([...(car.gallery||[]),car.image].filter(Boolean))];
-const src=fleetImageSources(gallery[0],{width:1200,height:825,quality:82,updatedAt:car.updatedAt});
-document.querySelectorAll('link[rel="preload"][as="image"]').forEach(link=>{link.setAttribute('href',src.optimized);link.removeAttribute('imagesrcset');link.removeAttribute('imagesizes');link.removeAttribute('type');});
+const src = galleryImageSources(gallery[0], car.updatedAt);
+const source = document.querySelector('[data-gallery-source]');
+source.setAttribute('srcset', src.srcset);
+if (src.sizes) source.setAttribute('sizes', src.sizes);
+if (src.type) source.setAttribute('type', src.type);
+
+let preload = document.querySelector('link[data-gallery-preload]');
+if (!preload) {
+  preload = document.createElement('link');
+  preload.setAttribute('data-gallery-preload', '');
+  preload.setAttribute('rel', 'preload');
+  preload.setAttribute('as', 'image');
+  preload.setAttribute('fetchpriority', 'high');
+  const viewport = document.querySelector('meta[name="viewport"]');
+  if (viewport) viewport.after(preload);
+  else document.head.append(preload);
+}
+if (src.sizes) {
+  preload.removeAttribute('href');
+  preload.setAttribute('imagesizes', src.sizes);
+  preload.setAttribute('imagesrcset', src.srcset);
+} else {
+  preload.setAttribute('href', src.optimized);
+  preload.removeAttribute('imagesizes');
+  preload.removeAttribute('imagesrcset');
+}
+if (src.type) preload.setAttribute('type', src.type);
+else preload.removeAttribute('type');
 const discounted=(special?.car_slugs||[]).slice(0,2).includes(car.slug);
 applySearchMetadata(document,{car,price:discounted?Math.round(car.price*.9):car.price});
-const source=document.querySelector('[data-gallery-source]');source.setAttribute('srcset',src.optimized);if(/\.webp(?:\?|$)/i.test(src.optimized))source.setAttribute('type','image/webp');
 const image=document.querySelector('[data-gallery-main]');image.setAttribute('draggable','false');image.setAttribute('src',src.fallback);image.setAttribute('alt',car.name+' photo 1');
 const previewPosition=galleryPreviewPosition(gallery[0]);image.setAttribute('data-gallery-crop',String(Boolean(previewPosition)));image.style.objectPosition=previewPosition||'50% 50%';
 put(document,'[data-gallery-thumbs]',gallery.map((url,i)=>`<button class="vehicle-side-thumb ${i===0?'active':''}" type="button" data-gallery-image="${escapeHtml(url)}" data-gallery-index="${i}" aria-pressed="${i===0}" aria-label="Show photo ${i+1} of ${escapeHtml(car.name)}">${fleetPictureMarkup(url,{alt:'',width:360,height:240,quality:78,updatedAt:car.updatedAt,loading:'lazy'})}</button>`).join(''));
@@ -478,7 +503,7 @@ function rateFromTag(tag, basePrice) {
   }
   const detailsNode = document.querySelector("[data-vehicle-details]");
   if (detailsNode) {
-    detailsNode.innerHTML = publicVehicleDetails(car)
+    detailsNode.innerHTML = overviewDetails(car)
       .map(
         (detail) => `
           <li>
