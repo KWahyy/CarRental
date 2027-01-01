@@ -46,3 +46,9 @@ test("reject invalid and stale signatures and allow database retry",async()=>{
   assert.equal((await send(recap,{age:600})).status,401);
   assert.equal((await send(recap,{fail:true})).status,503);
 });
+test("spoken labels and alternate callback survive a conversational readback",async()=>{
+  const {row}=await send("Here is your rental request. Name is Sam Lee, vehicle is 911, rental dates May 5 to May 7, delivery city Irvine. Callback number 949-555-0101. Does that sound right?");
+  assert.equal(row.name,"Sam Lee");
+  assert.equal(row.phone,"+19495550101");
+  assert.equal(row.vehicle,"911");
+});

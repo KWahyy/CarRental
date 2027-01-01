@@ -14,10 +14,10 @@ export function rentalLead(event) {
   if (!/virtual concierge/i.test(speech)) return null;
   const recap = speech.split(/\byour rental request\b/i);
   if (recap.length < 2) return null;
-  const fields = recap.at(-1).split(/\bis that correct\b/i);
+  const fields = recap.at(-1).split(/\b(?:is that (?:all )?(?:correct|right)|does that (?:all )?sound (?:correct|right|good)|did i get (?:that|everything) right)\b/i);
   if (fields.length < 2) return null;
   const parts = fields[0].split(/\b(?:rental dates|delivery city|callback number|call back number|vehicle|name)\b/i)
-    .slice(1).map(s => s.replace(/^[\s.,:;–-]+|[\s.,:;–-]+$/g,""));
+    .slice(1).map(s => s.replace(/^[‘’“”\s.,:;–-]+|[\s.,:;–-]+$/g,"").replace(/^is\s+/i,""));
   if (!/^\W*name\b.*\bvehicle\b.*\brental dates\b.*\bdelivery city\b/i.test(fields[0]) ||
       parts.length < 4 || parts.length > 5 || parts.some(s => !s || s.length > 95 || /[<>@]|\d{16}/.test(s))) return null;
   const [name,vehicle,dates,city,alternate] = parts;
