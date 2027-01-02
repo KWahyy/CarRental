@@ -11,7 +11,7 @@ import { refineNewportPage } from './newport-page.mjs';
 import { refineSupportPage } from './refine-support-pages.mjs';
 import { businessSummary } from './business-summary.mjs';
 import { styleEditorialGuide, styleEditorialIndex } from './style-editorial-guide.mjs';
-import { applySiteChrome } from '../src/site-chrome.js';
+import { applySiteChrome, sharedFooter } from '../src/site-chrome.js';
 import { refineDestinationPage } from './destination-pages.mjs';
 import { mapCar, optimizedFleetImageUrl, fleetPictureMarkup } from '../src/supabase-fleet.js';
 import { parseHTML } from 'linkedom';
@@ -1092,7 +1092,8 @@ const blogShell = pageShell({path:'blog',title:'BLOG_SLOT_TITLE',description:'BL
   .replace(/<meta property="og:image"[^>]*>/,'<meta property="og:image" content="BLOG_SLOT_IMAGE">')
   .replace('property="og:type" content="website"','property="og:type" content="BLOG_SLOT_TYPE"')
   .replace(/<main id="main" class="seo-page-main">[\s\S]*?<\/main>/,()=>'<main id="main" class="journal">BLOG_SLOT_BODY'+regionLinks+'</main>')
-  .replace('</head>','<link rel="stylesheet" href="/src/journal.css"><script defer src="/src/journal.js"></script></head>');
+  .replace(/<footer class="site-footer">[\s\S]*?<\/footer>/,()=>sharedFooter('/blog',new Date().getFullYear()))
+  .replace('</head>','<link rel="stylesheet" href="/src/site-navigation.css"><link rel="stylesheet" href="/src/journal.css"><script defer src="/src/journal.js"></script></head>');
 writeFileSync(join(templateDir,'blog.html'),blogShell);
 
 // Vercel disables require(ESM). Bundle the sanitizer and its ESM parser together
