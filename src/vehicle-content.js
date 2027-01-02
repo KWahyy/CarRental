@@ -236,6 +236,8 @@ export function vehicleFaqItems(vehicle, formatPrice = (value) => `$${Number(val
 }
 
 export function vehicleSeoTitle(vehicle) {
+  if (vehicle?.slug === 'mercedes-amg-g63-4x4-rental') return 'Mercedes G63 4x4² G-Wagon Rental in Orange County & LA';
+  if (vehicle?.slug === 'mclaren-720s-spider-yellow-rental') return 'Yellow McLaren 720S Spider Rental in Orange County & LA';
   if (vehicle?.slug === 'mercedes-amg-g63-rental') return 'Mercedes-AMG G63 G-Wagon Rental in Orange County & LA | Prestige Luxor';
   if (vehicle?.slug === 'mclaren-750s-rental') return 'McLaren 750S Rental in LA & Orange County | Prestige Luxor';
   if (vehicle?.slug === '2022-lamborghini-huracan') {
@@ -246,6 +248,10 @@ export function vehicleSeoTitle(vehicle) {
 
 export function vehicleSeoDescription(vehicle, formatPrice = (value) => `$${Number(value).toLocaleString("en-US")}`) {
   const name = vehicleDisplayName(vehicle);
+  if (vehicle?.slug === 'mercedes-amg-g63-4x4-rental' && Number(vehicle.price) > 0)
+    return `Rent the black Mercedes-AMG G63 4x4² from ${formatPrice(vehicle.price)}/day. Five seats, raised suspension and a V8. Irvine pickup or delivery in LA and Orange County.`;
+  if (vehicle?.slug === 'mclaren-720s-spider-yellow-rental' && Number(vehicle.price) > 0)
+    return `Rent the yellow McLaren 720S Spider from ${formatPrice(vehicle.price)}/day. See photos and mileage for this two-seat convertible. Irvine pickup or delivery in LA and OC.`;
   if (vehicle?.slug === 'mclaren-750s-rental' && Number(vehicle.price) > 0) {
     return `Rent the McLaren 750S in Los Angeles or Orange County from ${formatPrice(vehicle.price)}/day. See photos, check mileage and request delivery for your dates.`;
   }
