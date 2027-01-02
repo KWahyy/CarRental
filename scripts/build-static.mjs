@@ -285,7 +285,7 @@ function locationEnhancements({ slug, area }, { includeFleet = true } = {}) {
       let label = car.name;
       if (showSpyderYears && car.slug === '2022-lamborghini-huracan') label = `2022 ${vehicleDisplayName(car)} (Blue)`;
       if (showSpyderYears && car.slug === 'lamborghini-huracan-evo-spyder-rental') label = `${getVehicleYear(car)} ${vehicleDisplayName(car)}`;
-      return `<option value="${escapeHtml(car.name)}">${escapeHtml(label)} — from $${Number(car.price).toLocaleString("en-US")}/day</option>`;
+      return `<option data-car-slug="${escapeHtml(car.slug)}" value="${escapeHtml(car.name)}">${escapeHtml(label)} — from $${Number(car.price).toLocaleString("en-US")}/day</option>`;
     })
     .join("");
 
@@ -303,7 +303,7 @@ function locationEnhancements({ slug, area }, { includeFleet = true } = {}) {
         </div>
       </section>
       <section class="location-quote-section" id="location-quote" aria-labelledby="location-quote-${slug}">
-        <div class="location-quote-copy"><p>Booking request</p><h2 id="location-quote-${slug}">Request ${escapeHtml(area)} delivery.</h2><span>No payment now. Our team will contact you to confirm availability and your final total.</span></div>
+        <div class="location-quote-copy"><p>Booking request</p><h2 id="location-quote-${slug}">Request ${escapeHtml(area)} delivery.</h2><span>After we check your dates, we’ll call you to confirm availability and the final price before you pay.</span></div>
         <form class="location-quote-form" data-location-quote data-location-slug="${escapeHtml(slug)}" data-location-name="${escapeHtml(area)}">
           <div class="location-form-grid">
             <label><span>Name</span><input name="name" type="text" autocomplete="name" required /></label>
@@ -1091,7 +1091,7 @@ const blogShell = pageShell({path:'blog',title:'BLOG_SLOT_TITLE',description:'BL
   .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,'<script type="application/ld+json">BLOG_SLOT_SCHEMA</script>')
   .replace(/<meta property="og:image"[^>]*>/,'<meta property="og:image" content="BLOG_SLOT_IMAGE">')
   .replace('property="og:type" content="website"','property="og:type" content="BLOG_SLOT_TYPE"')
-  .replace(/<main id="main" class="seo-page-main">[\s\S]*?<\/main>/,()=>'<main id="main" class="journal">BLOG_SLOT_BODY<div class="seo-copy">'+regionLinks+'</div></main>')
+  .replace(/<main id="main" class="seo-page-main">[\s\S]*?<\/main>/,()=>'<main id="main" class="journal">BLOG_SLOT_BODY'+regionLinks+'</main>')
   .replace('</head>','<link rel="stylesheet" href="/src/journal.css"><script defer src="/src/journal.js"></script></head>');
 writeFileSync(join(templateDir,'blog.html'),blogShell);
 

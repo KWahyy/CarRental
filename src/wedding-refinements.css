@@ -125,3 +125,4 @@ body.wedding-page .wedding-arrival .reveal{opacity:1;transform:none;transition:n
 body.wedding-page #wedding-arrival{scroll-margin-top:86px;}
 
 .wedding-form-grid .wedding-vehicle-choice { grid-column:1 / -1; }
+body.wedding-page .wedding-form .wedding-collection-choice { margin-bottom:20px; }

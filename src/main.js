@@ -1,3 +1,4 @@
+import { rentalEstimate, estimateNote } from './rental-estimate.js';
 import { mountCalendar } from "./reservation-calendar.js";
 import { showBookingReceipt } from './booking-receipt.js';
 import './brand-carousel.js';
@@ -970,6 +971,9 @@ function updateReservationPreview() {
   syncReservationCarPicker();
   const choice = quoteForm.elements.vehicle.value;
   const car = fleet.find(car => choice === `${car.name} - ${formatPrice(car.price)}/day` || choice === car.name);
+  const estimate=quoteForm.querySelector('[data-short-estimate]');
+  estimate.hidden=!car;
+  estimate.textContent=car ? rentalEstimate(car,quoteForm.elements.date.value,quoteForm.elements.returnDate.value)+'. '+estimateNote : '';
   const image = document.querySelector('[data-reservation-image]');
   document.querySelector('[data-reservation-car]').textContent = car?.name || 'It starts with the right car.';
   document.querySelector('[data-reservation-price]').textContent = car ? `From ${formatPrice(car.price)}/day · Final pricing confirmed personally` : 'Choose from our current collection.';
@@ -999,7 +1003,11 @@ if (quoteForm?.querySelector('[data-reservation-step]')) {
     end.setCustomValidity(end.value && pickup.value && end.value <= pickup.value ? 'Choose a return date after your pickup date.' : '');
   };
   const focusCalendar = mountCalendar(quoteForm, localDateValue);
+
   const showStep = step => {
+    const estimate = quoteForm.querySelector('[data-short-estimate]');
+    if (step === 2) second.querySelector('[data-reservation-summary]').after(estimate);
+    else first.querySelector('[data-reservation-next]').before(estimate);
     first.hidden = step === 2;
     second.hidden = step === 1;
     second.querySelectorAll('input').forEach(input => input.disabled = step === 1);

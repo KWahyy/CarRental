@@ -1,3 +1,5 @@
+import { rentalEstimate, estimateNote } from './rental-estimate.js';
+import {setDeliveryArea} from './rental-search.js';
 import { mountCalendar } from './reservation-calendar.js';
 import { fleet, formatPrice } from './live-fleet.js';
 export function initBookingDialog(car, doc = document) {
@@ -51,6 +53,9 @@ export function initBookingDialog(car, doc = document) {
       }
       const pickup = dates.elements.date.value;
       const end = dates.elements.returnDate.value;
+      launch.querySelector('.reserve-note').textContent = pickup && end
+        ? rentalEstimate(car,pickup,end)+'. '+estimateNote
+        : 'No payment now. We’ll confirm availability and the final price with you.';
       const quote = [car.name, pickup, end].filter(Boolean).join(' · ');
       launch.querySelector('.reserve-quote').href = 'mailto:contact@prestigeluxor.com?subject=' + encodeURIComponent('Custom quote request · ' + quote);
       links.forEach(link => { link.href = pickup ? destination.pathname + destination.search : '#reserve-dates'; });
@@ -100,8 +105,8 @@ export function initBookingDialog(car, doc = document) {
   steps.innerHTML = '<span><b>01</b> Your trip</span><span><b>02</b> Your details</span>';
   request.querySelector('form').before(steps);
   const form = request.querySelector('form');
-  const city = destination.searchParams.get('city')?.trim();
-  if (city && !form.elements.deliveryLocation.value) form.elements.deliveryLocation.value = city;
+  const city = (destination.searchParams.get('deliveryCity') || destination.searchParams.get('city'))?.trim();
+  setDeliveryArea(form,city);
   for (const fieldName of ['date', 'returnDate']) {
     const input = form.elements[fieldName];
     const existing = input.value;
@@ -123,7 +128,11 @@ export function initBookingDialog(car, doc = document) {
   const summary = doc.createElement('p');
   summary.className = 'reserved-dates';
   details.querySelector('.vehicle-request-step-heading').after(summary, form.elements.deliveryLocation.closest('label'));
+  const estimate = doc.createElement('p');
+  estimate.className='reserved-dates';
+  summary.after(estimate);
   function updateSummary() {
+    estimate.textContent=rentalEstimate(car,form.elements.date.value,form.elements.returnDate.value)+'. '+estimateNote;
     const format = value => new Date(value+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
     summary.textContent = [form.elements.date.value,form.elements.returnDate.value].filter(Boolean).map(format).join(' – ');
   }
@@ -136,7 +145,7 @@ export function initBookingDialog(car, doc = document) {
   vehicle.remove();
   request.querySelector('.eyebrow').textContent = 'YOUR RESERVATION';
   heading.textContent = 'A drive to remember.';
-  if (intro?.tagName === 'P') intro.textContent = 'We’ll contact you to confirm availability and pricing.';
+  if (intro?.tagName === 'P') intro.textContent = 'After we check your dates, we’ll call you to confirm availability and the final price before you pay.';
   dialog.append(close, visual, request);
   close.remove();
   const back = doc.createElement('a'); back.className = 'booking-page-back';

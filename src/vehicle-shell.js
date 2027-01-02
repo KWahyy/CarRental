@@ -99,7 +99,7 @@ export function vehicleShellMarkup(seoMarkup = "", vehicle) {
               </div>
               <label><span>Delivery city or ZIP</span><input name="deliveryLocation" type="text" autocomplete="postal-code" placeholder="City or ZIP code" required /></label>
               <button class="vehicle-request-continue" type="button" data-request-continue>Continue to your details <span aria-hidden="true">→</span></button>
-              <p class="vehicle-request-assurance">No payment now. Our team will contact you to confirm availability and your final total.</p>
+              <p class="vehicle-request-assurance">After we check your dates, we’ll call you to confirm availability and the final price before you pay.</p>
             </div>
             <div class="vehicle-request-step vehicle-request-step-details" data-request-step="details">
               <div class="vehicle-request-step-heading"><strong>Your details.</strong><button type="button" data-request-back>Edit dates</button></div>
@@ -109,7 +109,7 @@ export function vehicleShellMarkup(seoMarkup = "", vehicle) {
               <label class="vehicle-request-alternatives"><input name="alternatives" type="checkbox" checked /><span>Show me similar options if this car is unavailable.</span></label>
               <label class="quote-honeypot" aria-hidden="true"><span>Company</span><input name="company" type="text" tabindex="-1" autocomplete="off" /></label>
               <button type="submit">Request booking <span aria-hidden="true">↗</span></button>
-              <p data-vehicle-request-status role="status">No payment now. Our team will contact you to confirm availability and your final total.</p>
+              <p data-vehicle-request-status role="status">After we check your dates, we’ll call you to confirm availability and the final price before you pay.</p>
             </div>
           </form>
           <a class="vehicle-request-call" href="tel:+19496200024">Prefer to speak privately? Call (949) 620-0024</a>

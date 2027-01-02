@@ -444,6 +444,7 @@ function bindVehicleRequestForm() {
       message: [
         "Reservation request — pending team confirmation.",
         `Return date: ${data.get("returnDate") || "Not decided yet"}`,
+        ...(form.dataset.region ? ['Service area: '+form.dataset.region] : []),
         `Delivery city or ZIP: ${data.get("deliveryLocation") || "Not provided"}`,
         `Similar options approved: ${alternatives ? "Yes" : "No"}`,
       ].join("\n"),

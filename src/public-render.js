@@ -2,7 +2,7 @@ import { relatedRentals } from './rental-planning.js';
 import { applySearchMetadata } from './search-metadata.js';
 import { brandFor, sortBrands } from './vehicle-brands.js';
 import { vehicleRentalInfoMarkup } from './vehicle-rental-info.js';
-import {readTripSearch,tripSearchParams,tripSummary} from './rental-search.js';
+import {isRegion,readTripSearch,tripSearchParams,tripSummary} from './rental-search.js';
 import { parseHTML } from 'linkedom';
 import { homeFleetCard, sortHomeFleet, fleetCategory, homeFleetFilterMarkup } from './home-fleet-model.js';
 import { fleetPictureMarkup, galleryImageSources, optimizedFleetImageUrl, mapCar, galleryPreviewPosition } from './supabase-fleet.js';
@@ -595,7 +595,7 @@ export function renderPublicDocument(html, rows, {special=null,month=new Date().
   const fleetHero=document.querySelector('.fleet-collection-heading');
   if(fleetHero){document.querySelector('.rental-trip-banner')?.remove();fleetHero.insertAdjacentHTML('afterend',`<aside class="rental-trip-banner" aria-label="Your rental plans"><strong>${escapeHtml(summary)}</strong><span>Browse the collection below. Your dates and delivery are confirmed after you request a car.</span><a href="/?${escapeHtml(tripSearchParams(trip).toString())}#rental-search">Edit trip</a></aside>`);}
   document.querySelectorAll('[data-vehicle-request-form],[data-availability-form]').forEach(form=>{
-   for(const [name,value] of [['deliveryLocation',trip.city],['date',trip.pickup],['returnDate',trip.returnDate]]){
+   for(const [name,value] of [['deliveryLocation',isRegion(trip.city)?'':trip.city],['date',trip.pickup],['returnDate',trip.returnDate]]){
     const input=form.querySelector(`[name="${name}"]`);if(!input||!value)continue;
     if(input.getAttribute('type')==='datetime-local'){input.setAttribute('type','date');const label=input.closest('label')?.querySelector('span');if(label?.firstChild)label.firstChild.textContent=name==='date'?'Pickup date':'Return date ';}
     input.setAttribute('value',value);

@@ -64,5 +64,32 @@
 }
 .j-mast em{margin-left:.06em}
 .j-photo{max-height:74vh;object-fit:contain}
-.j-grid .j-photo{height:auto;max-height:38vh;object-position:left center}
-@media(max-width:800px){.journal{padding-top:112px}.j-grid .j-photo{max-height:none}}
+/* The story retains its original framing. Only the related thumbnails share a crop. */
+.j-grid .j-photo{aspect-ratio:16/9;object-fit:cover;object-position:center;max-height:none}
+.journal .j-next h2{font-size:clamp(25px,2.1vw,34px);line-height:1.14;letter-spacing:-.035em}
+.journal .seo-delivery-nav{border-top:1px solid var(--line);padding:44px 0 8px;color:var(--ink);font:15px/1.45 'Helvetica Neue',Arial,sans-serif}
+.journal .seo-delivery-heading p{color:var(--gold);font:600 11px/1.5 Arial,sans-serif;letter-spacing:.15em;margin:0 0 12px}
+.journal .seo-delivery-heading h2{font:400 clamp(32px,3.4vw,48px)/1.1 Georgia,serif;letter-spacing:-.04em;text-transform:none;max-width:none;margin:0 0 36px}
+.journal .seo-delivery-columns{display:grid;grid-template-columns:2fr 1fr 1fr;gap:4vw}
+.journal .seo-delivery-columns section{min-width:0;padding:0;margin:0}
+.journal .seo-delivery-columns h3{font:600 16px/1.4 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.015em;margin:0 0 10px}
+.journal .seo-delivery-nav ul{margin:0;padding:0;list-style:none}
+.journal .seo-delivery-areas ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2.5vw}
+.journal .seo-delivery-nav li{margin:0;padding:0;border-top:1px solid var(--line)}
+.journal .seo-delivery-nav a{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:45px;padding:8px 0;color:#41453e}
+.journal .seo-delivery-nav a span{color:var(--gold)}
+.journal .seo-delivery-nav a:is(:hover,:focus-visible){color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:960px){
+ .journal .seo-delivery-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 5vw}
+ .journal .seo-delivery-areas{grid-column:1/-1}
+ .journal .seo-delivery-areas ul{column-gap:5vw}
+}
+@media(max-width:800px){
+ .journal{padding-top:112px}
+ .journal .seo-delivery-heading h2{margin-bottom:26px}
+ .journal .seo-delivery-nav{padding-top:30px;font-size:14px}
+ .journal .seo-delivery-columns h3{font-size:15px}
+ .journal .seo-delivery-nav li{display:flex}
+ .journal .seo-delivery-nav li a{width:100%}
+}
+@media(max-width:370px){.journal .seo-delivery-columns{grid-template-columns:1fr}}

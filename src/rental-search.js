@@ -21,9 +21,30 @@ export function tripSummary(trip) {
   const format = value => new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'}).format(new Date(`${value}T12:00:00`));
   return [trip.city,trip.pickup && format(trip.pickup),trip.returnDate && `to ${format(trip.returnDate)}`].filter(Boolean).join(' · ');
 }
+export function isRegion(value) {
+  return /^(?:orange county|riverside county|los angeles county|inland empire|southern california|oc)$/i.test((value||'').trim());
+}
+export function setDeliveryArea(form,city) {
+  const input=form.elements.deliveryLocation;
+  if (!input || !city) return;
+  if (!isRegion(city)) {
+    if(!input.value) input.value=city;
+    return;
+  }
+  form.dataset.region=city;
+  if(isRegion(input.value)) input.value='';
+  input.placeholder='e.g. '+(/orange county|^oc$/i.test(city)?'Irvine or 92618':'City or ZIP code');
+  const label=input.closest('label').querySelector('span');
+  label.textContent=city+' · Delivery city or ZIP';
+  if (!input.dataset.regionCheck) {
+    input.dataset.regionCheck='true';
+    input.addEventListener('input',()=>input.setCustomValidity(isRegion(input.value)||!input.value.trim()?'Enter a specific delivery city or ZIP code.':''));
+  }
+  input.setCustomValidity('');
+}
 export function applyTripToForm(form) {
   const trip = readTripSearch(window.location.search);
-  if (trip.city && form.elements.deliveryLocation) form.elements.deliveryLocation.value = trip.city;
+  setDeliveryArea(form,trip.city);
   for (const [name,value] of [['date',trip.pickup],['returnDate',trip.returnDate]]) {
     const field = form.elements[name];
     if (!field || !value) continue;

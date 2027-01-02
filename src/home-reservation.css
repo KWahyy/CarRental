@@ -58,3 +58,7 @@
 #quote .reservation-date-control input[data-empty]:not(:focus)::-webkit-datetime-edit { opacity:0; }
 #quote .reservation-date-control:has(input:not([data-empty])) .reservation-date-placeholder,
 #quote .reservation-date-control:focus-within .reservation-date-placeholder { display:none; }
+#quote [data-short-estimate] { margin:16px 0 20px; font-size:14px; color:#30372e }
+#quote [data-reservation-step="2"] [data-reservation-summary] { margin-bottom:0; padding-bottom:0; border-radius:5px 5px 0 0 }
+#quote [data-reservation-step="2"] [data-short-estimate] { margin-top:0; border-radius:0 0 5px 5px }
+#quote .quote-status:not([data-tone=error]) { font-size:13px; color:#50554c }

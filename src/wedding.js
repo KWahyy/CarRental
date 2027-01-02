@@ -45,6 +45,11 @@ function valueOf(formData, key) {
 }
 
 if (form) {
+  document.querySelectorAll('.wedding-package a[href="#wedding-inquiry"]').forEach(link => {
+    link.addEventListener('click', () => {
+      form.elements.collection.value = link.closest('.wedding-package').querySelector('.wedding-package-label').textContent.trim();
+    });
+  });
   form.elements.date.min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -57,6 +62,7 @@ if (form) {
 
     const notes = valueOf(formData, "notes");
     const message = [
+      `Wedding collection: ${valueOf(formData, "collection") || "Help me choose"}`,
       `Wedding service: ${service}`,
       `Venue or city: ${venue}`,
       `Driver preference: ${chauffeur}`,

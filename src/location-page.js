@@ -1,3 +1,6 @@
+import { rentalEstimate, estimateNote } from './rental-estimate.js';
+import { fleet } from './live-fleet.js';
+import { setDeliveryArea, isRegion } from './rental-search.js';
 import { trackNewportDateClick } from "./newport-click.js";
 const newportDates = document.querySelector("[data-newport-evo-dates]");
 if (newportDates) {
@@ -29,6 +32,20 @@ for (const form of document.querySelectorAll("[data-location-quote]")) {
   const returnDate = form.elements.returnDate;
   const locationSlug = form.dataset.locationSlug || "location";
   const locationName = form.dataset.locationName || "Southern California";
+  if (isRegion(locationName)) setDeliveryArea(form,locationName);
+  const estimate=document.createElement('div');
+  estimate.className='location-form-wide';
+  estimate.setAttribute('aria-live','polite');
+  form.elements.vehicle.closest('label').after(estimate);
+  function updateEstimate() {
+    const slug=form.elements.vehicle.selectedOptions[0]?.dataset.carSlug;
+    const car=fleet.find(item=>item.slug===slug);
+    estimate.hidden=!(car && pickupDate.value && returnDate.value);
+    estimate.textContent=estimate.hidden?'':rentalEstimate(car,pickupDate.value,returnDate.value)+'. '+estimateNote;
+  }
+  form.addEventListener('change',updateEstimate);
+  form.addEventListener('reset',()=>queueMicrotask(updateEstimate));
+  updateEstimate();
   let started = false;
 
   for (const link of document.querySelectorAll("[data-location-vehicle]")) {

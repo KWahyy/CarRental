@@ -1,3 +1,4 @@
+import {tierRate} from './rental-estimate.js';
 import { partnerTerms } from './partner-terms.js';
 export const additionalMileageRate = '$5/mile';
 const escape = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -5,8 +6,8 @@ const money = value => new Intl.NumberFormat('en-US',{style:'currency',currency:
 export function vehicleRentalInfoMarkup(car) {
   const partner = partnerTerms(car.slug);
   const taggedRate = (low, high) => {
-    const match = (car.tags || []).map(tag => String(tag).match(/^\$([\d,]+)(?:\.00)?\s+(\d+)\s*[–—-]\s*(\d+)\s*days?/i)).find(m => m && Number(m[2]) === low && Number(m[3]) === high);
-    return match ? money(Number(match[1].replaceAll(',',''))) + '/day' : 'Confirm rate';
+    const rate = tierRate(car,low,high);
+    return rate ? money(rate) + '/day' : 'Confirm rate';
   };
   const rows = [
     ['Daily rate · 1–2 days', Number(car.price)>0 ? money(Number(car.price))+'/day' : 'Confirm rate'],

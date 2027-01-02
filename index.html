@@ -435,11 +435,12 @@
               <label><span>Pickup date</span><div class="reservation-date-control"><input name="date" type="date" data-empty required /><span class="reservation-date-placeholder" aria-hidden="true">Select date</span></div></label>
               <label><span>Return date <small>Optional</small></span><div class="reservation-date-control"><input name="returnDate" type="date" data-empty /><span class="reservation-date-placeholder" aria-hidden="true">Select date</span></div></label>
             </div>
+          <p class="reservation-summary" data-short-estimate aria-live="polite" hidden></p>
             <button type="button" class="reservation-next" data-reservation-next>Continue <span aria-hidden="true">→</span></button>
           </div>
           <div data-reservation-step="2" hidden>
             <h3>Who’s taking the wheel?</h3>
-            <p class="reservation-hint">A team member will reach out to finalize your plans.</p>
+            <p class="reservation-hint">Need a faster answer? <a href="tel:+19496200024">Call (949) 620-0024</a>.</p>
             <p class="reservation-summary" data-reservation-summary></p>
             <div class="reservation-fields">
               <label><span>Your name</span><input name="name" type="text" autocomplete="name" required disabled /></label>
@@ -449,7 +450,7 @@
             <button class="reservation-back" type="button" data-reservation-back>← Edit car &amp; dates</button>
           </div>
           <label class="quote-honeypot" aria-hidden="true"><span>Company</span><input name="company" type="text" tabindex="-1" autocomplete="off" /></label>
-          <p class="quote-status" data-quote-status role="status">No payment now. Our team will contact you to confirm availability and your final total.</p>
+          <p class="quote-status" data-quote-status role="status">After we check your dates, we’ll call you to confirm availability and the final price before you pay.</p>
           <noscript><p>Please <a href="tel:+19496200024">call (949) 620-0024</a> to arrange your reservation.</p></noscript>
         </form>
       </section>

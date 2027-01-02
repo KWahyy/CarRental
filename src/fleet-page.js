@@ -1,3 +1,4 @@
+import { rentalEstimate, rentalTerms, estimateNote } from './rental-estimate.js';
 import { showBookingReceipt } from './booking-receipt.js';
 import { brandFor, sortBrands } from './vehicle-brands.js';
 import { FEATURED_FLEET_SLUGS, sortHomeFleet } from './home-fleet-model.js';
@@ -421,6 +422,14 @@ function localDateValue(date = new Date()) {
   return offsetDate.toISOString().slice(0, 10);
 }
 
+function refreshDrawerEstimate() {
+  const car=baseFleet.find(item=>item.slug===availabilityTrigger?.dataset.vehicleSlug);
+  const {date,returnDate}=availabilityForm.elements;
+  availabilityVehicle.querySelector('[data-base-rate]').textContent=rentalEstimate(car,date.value,returnDate.value);
+  availabilityVehicle.querySelector('[data-rental-terms]').textContent=rentalTerms(car);
+  availabilityDrawer.querySelector('.availability-explainer').textContent=estimateNote;
+}
+availabilityForm?.addEventListener('change',refreshDrawerEstimate);
 function openAvailabilityDrawer(vehicleName, trigger) {
   if (!availabilityDrawer || !availabilityForm) return;
   availabilityTrigger = trigger || null;
@@ -435,8 +444,9 @@ function openAvailabilityDrawer(vehicleName, trigger) {
   availabilityForm.elements.returnDate.min = localDateValue();
   applyTripToForm(availabilityForm);
   availabilityVehicle.querySelector("strong").textContent = vehicleName;
+  refreshDrawerEstimate();
   availabilityStatus.dataset.tone = "";
-  availabilityStatus.textContent = "No payment now. Your car is reserved only after our team confirms availability and the final price with you.";
+  availabilityStatus.textContent = "After we check your dates, we’ll call you to confirm availability and the final price before you pay.";
   availabilityDrawer.hidden = false;
   document.body.classList.add("availability-open");
   availabilityForm.elements.date.focus();
@@ -472,7 +482,8 @@ availabilityForm?.addEventListener("submit", async (event) => {
   const message = [
     "Reservation request — pending team confirmation.",
     `Return date: ${formData.get("returnDate") || "Not provided"}`,
-    `Delivery city or ZIP: ${formData.get("deliveryLocation") || "Not provided"}`,
+    ...(availabilityForm.dataset.region ? ['Service area: '+availabilityForm.dataset.region] : []),
+        `Delivery city or ZIP: ${formData.get("deliveryLocation") || "Not provided"}`,
     `Similar vehicles approved: ${alternativesApproved ? "Yes" : "No"}`,
   ].join("\n");
   const payload = {

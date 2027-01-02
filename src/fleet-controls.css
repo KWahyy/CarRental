@@ -161,3 +161,5 @@
 }
 /* Keep the labeled clear button as the only search reset. */
 .fleet-search-control input[type="search"]::-webkit-search-cancel-button { appearance:none; -webkit-appearance:none; }
+.availability-vehicle [data-base-rate] { color:#ead6ad; font-size:16px; font-weight:600; line-height:1.45; margin-top:5px }
+.availability-vehicle [data-rental-terms] { font-size:14px; line-height:1.6; color:#dedbd4; text-wrap:pretty }
