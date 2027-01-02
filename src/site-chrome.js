@@ -17,12 +17,7 @@ export function sharedFooter(path,year) {
     <a href="https://www.google.com/maps/dir/?api=1&amp;destination=212%20Technology%20Drive%20Unit%20K%2C%20Irvine%2C%20CA%2092618">Directions <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
   </div><iframe class="pickup-map" title="Map of Prestige Luxor pickup at 212 Technology Drive, Unit K, Irvine, CA 92618" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.google.com/maps?q=212%20Technology%20Drive%2C%20Irvine%2C%20CA%2092618&amp;z=16&amp;output=embed" width="368" height="202" allowfullscreen></iframe><div class="footer-contact"><a href="tel:+19496200024"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"><path d="M6 3h3l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v3a3 3 0 0 1-3 3A17 17 0 0 1 3 6a3 3 0 0 1 3-3Z"/></svg>Call (949) 620-0024</a><a href="sms:+19496200024"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"><path d="M21 11.5a9 8.5 0 0 1-12.5 7.8L3 21l1.6-4.7A9 8.5 0 1 1 21 11.5Z"/></svg>Text</a><a href="mailto:Contact@prestigeluxor.com"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"><path d="M3 5h18v14H3ZM3 6l9 7 9-7"/></svg>Email</a></div></div><div class="footer-columns">${footerGroups.map(([label,items])=>`<nav class="footer-links" aria-label="Footer ${label.toLowerCase()}"><h3>${label}</h3>${links(items,path)}</nav>`).join('')}</div><div class="footer-bottom"><span>© ${year} Prestige Luxor. All rights reserved.</span><span>Rental approval required. Rates subject to availability.</span></div></footer>`;
 }
-export function applySiteChrome(document,{path='/',year=2026}={}) {
- path=path.replace(/\.html$/,'').replace(/\/index$/,'/')||'/';
- if(/^\/(admin(?:\/|$)|quote$|agreement$)/.test(path)) return;
- if(!document.querySelector('main')) return;
- if(isPublicRentalPath(path)&&!document.querySelector('[data-rental-agent-tools]'))document.body.insertAdjacentHTML('beforeend','<script type="module" src="/src/webmcp.js" data-rental-agent-tools></script>');
- decorateDateFields(document);
+export function applySiteHeader(document,path) {
  const home=path==='/';
  const reserve=document.querySelector('#vehicle-request')?'#vehicle-request':document.querySelector('#location-quote')?'#location-quote':'/#quote';
  const header=`<header class="site-header shared-site-header${home?'':' scrolled'}" data-header data-shared-header data-home="${home}">
@@ -32,9 +27,18 @@ export function applySiteChrome(document,{path='/',year=2026}={}) {
  <a class="mobile-header-call" href="tel:+19496200024" aria-label="Call Prestige Luxor">Call</a>
  <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-mobile-menu" data-menu-toggle><span></span><span></span></button></header>`;
  const mobile=`<nav class="mobile-menu shared-mobile-menu" id="site-mobile-menu" data-mobile-menu aria-label="Mobile navigation" hidden>${links(primaryNavigation,path)}<a href="tel:+19496200024">Call</a><a href="${reserve}">Reserve</a></nav>`;
- const footer=sharedFooter(path,year);
- document.querySelectorAll('body > header,[data-mobile-menu],body > footer').forEach(node=>node.remove());
+ document.querySelectorAll('body > header,[data-mobile-menu]').forEach(node=>node.remove());
  document.body.insertAdjacentHTML('afterbegin',header+mobile);
+}
+export function applySiteChrome(document,{path='/',year=2026}={}) {
+ path=path.replace(/\.html$/,'').replace(/\/index$/,'/')||'/';
+ if(/^\/(admin(?:\/|$)|quote$|agreement$)/.test(path)) return;
+ if(!document.querySelector('main')) return;
+ if(isPublicRentalPath(path)&&!document.querySelector('[data-rental-agent-tools]'))document.body.insertAdjacentHTML('beforeend','<script type="module" src="/src/webmcp.js" data-rental-agent-tools></script>');
+ decorateDateFields(document);
+ applySiteHeader(document,path);
+ const footer=sharedFooter(path,year);
+ document.querySelectorAll('body > footer').forEach(node=>node.remove());
  const main=document.querySelector('main');
  if (!main.id) main.id='main-content';
  const skip=document.querySelector('a.skip-link') || document.createElement('a');

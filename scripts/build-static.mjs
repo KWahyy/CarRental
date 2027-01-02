@@ -13,7 +13,7 @@ import { refineNewportPage } from './newport-page.mjs';
 import { refineSupportPage } from './refine-support-pages.mjs';
 import { businessSummary } from './business-summary.mjs';
 import { styleEditorialGuide, styleEditorialIndex } from './style-editorial-guide.mjs';
-import { applySiteChrome, sharedFooter } from '../src/site-chrome.js';
+import { applySiteChrome, applySiteHeader, sharedFooter } from '../src/site-chrome.js';
 import { refineDestinationPage } from './destination-pages.mjs';
 import { mapCar, optimizedFleetImageUrl, fleetPictureMarkup } from '../src/supabase-fleet.js';
 import { parseHTML } from 'linkedom';
@@ -1109,7 +1109,11 @@ const blogShell = pageShell({path:'blog',title:'BLOG_SLOT_TITLE',description:'BL
   .replace(/<main id="main" class="seo-page-main">[\s\S]*?<\/main>/,()=>'<main id="main" class="journal">BLOG_SLOT_BODY'+regionLinks+'</main>')
   .replace(/<footer class="site-footer">[\s\S]*?<\/footer>/,()=>sharedFooter('/blog',new Date().getFullYear()))
   .replace('</head>','<link rel="stylesheet" href="/src/site-navigation.css"><link rel="stylesheet" href="/src/journal.css"><script defer src="/src/journal.js"></script></head>');
-writeFileSync(join(templateDir,'blog.html'),blogShell);
+const {document: journalDocument} = parseHTML(blogShell);
+applySiteHeader(journalDocument,'/blog');
+journalDocument.body.prepend(journalDocument.querySelector('.skip-link'));
+journalDocument.body.insertAdjacentHTML('beforeend','<script type="module" src="/src/site-navigation.js" data-shared-nav-script></script>');
+writeFileSync(join(templateDir,'blog.html'),journalDocument.toString());
 
 // Vercel disables require(ESM). Bundle the sanitizer and its ESM parser together
 // in the private server output rather than downgrading either dependency.

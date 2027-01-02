@@ -44,3 +44,14 @@ test('each header independently works and bad credentials make no storage calls'
   assert.equal(res.code,i<2?401:200);if(i<2)assert.equal(calls,0);
  }
 });
+
+test('journal and article templates share the public desktop and mobile navigation',async()=>{
+ const {parseHTML}=await import('linkedom');
+ const {primaryNavigation}=await import('../src/site-chrome.js');
+ const {document}=parseHTML(readFileSync('server-pages/blog.html','utf8'));
+ for(const selector of ['[data-shared-header] .desktop-nav','#site-mobile-menu']){
+  assert.equal(document.querySelectorAll(selector).length,1);
+  assert.deepEqual([...document.querySelectorAll(selector+' a')].slice(0,primaryNavigation.length).map(a=>[a.textContent,a.getAttribute('href')]),primaryNavigation);
+ }
+ assert.equal(document.querySelectorAll('[data-shared-nav-script]').length,1);
+});
