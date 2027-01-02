@@ -33,7 +33,7 @@ if(!motion.matches&&'IntersectionObserver' in window){
 }
 const layout=document.querySelector('.fleet-layout');
 if(layout){
- layout.hidden=false;
+ layout.removeAttribute('inert');
  const buttons=[...layout.querySelectorAll('button')];
  buttons.forEach((button,i)=>button.addEventListener('click',()=>{
   document.body.classList.toggle('fleet-compact',i===1);

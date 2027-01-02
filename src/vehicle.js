@@ -190,10 +190,10 @@ function renderGallery(gallery) {
   const updatedAt = car.updatedAt || car.updated_at;
 
   // Prepare one adjacent image at the same resolution as the visible gallery.
-  let nextPhoto;
+  let nextPhoto, direction = 1;
   function prepareNext() {
     if (gallery.length < 2 || navigator.connection?.saveData || document.hidden) return;
-    const url = gallery[(activeIndex + 1) % gallery.length];
+    const url = gallery[(activeIndex + direction + gallery.length) % gallery.length];
     const { srcset, sizes, fallback } = galleryImageSources(url, updatedAt);
     if (nextPhoto?.srcset === srcset) return;
     nextPhoto = new Image();
@@ -217,6 +217,7 @@ function renderGallery(gallery) {
     if (mainImage.naturalWidth) {
       const requested = activeIndex;
       const pending = nextPhoto?.srcset === srcset ? nextPhoto : new Image();
+      pending.fetchPriority = 'high';
       if (!pending.srcset) {
         if (sizes) pending.sizes = sizes;
         pending.srcset = srcset;
@@ -297,9 +298,11 @@ function renderGallery(gallery) {
 
   function setActiveImage(index) {
     if (!gallery.length) return;
+    if (index !== activeIndex) direction = index > activeIndex ? 1 : -1;
     activeIndex = (index + gallery.length) % gallery.length;
     if (dialog?.open) updateDialog();
     else updatePreview();
+    prepareNext();
     if (galleryCount) galleryCount.textContent = `${activeIndex + 1} / ${gallery.length}`;
     galleryDots?.querySelectorAll("button").forEach((dot, dotIndex) => {
       dot.classList.toggle("active", dotIndex === activeIndex);
@@ -509,13 +512,33 @@ function bindVehicleRequestForm() {
 
 
 function renderVehicle() {
+  if (!slug && document.body.hasAttribute('data-booking-page')) {
+    const page = document.querySelector('[data-vehicle-page]');
+    page.innerHTML = `<section class="vehicle-empty booking-choice">
+      <p class="eyebrow">Reservation</p><h1>Choose your car</h1>
+      <form><label for="booking-car">Make and model</label>
+      <select id="booking-car" required><option value="">Select a vehicle</option></select>
+      <button class="primary-button" type="submit">Continue</button></form>
+      <a href="/fleet">Browse the fleet →</a></section>`;
+    const select = page.querySelector('select');
+    for (const item of [...vehicleFleet].sort((a,b)=>a.name.localeCompare(b.name))) {
+      select.add(new Option(item.name + ' · ' + formatPrice(item.price) + '/day', item.slug));
+    }
+    page.querySelector('form').addEventListener('submit', event => {
+      event.preventDefault();
+      const target = new URL(location.href);
+      target.searchParams.set('vehicle', select.value);
+      location.assign(target);
+    });
+    return;
+  }
   ensureVehicleShell();
   if (!car) {
     document.querySelector("[data-vehicle-page]").innerHTML = `
       <section class="vehicle-empty">
         <p class="eyebrow">Vehicle not found</p>
         <h1>This car page is not available.</h1>
-        <a class="primary-button" href="/#fleet">Back to fleet</a>
+        <a class="primary-button" href="/fleet">Back to fleet</a>
       </section>
     `;
     return;
@@ -641,7 +664,7 @@ function initVehicle() {
   if (!isPublicRendered) void hydrateMonthlySpecialPrice();
   setVehicleIndexing(Boolean(car) && !document.body.hasAttribute('data-booking-page'));
   if (document.body.hasAttribute('data-booking-page') && car) document.title = 'Book ' + car.name + ' | Prestige Luxor';
-  void recordFleetEvent("vehicle_detail_view", {
+  if (car) void recordFleetEvent("vehicle_detail_view", {
     carSlug: slug,
     metadata: { vehicle: car?.name || slug },
   });

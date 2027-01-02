@@ -224,8 +224,12 @@ if (quoteForm?.querySelector('[data-car-picker]')) {
     const nearby = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       nearby.disconnect();
-      fleet.slice(0, 5).forEach(car => { photoFor(car).loading = 'eager'; });
-    }, { rootMargin: '350px' });
+      fleet.slice(0, 5).forEach(car => {
+        const img = photoFor(car);
+        img.loading = 'eager';
+        img.decode().catch(() => {});
+      });
+    }, { rootMargin: '650px' });
     nearby.observe(trigger);
   }
   const render = () => {
@@ -236,7 +240,11 @@ if (quoteForm?.querySelector('[data-car-picker]')) {
       const button = document.createElement('button'); button.type = 'button';
       button.className = 'reservation-car-result';
       const img = photoFor(car);
-      if (results.childElementCount < 5) img.loading = 'eager';
+      if (results.childElementCount < 5) {
+        img.fetchPriority = 'high';
+        img.loading = 'eager';
+        img.decode().catch(() => {});
+      }
       const text = document.createElement('span'); text.textContent = car.name.replace(/^\d{4}\s+/, '');
       const value = `${car.name} - ${formatPrice(car.price)}/day`;
       button.setAttribute('aria-pressed',String(quoteForm.elements.vehicle.value === value));
