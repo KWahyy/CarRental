@@ -97,7 +97,7 @@ export function vehicleShellMarkup(seoMarkup = "", vehicle) {
                 <label><span>Pickup date &amp; time</span><div class="vehicle-date-control"><input name="date" type="datetime-local" required /><span class="vehicle-date-placeholder" aria-hidden="true">Select date</span></div></label>
                 <label><span>Return date &amp; time <small>Optional</small></span><div class="vehicle-date-control"><input name="returnDate" type="datetime-local" /><span class="vehicle-date-placeholder" aria-hidden="true">Select date</span></div></label>
               </div>
-              <label><span>Delivery city or ZIP</span><input name="deliveryLocation" type="text" autocomplete="postal-code" placeholder="City or ZIP code" required /></label>
+              <label><span>Pickup or delivery</span><input name="deliveryLocation" type="text" autocomplete="postal-code" list="handoff-deliveryLocation" placeholder="Irvine pickup or city / ZIP" required /><datalist id="handoff-deliveryLocation"><option value="Irvine pickup">212 Technology Drive, Unit K</option></datalist></label>
               <button class="vehicle-request-continue" type="button" data-request-continue>Continue to your details <span aria-hidden="true">→</span></button>
               <p class="vehicle-request-assurance">After we check your dates, we’ll call you to confirm availability and the final price before you pay.</p>
             </div>

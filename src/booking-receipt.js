@@ -5,7 +5,7 @@ export function bookingRows(payload, id) {
     ['Vehicle', payload.vehicle],
     ['Pickup', date(payload.date)],
     ['Return', date(detail('Return date'))],
-    ['Delivery', detail('Delivery city or ZIP') || detail('Delivery city') || detail('Service area')],
+    ['Irvine pickup' === detail('Delivery city or ZIP') ? 'Handoff' : 'Delivery', detail('Delivery city or ZIP') || detail('Delivery city') || detail('Service area')],
     ['Request reference', id],
   ].filter(([, value]) => value);
 }

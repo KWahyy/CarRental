@@ -14,7 +14,7 @@ for(const url of urls){
  assert(!titles.has(d.title),'Duplicate title '+path);titles.add(d.title);const description=d.querySelector('meta[name="description"]')?.content;assert(description,'Missing description '+path);assert(!descriptions.has(description),'Duplicate description '+path);descriptions.add(description);
  assert.equal(d.querySelectorAll('.seo-delivery-nav').length,path.startsWith('/cars/')?0:1,'Repeated/missing exploration nav '+path);
  const entities=[...d.querySelectorAll('script[type="application/ld+json"]')].flatMap(el=>{const j=JSON.parse(el.textContent);return j['@graph']||[j]});
- const business=entities.filter(e=>[e['@type']].flat().includes('AutoRental'));assert.equal(business.length,1,path);assert.equal(business[0].address,undefined);assert.equal(business[0].aggregateRating,undefined);
+ const business=entities.filter(e=>[e['@type']].flat().includes('AutoRental'));assert.equal(business.length,1,path);assert.deepEqual(business[0].address,{'@type':'PostalAddress',streetAddress:'212 Technology Drive, Unit K',addressLocality:'Irvine',addressRegion:'CA',postalCode:'92618',addressCountry:'US'});assert.equal(business[0].aggregateRating,undefined);
  if(path!=='/')assert.equal(entities.filter(e=>e['@type']==='BreadcrumbList').length,1,path);
  const vehicle=entities.find(e=>[e['@type']].flat().includes('Vehicle'));
  if(path.startsWith('/cars/')){assert(vehicle,path);assert.equal(vehicle.url,url);assert(vehicle.offers.price>0);assert.equal(vehicle.offers.availability,undefined);assert(vehicle.image.every(src=>src.startsWith('https://')));assert.equal(d.querySelector('meta[property="og:title"]').content,d.title);assert(d.querySelector('[data-vehicle-request-form]'));}

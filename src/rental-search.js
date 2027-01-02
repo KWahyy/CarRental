@@ -36,7 +36,7 @@ export function setDeliveryArea(form,city) {
   input.placeholder='e.g. '+(/orange county|^oc$/i.test(city)?'Irvine or 92618':'City or ZIP code');
   const label=input.closest('label').querySelector('span');
   // Location forms already name the service area in their heading.
-  if (!form.hasAttribute('data-location-quote')) label.textContent=city+' · Delivery city or ZIP';
+  if (!form.hasAttribute('data-location-quote')) label.textContent=city+' · Pickup or delivery';
   if (!input.dataset.regionCheck) {
     input.dataset.regionCheck='true';
     input.addEventListener('input',()=>input.setCustomValidity(isRegion(input.value)||!input.value.trim()?'Enter a specific delivery city or ZIP code.':''));
@@ -73,7 +73,7 @@ export function initFleetTrip() {
   const summary = document.createElement('strong');
   summary.textContent = tripSummary(trip);
   const detail = document.createElement('span');
-  detail.textContent = 'Browse the collection below. Your dates and delivery are confirmed after you request a car.';
+  detail.textContent = 'Browse the collection below. Your dates and handoff are confirmed after you request a car.';
   const edit = document.createElement('a');
   edit.href = `/?${tripSearchParams(trip)}#rental-search`;
   edit.textContent = 'Edit trip';
@@ -110,7 +110,7 @@ function enhanceCitySelect(select) {
   menu.id = 'hero-city-options';
   menu.className = 'hero-city-options';
   menu.setAttribute('role', 'listbox');
-  menu.setAttribute('aria-label', 'Delivery city');
+  menu.setAttribute('aria-label', 'Pickup or delivery');
   menu.inert = true;
   menu.setAttribute('aria-hidden', 'true');
   const options = [...select.options].map(option => {
@@ -130,7 +130,7 @@ function enhanceCitySelect(select) {
   });
   const sync = () => {
     value.textContent = select.selectedOptions[0].textContent;
-    trigger.setAttribute('aria-label', `Delivery city: ${value.textContent}`);
+    trigger.setAttribute('aria-label', `Pickup or delivery: ${value.textContent}`);
     options.forEach((item, index) => item.setAttribute('aria-selected', String(index === select.selectedIndex)));
   };
   const close = (restoreFocus = false) => {

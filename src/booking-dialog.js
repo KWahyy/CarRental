@@ -88,7 +88,7 @@ export function initBookingDialog(car, doc = document) {
   const heading = request.querySelector('h2'); heading.id = 'booking-dialog-title'; heading.textContent = 'Book your drive.';
   const vehicle = doc.createElement('p'); vehicle.className = 'booking-dialog-car'; vehicle.textContent = car.name; heading.after(vehicle);
   const intro = vehicle.nextElementSibling;
-  if (intro?.tagName === 'P') intro.textContent = 'Choose your dates and delivery location. Your concierge will personally finalize your booking.';
+  if (intro?.tagName === 'P') intro.textContent = 'Choose your dates and where to meet. Your concierge will personally finalize your booking.';
   const visual = doc.createElement('section');
   visual.className = 'booking-dialog-visual';
   const image = doc.createElement('img');

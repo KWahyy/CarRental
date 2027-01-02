@@ -268,3 +268,48 @@ body.partner-private-page #main .partner-private-standards article > span{color:
 body.wedding-page #wedding-service .wedding-reasons-grid article .wedding-reason-number{color:#60605b}
 body.wedding-page.site-theme .wedding-package--featured :is(.wedding-package-number,.wedding-package-label,footer p,footer p span){color:#e4d8c0}
 body.vehicle-page #vehicle-main .vehicle-private-faq header .eyebrow{color:#57564d;opacity:1}
+
+/* Keep the location and all contact actions together in the brand column. */
+body .shared-site-footer .footer-main::before { content:none; }
+body .shared-site-footer .footer-main {
+  grid-template-columns:minmax(0,368px); gap:14px; container-type:inline-size;
+}
+body .shared-site-footer .pickup-address {
+  display:grid; grid-template-columns:1fr auto; align-items:end; margin-top:8px;
+  padding-top:22px; border-top:1px solid #ffffff26; color:#f4f0e7;
+}
+body .shared-site-footer .pickup-kicker {
+  display:flex; align-items:center; gap:6px; grid-column:1/-1; margin-bottom:10px;
+  color:#dbc69b; font:600 10px/1.5 Arial,sans-serif; letter-spacing:.14em; text-transform:uppercase;
+}
+body .shared-site-footer .pickup-address address {
+  grid-column:1/-1; grid-row:2; font:400 clamp(20px,6.6cqi,25px)/1.2 Georgia,serif; letter-spacing:-.025em;
+}
+body .shared-site-footer .pickup-address address span {
+  display:block; margin-top:7px; font:400 14px/22px Arial,sans-serif; color:#bfbcb4; letter-spacing:0;
+}
+body .shared-site-footer .pickup-address a {
+  grid-area:2/2; display:flex; align-items:center; min-height:44px; margin-bottom:-11px;
+  gap:4px; color:#e2cfa7; font:600 13px Arial,sans-serif; text-decoration:none;
+}
+body .shared-site-footer .pickup-address a:hover { text-decoration:underline; text-underline-offset:4px; }
+body .shared-site-footer .pickup-map {
+  display:block; width:100%; height:202px; box-sizing:border-box;
+  border:1px solid #ffffff26; border-radius:7px; background:#191916;
+}
+body .shared-site-footer .pickup-map:focus-visible { outline:2px solid #d6c49d; outline-offset:4px; }
+body .shared-site-footer .footer-main .footer-contact {
+  display:grid; grid-template-columns:auto 1fr 1fr; gap:8px; margin:0;
+}
+body .shared-site-footer .footer-main .footer-contact a {
+  grid-column:auto; width:auto; min-width:0; padding:0 10px; min-height:44px; font:500 13px/1.3 Arial,sans-serif;
+  display:flex; align-items:center; justify-content:center; gap:6px; letter-spacing:0; text-transform:none;
+  border:1px solid #ffffff40; border-radius:6px;
+}
+body .shared-site-footer .footer-main .footer-contact a:first-child {
+  background:#f2ede2; color:#191916; font-weight:600;
+}
+@container (max-width:325px) {
+  body .shared-site-footer .footer-main .footer-contact a { padding:0 6px; font-size:12px; }
+  body .shared-site-footer .footer-contact svg { display:none; }
+}

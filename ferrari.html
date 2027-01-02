@@ -56,7 +56,7 @@
               {
                 "@type": "Question",
                 "name": "Can you deliver a Ferrari in Los Angeles or Orange County?",
-                "acceptedAnswer": { "@type": "Answer", "text": "Yes. Prestige Luxor is a delivery-based service serving eligible locations across Los Angeles and Orange County. Delivery timing and any applicable fee are confirmed with your quote." }
+                "acceptedAnswer": { "@type": "Answer", "text": "Yes. Prestige Luxor offers Irvine pickup and delivery to eligible locations across Los Angeles and Orange County. Delivery timing and any applicable fee are confirmed with your quote." }
               },
               {
                 "@type": "Question",
@@ -147,8 +147,8 @@
                   <input name="returnDate" type="date" required />
                 </label>
                 <label class="lambo-field-wide lambo-delivery-field-desktop">
-                  <span>Delivery city or ZIP</span>
-                  <input name="deliveryLocationDesktop" type="text" autocomplete="postal-code" placeholder="Delivery city or ZIP" required />
+                  <span>Pickup or delivery</span>
+                  <input name="deliveryLocationDesktop" type="text" autocomplete="postal-code" list="handoff-deliveryLocationDesktop" placeholder="Irvine pickup or city / ZIP" required /><datalist id="handoff-deliveryLocationDesktop"><option value="Irvine pickup">212 Technology Drive, Unit K</option></datalist>
                 </label>
               </div>
               <button class="lambo-button lambo-step-next" type="button" data-form-next>Continue <span aria-hidden="true">→</span></button>
@@ -173,8 +173,8 @@
                   <input name="email" type="email" autocomplete="email" required />
                 </label>
                 <label class="lambo-field-wide lambo-delivery-field-mobile">
-                  <span>Delivery city or ZIP</span>
-                  <input name="deliveryLocation" type="text" autocomplete="postal-code" placeholder="Beverly Hills, Newport Beach, 90210…" required />
+                  <span>Pickup or delivery</span>
+                  <input name="deliveryLocation" type="text" autocomplete="postal-code" list="handoff-deliveryLocation" placeholder="Irvine pickup or city / ZIP" required /><datalist id="handoff-deliveryLocation"><option value="Irvine pickup">212 Technology Drive, Unit K</option></datalist>
                 </label>
               </div>
               <label class="lambo-consent">
@@ -255,7 +255,7 @@
           </details>
           <details>
             <summary>Do you deliver in Los Angeles and Orange County?<span>+</span></summary>
-            <p>Yes. Prestige Luxor is delivery-based. We confirm the eligible address, delivery window, and any applicable delivery charge with your exact quote.</p>
+            <p>Yes. Prestige Luxor offers Irvine pickup and delivery. We confirm the eligible address, delivery window, and any applicable delivery charge with your exact quote.</p>
           </details>
           <details>
             <summary>Is the displayed daily price the final price?<span>+</span></summary>

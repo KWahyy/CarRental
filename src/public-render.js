@@ -593,7 +593,7 @@ export function renderPublicDocument(html, rows, {special=null,month=new Date().
    }
   }
   const fleetHero=document.querySelector('.fleet-collection-heading');
-  if(fleetHero){document.querySelector('.rental-trip-banner')?.remove();fleetHero.insertAdjacentHTML('afterend',`<aside class="rental-trip-banner" aria-label="Your rental plans"><strong>${escapeHtml(summary)}</strong><span>Browse the collection below. Your dates and delivery are confirmed after you request a car.</span><a href="/?${escapeHtml(tripSearchParams(trip).toString())}#rental-search">Edit trip</a></aside>`);}
+  if(fleetHero){document.querySelector('.rental-trip-banner')?.remove();fleetHero.insertAdjacentHTML('afterend',`<aside class="rental-trip-banner" aria-label="Your rental plans"><strong>${escapeHtml(summary)}</strong><span>Browse the collection below. Your dates and handoff are confirmed after you request a car.</span><a href="/?${escapeHtml(tripSearchParams(trip).toString())}#rental-search">Edit trip</a></aside>`);}
   document.querySelectorAll('[data-vehicle-request-form],[data-availability-form]').forEach(form=>{
    for(const [name,value] of [['deliveryLocation',isRegion(trip.city)?'':trip.city],['date',trip.pickup],['returnDate',trip.returnDate]]){
     const input=form.querySelector(`[name="${name}"]`);if(!input||!value)continue;

@@ -8,8 +8,8 @@ test('current CRM facts replace all vehicle metadata, FAQs and absolute photo UR
  const d=parseHTML(renderPublicDocument(raw,[car])).document,j=entities(d),vehicle=j.find(e=>e['@type']?.includes('Vehicle'));
  assert.equal(vehicle.offers.price,2100);assert.equal(vehicle.offers.availability,undefined);assert.equal(vehicle.color,'Blue');assert.equal(vehicle.vehicleModelDate,'2025');assert.equal(vehicle.image[0],'https://www.prestigeluxor.com/new-car.jpg');assert.match(d.title,/Ferrari Example/);assert.equal(d.querySelector('meta[property="og:title"]').content,d.title);assert.match(j.find(e=>e['@type']==='FAQPage').mainEntity[0].acceptedAnswer.text,/2,100/);assert.equal(d.querySelector('link[rel="canonical"]').href,'https://www.prestigeluxor.com/cars/new-approved-car');
 });
-test('metadata normalization is idempotent and never fabricates address or ratings',()=>{
- const d=parseHTML(readFileSync('server-pages/index.html','utf8')).document;applySearchMetadata(d);const first=entities(d);applySearchMetadata(d);assert.deepEqual(entities(d),first);const b=first.find(e=>e['@type']?.includes('AutoRental'));assert.equal(b.address,undefined);assert.equal(b.aggregateRating,undefined);assert.ok(first.some(e=>e['@type']==='WebSite'));
+test('metadata normalization is idempotent and uses the Irvine pickup address without inventing ratings',()=>{
+ const d=parseHTML(readFileSync('server-pages/index.html','utf8')).document;applySearchMetadata(d);const first=entities(d);applySearchMetadata(d);assert.deepEqual(entities(d),first);const b=first.find(e=>e['@type']?.includes('AutoRental'));assert.deepEqual(b.address,{'@type':'PostalAddress',streetAddress:'212 Technology Drive, Unit K',addressLocality:'Irvine',addressRegion:'CA',postalCode:'92618',addressCountry:'US'});assert.equal(b.aggregateRating,undefined);assert.ok(first.some(e=>e['@type']==='WebSite'));
 });
 test('unknown rates never become zero-priced offers; malformed and future lastmod excluded',()=>{
  for(const price of [null,0,-1,'unknown',undefined])assert.equal(vehicleEntity({...car,gallery:[],price}).offers,undefined);

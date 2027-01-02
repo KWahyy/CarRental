@@ -20,11 +20,11 @@ export function businessSummary({ guides, locations, brands, faqHtml }) {
   const link = (title, path) => `- [${title}](${SITE_URL}/${path})`;
   return `# ${business.name}
 
-> Prestige Luxor offers self-drive exotic and luxury car rentals by delivery in Southern California, including Orange County, Irvine, Newport Beach, Los Angeles, San Diego and Palm Springs.
+> Prestige Luxor offers self-drive exotic and luxury car rentals with pickup in Irvine and delivery across Southern California, including Orange County, Irvine, Newport Beach, Los Angeles, San Diego and Palm Springs.
 
 Guide last built (UTC): ${new Date().toISOString()}. The fleet refresh time appears with the listings when inventory is available.
 
-Call ${business.telephone} or email ${business.email.toLowerCase()} with the vehicle, dates and delivery city or ZIP code. Prestige Luxor arranges delivery and return individually and has no public rental counter. Riverside County requests depend on the address and schedule.
+Call ${business.telephone} or email ${business.email.toLowerCase()} with the vehicle, dates and either Irvine pickup or a delivery city or ZIP code. Pickup location: 212 Technology Drive, Unit K, Irvine, CA 92618. Confirm pickup time before arriving. Delivery and return arrangements are confirmed individually. Riverside County requests depend on the address and schedule.
 
 Delivery fees depend on the address and schedule. Ask for an itemized quote including pickup, delivery, mileage and any add-ons. Online requests are pending until the team confirms availability, driver eligibility, delivery and the final price. Delivery and extra miles may cost more. The refundable security hold is separate from the rental price.
 
@@ -36,7 +36,7 @@ ${link('Rental policies', 'rental-policies')}: Driver approval, license, insuran
 
 ## Availability and reservations
 
-${link('About Prestige Luxor', 'about')}: Delivery-only rental team.
+${link('About Prestige Luxor', 'about')}: Irvine pickup and Southern California delivery.
 
 An active listing is open for inquiries. It does not establish availability on a particular date. This directory has no live calendar of reserved dates. If a listing is missing, contact the team for alternatives.
 
