@@ -39,7 +39,6 @@ document.body.classList.add("site-theme");
 const slug = document.body.hasAttribute('data-booking-page') ? new URLSearchParams(location.search).get('vehicle') : document.body.dataset.vehicleSlug;
 const vehicleFleet = fleet.slice();
 const car = vehicleFleet.find((item) => item.slug === slug) || getVehicle(slug);
-const CRM_REQUESTS_KEY = "prestige-luxor-crm-requests";
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -436,6 +435,8 @@ function bindVehicleRequestForm() {
     const payload = {
       requestType: "availability",
       source: "vehicle-booking",
+      vehicleSlug:slug, handoff:data.get("handoff"),
+      deliveryCity:data.get("handoff")==="pickup" ? "" : data.get("deliveryLocation"),
       name: data.get("name") || "",
       phone: data.get("phone") || "",
       email: data.get("email") || "",
@@ -449,7 +450,7 @@ function bindVehicleRequestForm() {
         `Return date: ${data.get("returnDate") || "Not decided yet"}`,
         ...(data.get('handoff') ? ['Handoff: ' + (data.get('handoff') === 'pickup' ? 'Irvine pickup by appointment' : 'Delivery')] : []),
         ...(form.dataset.region && data.get('handoff') !== 'pickup' ? ['Service area: '+form.dataset.region] : []),
-        `Delivery city or ZIP: ${data.get("deliveryLocation") || "Not provided"}`,
+        data.get("handoff")!=="pickup" && `Delivery city or ZIP: ${data.get("deliveryLocation") || "Not provided"}`,
         `Similar options approved: ${alternatives ? "Yes" : "No"}`,
       ].filter(Boolean).join("\n"),
       company: data.get("company") || "",
@@ -462,13 +463,6 @@ function bindVehicleRequestForm() {
     status.textContent = "Submitting your booking request...";
     try {
       const result = await submitQuoteRequest(payload);
-      try {
-        const requests = JSON.parse(localStorage.getItem(CRM_REQUESTS_KEY)) || [];
-        requests.unshift({ id: result.id || `vehicle-${Date.now()}`, ...payload, status: "new", createdAt: new Date().toISOString() });
-        localStorage.setItem(CRM_REQUESTS_KEY, JSON.stringify(requests));
-      } catch {
-        // The local Admin mirror is best-effort; Supabase remains authoritative.
-      }
       status.dataset.tone = "success";
       showBookingReceipt(status, payload, result.id);
       submit.firstChild.textContent = "Request received ";
@@ -533,8 +527,8 @@ function renderVehicle() {
   if (requestForm) requestForm.elements.vehicle.value = car.name;
   bindVehicleRequestForm();
 
-  const gallery = listingGallery(car);
-  renderGallery(gallery);
+  if (document.body.hasAttribute("data-booking-page")) return;
+  renderGallery(listingGallery(car));
 
   const rentalInfo = document.querySelector("[data-vehicle-rental-info]");
   if (rentalInfo) rentalInfo.innerHTML = vehicleRentalInfoMarkup(car);

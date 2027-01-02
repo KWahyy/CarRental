@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import quo from "./_quo.js";
 import { emailFrame, emailDetails, emailButton } from "./_email-template.js";
 import { sendBusinessEmail } from "./_email.js";
@@ -102,12 +103,18 @@ async function readBody(req) {
 }
 
 async function insertQuote(payload, req) {
-  const rows = await db("quote_requests", {
+  const { attribution, pageUrl, ...fields } = payload;
+  const key = createHash("sha256").update(JSON.stringify([fields,Math.floor(Date.now()/600000)])).digest("hex");
+  const rows = await db("quote_requests?on_conflict=submission_key", {
     method: "POST",
     headers: {
-      Prefer: "return=representation",
+      Prefer: "resolution=ignore-duplicates,return=representation",
     },
     body: JSON.stringify({
+      submission_key:key, notification_type:payload.requestType, notification_attempts:1,
+      retry_after:new Date(Date.now()+300000).toISOString(),
+      vehicle_slug:payload.vehicleSlug || null, handoff_method:payload.handoff || null,
+      delivery_city:payload.handoff==="pickup"?null:payload.deliveryCity || null,
       name: payload.name,
       phone: payload.phone,
       email: payload.email || null,
@@ -128,12 +135,16 @@ async function insertQuote(payload, req) {
       notification_status: "pending",
     }),
   });
+  if (Array.isArray(rows) && !rows.length) {
+    const [prior] = await db("quote_requests?submission_key=eq."+key+"&select=id,notification_status");
+    if (prior) return {...prior, duplicate:true};
+  }
   const quote = Array.isArray(rows) ? rows[0] : rows;
   if (!quote?.id) throw new Error("The CRM did not return a saved quote request.");
   return quote;
 }
 
-async function updateQuoteNotification(id, status, errorMessage = "") {
+async function updateQuoteNotification(id, status, errorMessage = "", attempt=1) {
   if (!id) return;
   await db(`quote_requests?id=eq.${encodeURIComponent(id)}`, {
     method: "PATCH",
@@ -141,6 +152,7 @@ async function updateQuoteNotification(id, status, errorMessage = "") {
       Prefer: "return=minimal",
     },
     body: JSON.stringify({
+      retry_after:status==="sent" || attempt>=5 ? null : new Date(Date.now()+300000*attempt).toISOString(),
       notification_status: status,
       notification_error: errorMessage ? cleanString(errorMessage, 600) : null,
     }),
@@ -182,17 +194,43 @@ function quoteEmailText(payload) {
   ].join("\n");
 }
 
-async function sendOwnerEmail(payload) {
+async function sendOwnerEmail(payload,id) {
   return sendBusinessEmail({
     to: [QUOTE_NOTIFICATION_EMAIL],
     reply_to: payload.email || undefined,
     subject: `${payload.requestType === "partner" ? "Owner application" : payload.requestType === "availability" ? "Availability check" : payload.requestType === "wedding" ? "Wedding inquiry" : "New quote request"}: ${payload.vehicle || "Vehicle TBD"}`,
     html: quoteEmailHtml(payload),
     text: quoteEmailText(payload),
-  });
+  },{idempotencyKey:"lead-"+id});
+}
+
+async function notify(row) {
+  const payload = {...row,requestType:row.notification_type,pageUrl:row.page_url,date:row.rental_date,
+    addons:row.addons||[], insuranceProvider:row.message?.match(/^Insurance provider: (.+)/)?.[1]};
+  try {
+    await sendOwnerEmail(payload,row.id);
+    await updateQuoteNotification(row.id,"sent");
+    return "sent";
+  } catch {
+    await updateQuoteNotification(row.id,"failed","Owner notification failed. Check mail delivery.",row.notification_attempts);
+    return "failed";
+  }
+}
+
+export async function retryNotifications(req,res) {
+  // Only the digest of the GitHub Actions credential is stored here.
+  const auth = req.headers.authorization || "";
+  const scheduled = createHash("sha256").update(auth).digest("hex") === "81bd35f03957ae16d5cc61e77100eec12a6198858892e4c1c3971725d53a796d";
+  const vercel = process.env.CRON_SECRET && auth === "Bearer " + process.env.CRON_SECRET;
+  if (req.method !== "GET" || !(scheduled || vercel))
+    return json(res,401,{ok:false});
+  const rows = await db("rpc/claim_lead_notifications",{method:"POST",body:"{}"});
+  const results = await Promise.all(rows.map(notify));
+  return json(res,200,{processed:rows.length,failed:results.filter(s=>s==="failed").length});
 }
 
 export default async function handler(req, res) {
+  if (req.query?.integration === "retry") return retryNotifications(req,res);
   if (req.query?.integration === "quo") return quo(req, res);
   setCors(req, res);
   if (req.method === "OPTIONS") {
@@ -219,6 +257,9 @@ export default async function handler(req, res) {
       email: cleanString(body.email, 180).toLowerCase(),
       insuranceProvider: cleanString(body.insuranceProvider, 180),
       vehicle: cleanString(body.vehicle, 180),
+      vehicleSlug: cleanString(body.vehicleSlug,150),
+      handoff:["pickup","delivery"].includes(body.handoff)?body.handoff:"",
+      deliveryCity:cleanString(body.deliveryCity,120),
       date: cleanString(body.date, 40),
       message: cleanString(body.message, MAX_TEXT_LENGTH),
       addons: normalizeAddons(body.addons),
@@ -238,28 +279,7 @@ export default async function handler(req, res) {
       return json(res, 400, { ok: false, message: "Use a valid email address." });
     }
 
-    const [databaseResult, emailResult] = await Promise.allSettled([
-      insertQuote(payload, req),
-      sendOwnerEmail(payload),
-    ]);
-    const quote = databaseResult.status === "fulfilled" ? databaseResult.value : null;
-    const emailSent = emailResult.status === "fulfilled";
-
-    if (databaseResult.status === "rejected") {
-      console.error("Quote database save failed:", databaseResult.reason?.message || databaseResult.reason);
-    }
-    if (emailResult.status === "rejected") {
-      console.error("Quote owner email failed:", emailResult.reason?.message || emailResult.reason);
-    }
-
-    if (quote) {
-      await updateQuoteNotification(
-        quote.id,
-        emailSent ? "sent" : "failed",
-        emailSent ? "" : emailResult.reason?.message || "Email delivery failed.",
-      );
-    }
-
+    const quote = await insertQuote(payload, req).catch(()=>null);
     if (!quote) {
       return json(res, 503, {
         ok: false,
@@ -267,11 +287,13 @@ export default async function handler(req, res) {
       });
     }
 
+    const notification = quote.duplicate ? quote.notification_status : await notify(quote);
     return json(res, 200, {
       ok: true,
-      id: quote?.id,
+      duplicate:Boolean(quote.duplicate),
+      id: quote.id,
       saved: Boolean(quote),
-      notification: emailSent ? "sent" : "failed",
+      notification,
     });
   } catch (error) {
     return json(res, 500, {

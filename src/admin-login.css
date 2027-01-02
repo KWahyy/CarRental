@@ -85,5 +85,5 @@ body.admin-page .admin-login .admin-caps-note,
 body.admin-page .admin-login .admin-password-hint { color:#555b4d!important; }
 body.admin-page .admin-login .admin-status[data-tone=error] { color:#a32938!important; }
 body.admin-page .admin-login .admin-access-note { color:#6b7063!important; border-color:#e0e2d9!important; }
-body.admin-page .admin-login-footer { color:#73766c!important; border-color:#deddd7!important; }
+body.admin-page .admin-login-footer { color:#585b51!important; border-color:#deddd7!important; }
 body.admin-page .admin-login :is(a,button,input):focus-visible { outline-color:#6f7b60!important; }

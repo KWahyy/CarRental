@@ -119,10 +119,15 @@ async function safeRows(query) {
 }
 
 async function financialRows(table, failures) {
+  const columns = {
+    invoice_payments:"id,invoice_id,amount,method,paid_at",
+    quote_activities:"id,quote_request_id,activity_type,metadata,body,created_at",
+    car_partners:"car_id,partner_name,partner_phone"
+  };
   const rows = [];
   try {
     for (let from=0; ; from+=500) {
-      const {data,error} = await supabase.from(table).select("*").order(table==="car_partners"?"car_id":"id").range(from,from+499);
+      const {data,error} = await supabase.from(table).select(columns[table] || "*").order(table==="car_partners"?"car_id":"id").range(from,from+499);
       if(error) throw error;
       rows.push(...(data||[]));
       if((data||[]).length<500) return rows;
@@ -160,6 +165,7 @@ async function readDashboard(force = false) {
   ownershipError = ["invoices","invoice_payments","booking_sales","rental_agreements","cars","car_partners","vehicle_expenses"].some(table=>failedTables.has(table)) ? "Financial records unavailable" : "";
   model = { proposals, blocks, expenses, invoices, invoicePayments, agreements, quotes, quoteActivities, bookings, cars, partners, profile: profiles[0] || null, session };
   const ledger = rentalLedger(model);
+  model.discrepancies = ledger.discrepancies;
   cashLedger = ledger.receipts;
   rentalBalances = ledger.balance;
   // Apply the same authoritative receipts and Pacific posting dates to the

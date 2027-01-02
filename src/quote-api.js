@@ -41,6 +41,7 @@ export async function submitQuoteRequest(payload) {
     throw new Error(result.message || "Your request could not be sent.");
   }
 
+  if (result.duplicate) return result;
   if (PRODUCTION_HOSTS.has(window.location.hostname) && typeof window.gtag_report_lead_conversion === "function") {
     window.gtag_report_lead_conversion();
   }

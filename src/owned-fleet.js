@@ -1,3 +1,4 @@
+import {invoiceReceipts} from "./invoice-receipts.js";
 // Cash-based vehicle performance. Refundable deposits and unpaid rental totals
 // are not revenue. Financing principal is cash outflow, not accounting expense.
 const num = v => Math.max(0, Number(v) || 0);
@@ -23,22 +24,21 @@ export function ownedFleet(model, range, now = new Date()) {
   if(found.length===1)return byId.get(String(found[0].id));
   if(ref)unmatched.add(ref);
  }
- function receipt(row,amount,date,ref) {if(row&&inPeriod(date)&&amount>0){row.revenue+=amount;row.transactions.push({kind:'income',label:'Rental payment',amount,date:day(date),ref});}}
+ function receipt(row,amount,date,ref) {if(row&&inPeriod(date)&&amount!==0){row.revenue+=amount;row.transactions.push({kind:'income',label:amount<0?'Rental refund':'Rental payment',amount,date:day(date),ref});}}
  function cost(row,amount,category,date,ref) {if(row&&inPeriod(date)){row.costs+=amount;row.breakdown[category]=(row.breakdown[category]||0)+amount;row.transactions.push({kind:'expense',label:expenseLabels[category]||category,amount,date:day(date),ref});}}
  const paymentsByInvoice=new Map();
  for(const payment of invoicePayments){const id=String(payment.invoice_id);if(!paymentsByInvoice.has(id))paymentsByInvoice.set(id,[]);paymentsByInvoice.get(id).push(payment);}
- const paidInvoices=new Set(paymentsByInvoice.keys());
+
  const ledgerCategories=new Set(expenses.filter(e=>e.agreement_id).map(e=>String(e.agreement_id)+":"+e.category));
  // Chronological allocation caps rental receipts at the invoice subtotal over
  // its entire history, even when the dashboard shows only a later period.
  for(const invoice of invoices) {
-  if(['void','refunded','draft'].includes(invoice.status))continue;
+  if(['void','draft'].includes(invoice.status))continue;
   const payments=(paymentsByInvoice.get(String(invoice.id))||[]).sort((a,b)=>String(a.paid_at).localeCompare(String(b.paid_at)));
   const relevant=payments.some(p=>inPeriod(p.paid_at)) || inPeriod(invoice.paid_at||invoice.updated_at) || inPeriod(invoice.rental_start||invoice.issue_date);
   const row=match(invoice.vehicle_id,invoice.vehicle_name,relevant?'invoice:'+invoice.id:null);
-  let remaining=num(invoice.subtotal);
-  for(const p of payments){const amount=Math.min(num(p.amount),remaining);remaining-=amount;receipt(row,amount,p.paid_at,invoice.invoice_number||invoice.id);}
-  if(!paidInvoices.has(String(invoice.id)))receipt(row,Math.min(num(invoice.amount_paid),num(invoice.subtotal)),invoice.paid_at||invoice.updated_at,invoice.invoice_number||invoice.id);
+  for(const p of invoiceReceipts(invoice,payments).receipts) receipt(row,p.amount,p.paid_at,invoice.invoice_number||invoice.id);
+  if(invoice.status==='refunded')continue;
   if(row&&inPeriod(invoice.rental_start||invoice.issue_date))row.outstanding+=Math.max(num(invoice.subtotal)-Math.min(num(invoice.amount_paid),num(invoice.subtotal)),0);
  }
  for(const expense of expenses) {

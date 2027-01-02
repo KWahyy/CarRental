@@ -16,11 +16,11 @@
 .vehicle-page .booking-dialog .vehicle-request-rate{display:flex!important;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 0!important;margin:14px 0 0!important;border-bottom:1px solid #ddd9d0;}
 .vehicle-page .booking-dialog .vehicle-request-rate span{color:#65645c!important;font:10px/1.5 Arial,sans-serif;letter-spacing:.06em;}
 .vehicle-page .booking-dialog .vehicle-request-rate strong{color:#24241f!important;font:400 25px/1.2 Georgia,serif;}
-.booking-dialog-progress{display:flex;gap:26px;margin:22px 0 0;font:12px/1.5 Arial,sans-serif;color:#85827b;}
+.booking-dialog-progress{display:flex;gap:26px;margin:22px 0 0;font:12px/1.5 Arial,sans-serif;color:#66635d;}
 .booking-dialog-progress span{padding-bottom:8px;border-bottom:1px solid transparent;}
 .booking-dialog-progress b{font-size:10px;margin-right:7px;font-weight:400;}
 .booking-dialog-progress span:first-child{color:#24241f;border-color:#9f8b64;}
-.booking-dialog .vehicle-private-request:has(form.show-details) .booking-dialog-progress span:first-child{border-color:transparent;color:#85827b;}
+.booking-dialog .vehicle-private-request:has(form.show-details) .booking-dialog-progress span:first-child{border-color:transparent;color:#66635d;}
 .booking-dialog .vehicle-private-request:has(form.show-details) .booking-dialog-progress span:last-child{border-color:#9f8b64;color:#24241f;}
 .vehicle-page .booking-dialog .vehicle-private-request form{padding:0!important;margin:20px 0!important;}
 .vehicle-page .booking-dialog .vehicle-request-step{display:grid;gap:16px;}
@@ -199,3 +199,5 @@ body[data-booking-page] main{padding-top:120px;}
 .handoff-choice label:has(:focus-visible) {outline:2px solid #876e39;outline-offset:2px}
 .booking-page-layout .handoff-choice + label[hidden],.handoff-choice p[hidden] {display:none!important}
 .vehicle-page .booking-page-layout .vehicle-private-request [data-vehicle-request-status]:not(.error) {color:#505749!important;font-size:14px;line-height:1.5}
+
+body.vehicle-page[data-booking-page] main .eyebrow, body.vehicle-page .booking-dialog .eyebrow {color:#675739!important;opacity:1!important;font-size:12px!important;}

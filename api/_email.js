@@ -5,7 +5,7 @@ export function emailConfigured(env = process.env) {
   return provider === 'resend' && Boolean(env.RESEND_API_KEY);
 }
 
-export async function sendBusinessEmail(message, { env = process.env, createTransport } = {}) {
+export async function sendBusinessEmail(message, { env = process.env, createTransport, idempotencyKey } = {}) {
   const provider = env.EMAIL_PROVIDER || 'resend';
   if (provider === 'google') {
     if (!emailConfigured(env)) throw new Error('Google email is not configured.');
@@ -25,7 +25,7 @@ export async function sendBusinessEmail(message, { env = process.env, createTran
   }
   if (provider !== 'resend' || !emailConfigured(env)) throw new Error('Email delivery is not configured.');
   const response = await fetch('https://api.resend.com/emails', {
-    method:'POST',headers:{Authorization:`Bearer ${env.RESEND_API_KEY}`,'Content-Type':'application/json'},
+    method:'POST',headers:{...(idempotencyKey?{'Idempotency-Key':idempotencyKey}:{}),Authorization:`Bearer ${env.RESEND_API_KEY}`,'Content-Type':'application/json'},
     body:JSON.stringify({...message,from:env.QUOTE_FROM_EMAIL || 'Prestige Luxor <onboarding@resend.dev>'}),
   });
   const data = await response.json().catch(()=>({}));

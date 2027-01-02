@@ -361,7 +361,7 @@ function cardMarkup(car, variant = "collection", highPriority = false) {
       </a>
       <div class="showroom-card-body">
         <div class="showroom-card-title">
-          <span>${escapeHtml(vehicleYear(car))} · ${escapeHtml(brand)}</span>
+          <span>${escapeHtml(car.color || "Exclusive")} · ${escapeHtml(brand)}</span>
           <h3>${escapeHtml(model)}</h3>
         </div>
         <strong>${escapeHtml(formatPrice(car.price))}<small>/day</small></strong>

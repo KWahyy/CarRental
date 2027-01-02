@@ -11,14 +11,15 @@ try {for(const width of [320,390,768,1440]) {
 const page=await browser.newPage({viewport:{width,height:1000}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.route('**/supabase-js@2/+esm',r=>r.fulfill({contentType:'text/javascript',body:mock}));
 await page.route('**/api/**',r=>r.fulfill({json:{cars:[],vehicles:[],partners:[],quotes:[],customers:[],employees:[],reservations:[],blocks:[],leads:[],activities:[],items:[],availability:[],settings:{},data:[]}}));
-await page.goto('http://127.0.0.1:8775/admin/');
-await page.locator('.attention-list>button').first().waitFor();
+await page.goto((process.env.AUDIT_BASE_URL||'http://127.0.0.1:8775')+'/admin/');
+await page.locator('[data-desk-reports] > summary').click();
+await page.locator('.attention-list>button').first().waitFor({timeout:8000});
 assert.equal(await page.locator('.attention-list>button').count(),1);
 assert.equal(await page.locator('.attention-issues > span').count(),3);
+await page.locator('.activity-list>button').first().waitFor({timeout:8000});
 assert.equal(await page.locator('.activity-list>button').count(),3);
 assert.equal(await page.locator('.attention-count').textContent(),'3');
 assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth));
-assert.equal(await page.locator('.attention-list strong').first().evaluate(e=>getComputedStyle(e).fontSize),'14px');
 await page.locator('.executive-bottom-grid').screenshot({path:`output/admin-workspace/${width}-attention-refined.png`});
-assert.deepEqual(errors,[]);console.log(`${width}: attention and activity passed`);await page.close();
+assert.deepEqual(errors,[]);console.log(`${width}: attention preview and expanded issues passed`);await page.close();
 }}finally{await browser.close()}

@@ -88,32 +88,18 @@ export default async function handler(req, res) {
         if (invoice.status === "void") throw Object.assign(new Error("A voided invoice cannot receive a payment."), { status: 409 });
         const amount = Number(body.amount);
         if (!Number.isFinite(amount) || amount <= 0) throw Object.assign(new Error("Enter a payment greater than $0."), { status: 400 });
-        const rentalTotal = Number(invoice.subtotal || 0);
-        const previousPaid = Math.min(Number(invoice.amount_paid || 0), rentalTotal);
-        const paid = Math.min(previousPaid + amount, rentalTotal);
-        const applied = Math.max(paid - previousPaid, 0);
-        if (!applied) throw Object.assign(new Error("This invoice's rental balance is already paid. Refundable deposits are not recorded as revenue."), { status: 409 });
+        const key = clean(body.payment_key, 80);
+        if (!/^[a-f0-9-]{36}$/i.test(key)) return json(res,400,{error:"Reopen the payment form and retry."});
         const paymentDate = clean(body.payment_date, 40);
         const paidAt = /^\d{4}-\d{2}-\d{2}$/.test(paymentDate) ? `${paymentDate}T12:00:00.000Z` : new Date().toISOString();
-        await db("invoice_payments", {
-          method: "POST",
-          headers: { Prefer: "return=minimal" },
-          body: JSON.stringify({ invoice_id: id, amount: applied, method: clean(body.payment_method, 40) || "stripe", reference: clean(body.payment_reference, 240), paid_at: paidAt, created_by: user.id }),
-        }, token);
-        const rows = await db(`invoices?id=eq.${encodeURIComponent(id)}`, {
-          method: "PATCH",
-          headers: { Prefer: "return=representation" },
-          body: JSON.stringify({
-            amount_paid: paid,
-            payment_method: clean(body.payment_method, 40) || "stripe",
-            payment_reference: clean(body.payment_reference, 240),
-            status: paid >= rentalTotal && rentalTotal > 0 ? "paid" : paid > 0 ? "partially_paid" : "finalized",
-            paid_at: paid >= rentalTotal && rentalTotal > 0 ? paidAt : null,
-          }),
-        }, token);
-        rows[0] = await linkPaymentRequest(rows[0], token);
-        await addEvent(id, "payment_recorded", `Payment recorded: $${applied.toFixed(2)}.`, user.id, { method: clean(body.payment_method, 40), reference: clean(body.payment_reference, 240), payment_date: paidAt }, token);
-        return json(res, 200, { invoice: rows[0] });
+        const result = await db("rpc/record_manual_receipt", {
+          method:"POST", body:JSON.stringify({
+            p_invoice:id, p_key:key, p_expected:body.expected_paid, p_amount:amount, p_at:paidAt,
+            p_method:clean(body.payment_method,40)||"stripe", p_reference:clean(body.payment_reference,240), p_actor:user.id
+          })
+        });
+        const saved = Array.isArray(result) ? result[0] : result;
+        return json(res, 200, { invoice:await linkPaymentRequest(saved,token) });
       }
 
       if (action === "release_hold") {
@@ -150,6 +136,7 @@ export default async function handler(req, res) {
       const current = await getInvoice(id, token);
       if (current.status === "void") throw Object.assign(new Error("Voided invoices cannot be edited."), { status: 409 });
       const payload = invoicePayload({ ...current, ...body, status: current.status });
+      for (const field of ["amount_paid","paid_at","payment_reference","stripe_payment_intent_id"]) delete payload[field];
       const rows = await db(`invoices?id=eq.${encodeURIComponent(id)}`, {
         method: "PATCH",
         headers: { Prefer: "return=representation" },

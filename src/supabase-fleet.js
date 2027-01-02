@@ -2,7 +2,7 @@ import { galleryAssets } from "./vehicle-gallery-assets.js";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./supabase-config.js";
 
 const configured = Boolean(SUPABASE_URL && SUPABASE_URL.startsWith("https://"));
-let supabasePromise = null;
+
 const ANALYTICS_SESSION_KEY = "prestige_luxor_fleet_analytics_session";
 const VEHICLE_SLUG_ALIASES = Object.freeze({ porschepanamera: "porsche-panamera" });
 
@@ -19,19 +19,6 @@ const galleryPreviewPositions = Object.freeze({
 
 export function galleryPreviewPosition(url) {
   return galleryPreviewPositions[galleryAssets[String(url || '').split('?')[0]]] || '';
-}
-
-async function getSupabase() {
-  if (!configured) return null;
-  if (!supabasePromise) {
-    supabasePromise = import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm")
-      .then(({ createClient }) => createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY))
-      .catch((error) => {
-        supabasePromise = null;
-        throw error;
-      });
-  }
-  return supabasePromise;
 }
 
 export function mapCar(row) {
@@ -193,77 +180,29 @@ function analyticsSessionId() {
   }
 }
 
+// Public traffic only needs anonymous telemetry and a small special lookup.
+// Keep employee authentication and the full client out of these requests.
+const publicHeaders = {apikey: SUPABASE_PUBLISHABLE_KEY};
 export async function recordFleetEvent(eventType, { carSlug = "", metadata = {} } = {}) {
-  const supabase = await getSupabase();
-  if (!supabase) return false;
-
-  const { error } = await supabase.from("fleet_events").insert({
-    event_type: eventType,
-    car_slug: String(carSlug || "").slice(0, 120),
-    session_id: analyticsSessionId().slice(0, 120),
-    page_path: window.location.pathname.slice(0, 240),
-    metadata,
-  });
-
-  if (error) {
-    console.warn("Could not record fleet analytics:", error.message);
-    return false;
-  }
-  return true;
-}
-
-export async function loadFleetFromSupabase() {
-  const supabase = await getSupabase();
-  if (!supabase) return null;
-
-  const { data, error } = await supabase
-    .from("cars")
-    .select("*, car_photos(position, url)")
-    .eq("is_active", true)
-    .order("name");
-
-  if (error) {
-    console.warn("Could not load Supabase fleet:", error.message);
-    return null;
-  }
-
-  return data.filter((row) => !VEHICLE_SLUG_ALIASES[row.slug]).map(mapCar);
-}
-
-export async function loadVehicleFromSupabase(slug) {
-  const supabase = await getSupabase();
-  if (!supabase) return null;
-
-  const { data, error } = await supabase
-    .from("cars")
-    .select("*, car_photos(position, url)")
-    .eq("slug", VEHICLE_SLUG_ALIASES[slug] || slug)
-    .eq("is_active", true)
-    .single();
-
-  if (error) {
-    if (error.code === "PGRST116") return null;
-    console.warn("Could not load Supabase vehicle:", error.message);
-    throw error;
-  }
-
-  return mapCar(data);
+  if (!configured) return false;
+  try {
+    const response = await fetch(SUPABASE_URL+"/rest/v1/fleet_events", {
+      method:"POST", credentials:"omit", keepalive:true,
+      headers:{...publicHeaders,"Content-Type":"application/json",Prefer:"return=minimal"},
+      body: JSON.stringify({
+        event_type:eventType, car_slug:String(carSlug || "").slice(0,120),
+        session_id:analyticsSessionId().slice(0,120), page_path:window.location.pathname.slice(0,240), metadata
+      })
+    });
+    return response.ok;
+  } catch { return false; }
 }
 
 export async function loadMonthlySpecialFromSupabase(month) {
-  const supabase = await getSupabase();
-  if (!supabase) return null;
-
-  const { data, error } = await supabase
-    .from("monthly_specials")
-    .select("month, headline, description, car_slugs")
-    .eq("month", month)
-    .maybeSingle();
-
-  if (error) {
-    console.warn("Could not load monthly special:", error.message);
-    return null;
-  }
-
-  return data;
+  if (!configured) return null;
+  try {
+    const query=new URLSearchParams({select:"month,headline,description,car_slugs",month:"eq."+month,limit:"1"});
+    const response=await fetch(SUPABASE_URL+"/rest/v1/monthly_specials?"+query,{headers:publicHeaders,credentials:"omit"});
+    return response.ok ? (await response.json())[0] || null : null;
+  } catch { return null; }
 }

@@ -1033,7 +1033,12 @@ function addStabilityStyles(directory) {
  for(const entry of readdirSync(directory,{withFileTypes:true})) {
   const path=join(directory,entry.name);
   if(entry.isDirectory()) {if(!['assets','admin','src'].includes(entry.name))addStabilityStyles(path);}
-  else if(entry.name.endsWith('.html'))writeFileSync(path,readFileSync(path,'utf8').replace('</head>','<link rel="stylesheet" href="/src/render-stability.css" /><link rel="stylesheet" href="/src/vehicle-gallery.css" /></head>'));
+  else if(entry.name.endsWith('.html')) {
+    const html=readFileSync(path,'utf8');
+    const gallery=html.includes('data-vehicle-page') || /class="(?:drive-|vehicle-)/.test(html)
+      ? '<link rel="stylesheet" href="/src/vehicle-gallery.css" />' : '';
+    writeFileSync(path,html.replace('</head>','<link rel="stylesheet" href="/src/render-stability.css" />'+gallery+'</head>'));
+  }
  }
 }
 for (const page of ['quote','agreement']) {
@@ -1108,3 +1113,17 @@ writeFileSync(join(templateDir,'blog.html'),blogShell);
 const {buildSync}=await import('esbuild');
 buildSync({entryPoints:['sanitize-html'],platform:'node',format:'cjs',bundle:true,
   outfile:join(templateDir,'sanitize.cjs'),minify:true});
+
+// Keep module boundaries for lazy loading. Normalize duplicate module URLs in
+// generated assets so page features share one inventory client.
+const {transformSync}=await import('esbuild');
+for(const file of readdirSync(join(outDir,'src'))) {
+  if(!/\.(js|css)$/.test(file)) continue;
+  const path=join(outDir,'src',file);
+  const source=readFileSync(path,'utf8');
+  const css=file.endsWith('.css');
+  const {code}=transformSync(css?source:source.replace(/(from\s*["']\.\/supabase-fleet\.js)\?v=[\w-]+/g,'$1'),{
+    loader:css?'css':'js',sourcefile:file,minify:true,charset:'utf8',legalComments:'inline'
+  });
+  writeFileSync(path,code);
+}

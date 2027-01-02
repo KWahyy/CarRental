@@ -51,6 +51,6 @@ try{
  assert.equal(records.length,1);const [row]=records;
  assert.equal(row.rental_date,pickup);assert.ok(row.message.includes(end)&&row.message.includes(city));
  assert.ok(row.message.includes('Landing page: /'+path),row.message);
- assert.equal(row.source,'fleet-availability');console.log(row.vehicle,'passed');await p.close();
+ assert.equal(row.vehicle_slug,slug);assert.equal(row.delivery_city,city);assert.equal(row.source,'vehicle-booking');console.log(row.vehicle,'passed');await p.close();
  }
 }finally{await browser.close()}

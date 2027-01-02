@@ -134,7 +134,6 @@ const requestStatuses = [
   { id: "booked", label: "Confirmed rental" },
 ];
 
-const defaultRequests = [];
 
 const configured = Boolean(SUPABASE_URL && SUPABASE_URL.startsWith("https://"));
 const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
@@ -150,9 +149,7 @@ let carSort = "name";
 let photos = [];
 let availableDates = [];
 let draggedPhotoIndex = null;
-const storedRequestDraft = readJson(REQUESTS_KEY, defaultRequests);
-let requests = sanitizeRequests(storedRequestDraft);
-if (requests.length !== storedRequestDraft.length) writeJson(REQUESTS_KEY, requests);
+let requests = [];
 let selectedRequestId = requests[0]?.id || null;
 let requestSearchTerm = "";
 let requestStatusFilter = "all";
@@ -1049,7 +1046,7 @@ async function loadCloudCrmData() {
       name: row.name,
       phone: row.phone,
       email: row.email || "",
-      vehicle: row.vehicle,
+      vehicle: row.vehicle, vehicleSlug:row.vehicle_slug, handoff:row.handoff_method, deliveryCity:row.delivery_city,
       date: row.rental_date || "",
       addons: Array.isArray(row.addons) ? row.addons : [],
       message: row.message || "",
@@ -1070,9 +1067,17 @@ async function loadCloudCrmData() {
       createdAt: row.created_at,
       updatedAt: row.updated_at || row.created_at,
     }));
-    const cloudIds = new Set(cloudRequests.map((request) => String(request.id)));
-    requests = sanitizeRequests([...cloudRequests, ...requests.filter((request) => !cloudIds.has(String(request.id)))]);
-    writeJson(REQUESTS_KEY, requests);
+    requests = sanitizeRequests(cloudRequests);
+    // Remove only legacy cache entries confirmed on the server. Never merge old accounts.
+    try {
+      const cached = readJson(REQUESTS_KEY, []);
+      const ids = new Set(requests.map(r=>String(r.id)));
+      if (Array.isArray(cached) && cached.length) {
+        const unsynced = cached.filter(r=>!ids.has(String(r.id)));
+        if (unsynced.length) writeJson(REQUESTS_KEY,unsynced);
+        else localStorage.removeItem(REQUESTS_KEY);
+      }
+    } catch { /* Browser storage may be unavailable. */ }
   }
 
   if (activityResult.error) {
@@ -1490,6 +1495,8 @@ function renderRequests() {
         ${emailHref ? `<a class="quote-contact-action" href="${emailHref}">Email customer</a>` : `<span class="quote-contact-action disabled">Email missing</span>`}
       </div>
       <dl class="quote-detail-grid">
+        ${selected.vehicleSlug && /^[a-z0-9-]+$/.test(selected.vehicleSlug) ? '<div><dt>Vehicle</dt><dd><a href="/cars/'+selected.vehicleSlug+'" target="_blank" rel="noopener">View exact car ↗</a></dd></div>' : ''}
+        ${selected.handoff ? '<div><dt>Handoff</dt><dd>'+escapeHtml(selected.handoff==='pickup'?'Irvine pickup':selected.deliveryCity||'Delivery')+'</dd></div>' : ''}
         <div><dt>Rental date</dt><dd>${escapeHtml(formatDate(selected.date))}</dd></div>
         <div><dt>Submitted</dt><dd>${escapeHtml(relativeRequestTime({ ...selected, updatedAt: selected.createdAt }))}</dd></div>
         <div><dt>Phone</dt><dd>${escapeHtml(selected.phone || "Not provided")}</dd></div>
@@ -2287,6 +2294,7 @@ copyMonthlySpecialButton?.addEventListener("click", () => {
 monthlySpecialForm?.addEventListener("submit", saveMonthlySpecial);
 
 function leaveWorkspace() {
+  requests = []; selectedRequestId = null;
   const wasOpen = !adminView.hidden;
   showAdmin(null);
   // Drop case files and cached financials when the account leaves this browser tab.
@@ -2389,7 +2397,6 @@ quoteForm?.addEventListener("submit", async (event) => {
 
   requests.unshift(lead);
   selectedRequestId = lead.id;
-  writeJson(REQUESTS_KEY, requests);
   quoteDialog?.close();
   renderCrm();
   switchSection("requests");
@@ -2416,7 +2423,6 @@ async function updateQuoteRecord(id, databasePatch, localPatch, successMessage =
   requests = requests.map((request) => String(request.id) === String(id)
     ? { ...request, ...localPatch, updatedAt: new Date().toISOString() }
     : request);
-  writeJson(REQUESTS_KEY, requests);
   renderCrm();
   setStatus(quotePageStatus, successMessage, "success");
   return true;
@@ -2458,7 +2464,6 @@ async function updateRequestStatus(id, nextStatus) {
     }
   }
   requests = requests.map((request) => String(request.id) === String(id) ? { ...request, status: nextStatus, updatedAt } : request);
-  writeJson(REQUESTS_KEY, requests);
   renderCrm();
   await addQuoteActivity(id, "status", `Moved from ${requestStatusLabel(existing.status)} to ${requestStatusLabel(nextStatus)}.`);
   setStatus(quotePageStatus, `Moved to ${requestStatusLabel(nextStatus)}.`, "success");
@@ -2641,7 +2646,6 @@ bookingForm?.addEventListener("submit", async (event) => {
     if (saved.quote_request_id) {
       await runQuery(supabase.from("quote_requests").update({ status: "booked", updated_at: new Date().toISOString() }).eq("id", saved.quote_request_id));
       requests = requests.map((request) => String(request.id) === String(saved.quote_request_id) ? { ...request, status: "booked" } : request);
-      writeJson(REQUESTS_KEY, requests);
     }
     const existingIndex = salesBookings.findIndex((booking) => String(booking.id) === String(saved.id));
     if (existingIndex >= 0) salesBookings.splice(existingIndex, 1, saved);

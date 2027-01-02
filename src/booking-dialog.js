@@ -1,3 +1,4 @@
+import { fleetImageSources } from "./supabase-fleet.js";
 import { rentalEstimate, estimateNote } from './rental-estimate.js';
 import {setDeliveryArea} from './rental-search.js';
 import { mountCalendar } from './reservation-calendar.js';
@@ -13,6 +14,10 @@ function addHandoff(form, city) {
     <label><input type="radio" name="handoff" value="delivery" required>Delivery</label></div>
     <p hidden>By appointment at 212 Technology Drive, Unit K, Irvine, CA 92618.</p>`;
   label.before(choice);
+  const fee = form.ownerDocument.createElement('p');
+  fee.className = 'reserved-dates';
+  fee.textContent = 'Delivery fees depend on the address and timing. We’ll confirm the fee in your quote before you pay.';
+  label.after(fee);
   input.removeAttribute('list');
   label.querySelector('span').textContent = (form.dataset.region ? form.dataset.region+' · ' : '')+'Delivery city or ZIP';
   if (!form.dataset.region) input.placeholder = 'City or ZIP code';
@@ -24,6 +29,7 @@ function addHandoff(form, city) {
     const pickup = method.value === 'pickup';
     choice.querySelector('p').hidden = !pickup;
     label.hidden = method.value !== 'delivery';
+    fee.hidden = label.hidden;
     input.required = !label.hidden;
     input.value = pickup ? 'Irvine pickup' : delivery;
     input.setCustomValidity('');
@@ -123,26 +129,17 @@ export function initBookingDialog(car, doc = document) {
     const style = doc.createElement('link'); style.rel='stylesheet'; style.href='/src/booking-dialog.css'; doc.head.append(style);
     return;
   }
-  const style = doc.createElement('link');
-  style.rel = 'stylesheet'; style.href = '/src/booking-dialog.css'; doc.head.append(style);
   const dialog = doc.createElement('section');
   dialog.className = 'booking-dialog booking-page-layout';
   dialog.setAttribute('aria-labelledby', 'booking-dialog-title');
-  const launch = doc.createElement('div');
-  launch.className = 'booking-launch';
-  launch.innerHTML = '<p>YOUR NEXT DRIVE</p><h2>Make it yours.</h2><p>Choose your dates. We’ll handle the details.</p><a href="#vehicle-request">Start reservation <span aria-hidden="true">↗</span></a>';
-  request.replaceWith(launch);
-  launch.after(dialog);
-  const close = doc.createElement('button'); close.type = 'button'; close.className = 'booking-dialog-close'; close.textContent = '×'; close.setAttribute('aria-label', 'Close booking');
   const heading = request.querySelector('h2'); heading.id = 'booking-dialog-title'; heading.textContent = 'Book your drive.';
-  const vehicle = doc.createElement('p'); vehicle.className = 'booking-dialog-car'; vehicle.textContent = car.name; heading.after(vehicle);
-  const intro = vehicle.nextElementSibling;
-  if (intro?.tagName === 'P') intro.textContent = 'Choose your dates and where to meet. Your concierge will personally finalize your booking.';
+  const intro = heading.nextElementSibling;
   const visual = doc.createElement('section');
   visual.className = 'booking-dialog-visual';
   const image = doc.createElement('img');
-  const galleryImage = doc.querySelector('[data-gallery-main]');
-  image.src = galleryImage?.currentSrc || galleryImage?.src || car.image || '';
+  const photoSource = fleetImageSources(car.image,{width:900,height:0});
+  image.addEventListener("error",()=>{if(photoSource.optimized!==photoSource.fallback) image.src=photoSource.fallback;},{once:true});
+  image.src = photoSource.optimized;
   image.alt = car.name;
   const caption = doc.createElement('div'); caption.className = 'booking-dialog-caption';
   const brand = doc.createElement('p'); brand.textContent = 'PRESTIGE LUXOR / PRIVATE COLLECTION';
@@ -192,12 +189,10 @@ export function initBookingDialog(car, doc = document) {
   if (start.value && start.validity.valid && end.validity.valid && (!end.value || end.value > start.value)) {
     form.classList.add('show-details');
   }
-  vehicle.remove();
   request.querySelector('.eyebrow').textContent = 'YOUR RESERVATION';
   heading.textContent = 'A drive to remember.';
   if (intro?.tagName === 'P') intro.textContent = 'After we check your dates, we’ll call you to confirm availability and the final price before you pay.';
-  dialog.append(close, visual, request);
-  close.remove();
+  dialog.append(visual, request);
   const back = doc.createElement('a'); back.className = 'booking-page-back';
   back.href = '/cars/' + encodeURIComponent(car.slug); back.textContent = '← Back to vehicle';
   const main = doc.querySelector('[data-vehicle-page]');
@@ -215,7 +210,11 @@ export function initBookingDialog(car, doc = document) {
     for (const item of alternatives) {
       const link = doc.createElement('a'); link.className = 'booking-similar-card';
       const url = new URL('/booking', doc.defaultView.location.origin); url.search = doc.defaultView.location.search; url.searchParams.set('vehicle',item.slug); link.href = url.pathname + url.search;
-      const photo = doc.createElement('img'); photo.src = item.image; photo.alt = item.name; photo.loading = 'lazy'; photo.width = 640; photo.height = 420;
+      const photo = doc.createElement('img');
+      const {optimized,fallback} = fleetImageSources(item.image,{width:400,height:260});
+      photo.loading='lazy'; photo.decoding='async';
+      if(optimized!==fallback) photo.addEventListener('error',()=>{photo.src=fallback;},{once:true});
+      photo.src = optimized; photo.alt = item.name; photo.width = 640; photo.height = 420;
       const detail = doc.createElement('div');
       const label = doc.createElement('p'); label.textContent = item.categoryLabel || item.make;
       const title = doc.createElement('h3'); title.textContent = item.name.replace(/^\d{4}\s+/, '');

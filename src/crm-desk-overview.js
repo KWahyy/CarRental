@@ -41,7 +41,7 @@ const featuredVehicles = new Map([
 ]);
 const featuredRank = car => featuredVehicles.get(car.id)?.order ?? featuredVehicles.size;
 const statusText = {available:"Available",reserved:"Scheduled",vehicle_out:"On rent",maintenance:"Maintenance",on_hold:"On hold",partner_unavailable:"Partner unavailable",inactive:"Inactive",unknown:"Status unavailable"};
-const carFor = (record,view) => view.carById.get(String(record?.vehicle_id || "")) || view.resolveVehicle(record?.vehicle_name || record?.vehicle,view.carByName);
+const carFor = (record,view) => view.carById.get(String(record?.vehicle_id || "")) || (record?.vehicle_slug && view.model.cars.find(car=>car.slug===record.vehicle_slug)) || view.resolveVehicle(record?.vehicle_name || record?.vehicle,view.carByName);
 // Model thumbnails are illustrative only. Never assign a fleet record from spoken shorthand.
 const modelKey = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 export function inquiryPhoto(lead, car, view) {
@@ -126,7 +126,7 @@ function paidSources(view) {
     if (day<start||day>today) continue;
     const label = row.source ? view.sourceLabel(row.source) : "Unattributed";
     const group=groups.get(label)||{amount:0,ids:new Set()};
-    group.amount+=row.amount;group.ids.add(row.bookingKey);groups.set(label,group);
+    group.amount+=row.amount;if(row.amount>0)group.ids.add(row.bookingKey);groups.set(label,group);
   }
   const rows = [...groups].sort((a,b)=>b[1].amount-a[1].amount);
   const incomplete = view.error || view.failedTables.has("quote_requests") || view.failedTables.has("quotes");
@@ -274,7 +274,10 @@ export function bindOverview(root, initialView) {
     drawHero();
     drawFleet();
     drawLeads();
-    setContent(q(".attention"), attentionPanel(view,rows));
+    const failures = view.model.quotes.filter(r=>r.notification_status==="failed").length;
+    const gaps = view.owner ? view.model.discrepancies?.length : 0;
+    setContent(q(".attention"), (failures ? '<p role="status">Failed lead notifications · '+failures+' — check Leads</p>' : '') +
+      (gaps ? '<p role="status">Payment history needs review · '+gaps+' invoice(s). Collections are provisional.</p>' : '') + attentionPanel(view,rows));
     setContent(q("#sales"), followups(view));
     if (view.owner) setContent(q("#booking-sources"), paidSources(view));
     const cash = revenue?.({model:view.statementModel, ledger:view.ledger, balance:view.balance, error:view.error});

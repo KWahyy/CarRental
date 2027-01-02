@@ -47,7 +47,6 @@ let popularSlugs = new Set();
 let availabilityTrigger = null;
 const seenCardImpressions = new Set();
 let cardImpressionObserver = null;
-const CRM_REQUESTS_KEY = "prestige-luxor-crm-requests";
 const initialFleetSearch = new URLSearchParams(window.location.search).get("search")?.trim() || "";
 if (initialFleetSearch) {
   searchQuery = initialFleetSearch.toLowerCase();
@@ -302,10 +301,6 @@ function renderFilterButtons() {
   }
 }
 
-function vehicleYear(car) {
-  return String(car.year || car.name.match(/^(\d{4})/)?.[1] || "Exclusive");
-}
-
 function cardMarkup(car, variant = "collection", highPriority = false) {
   const slug = vehicleSlug(car);
   const { brand, model } = vehicleDisplay(car);
@@ -317,7 +312,7 @@ function cardMarkup(car, variant = "collection", highPriority = false) {
       </a>
       <div class="showroom-card-body">
         <div class="showroom-card-title">
-          <span>${escapeHtml(vehicleYear(car))} · ${escapeHtml(brand)}</span>
+          <span>${escapeHtml(car.color || "Exclusive")} · ${escapeHtml(brand)}</span>
           <h3>${escapeHtml(model)}</h3>
         </div>
         <strong>${escapeHtml(formatPrice(car.price))}<small>/day</small></strong>
@@ -465,16 +460,21 @@ availabilityForm?.addEventListener("submit", async (event) => {
   const submitButton = availabilityForm.querySelector("button[type='submit']");
   const formData = new FormData(availabilityForm);
   const alternativesApproved = Boolean(formData.get("alternatives"));
+  const city = String(formData.get("deliveryLocation")||"").trim();
+  const pickup = /^irvine pickup$/i.test(city);
   const message = [
     leadEstimate(baseFleet.find(item=>item.slug===availabilityTrigger?.dataset.vehicleSlug),formData.get('date'),formData.get('returnDate')),
     "Reservation request — pending team confirmation.",
     `Return date: ${formData.get("returnDate") || "Not provided"}`,
     ...(availabilityForm.dataset.region ? ['Service area: '+availabilityForm.dataset.region] : []),
-        `Delivery city or ZIP: ${formData.get("deliveryLocation") || "Not provided"}`,
+    pickup ? "Handoff: Irvine pickup by appointment" : "Handoff: Delivery",
+    !pickup && `Delivery city or ZIP: ${city || "Not provided"}`,
     `Similar vehicles approved: ${alternativesApproved ? "Yes" : "No"}`,
   ].filter(Boolean).join("\n");
   const payload = {
     source: "fleet-availability",
+    vehicleSlug:availabilityTrigger?.dataset.vehicleSlug,
+    handoff:pickup?"pickup":"delivery", deliveryCity:pickup?"":city,
     requestType: "availability",
     name: formData.get("name") || "",
     phone: formData.get("phone") || "",
@@ -499,28 +499,6 @@ availabilityForm?.addEventListener("submit", async (event) => {
 
   try {
     const result = await submitQuoteRequest(payload);
-
-    try {
-      const storedRequests = JSON.parse(localStorage.getItem(CRM_REQUESTS_KEY)) || [];
-      storedRequests.unshift({
-        id: result.id || `availability-${Date.now()}`,
-        requestType: "availability",
-        name: payload.name,
-        phone: payload.phone,
-        email: payload.email,
-        insuranceProvider: "",
-        vehicle: payload.vehicle,
-        date: payload.date,
-        addons: payload.addons,
-        message: payload.message,
-        status: "new",
-        createdAt: new Date().toISOString(),
-      });
-      localStorage.setItem(CRM_REQUESTS_KEY, JSON.stringify(storedRequests));
-    } catch {
-      // Local mirror is best-effort only; Supabase remains the source of truth.
-    }
-
     availabilityStatus.dataset.tone = "success";
     showBookingReceipt(availabilityStatus, payload, result.id);
     trackFleetEvent("availability_request_success", {

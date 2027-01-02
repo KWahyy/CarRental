@@ -498,6 +498,7 @@ function openPayment(invoice) {
   if (!invoice || !["owner","manager"].includes(employeeRole)) return;
   const paymentForm = paymentDialog.querySelector("form");
   paymentInvoice = invoice;
+  paymentDialog.dataset.paymentKey = crypto.randomUUID();
   paymentForm.reset();
   const balance = Math.max(Number(invoice.subtotal || 0) - Number(invoice.amount_paid || 0),0);
   const now = new Date();
@@ -519,7 +520,7 @@ paymentDialog.querySelector("form").addEventListener("submit", async event => {
   const fields = Object.fromEntries(new FormData(event.target));
   try {
     button.disabled = true;
-    await invoiceApi("invoices",{method:"POST",body:JSON.stringify({...fields,id:invoice.id,action:"record_payment",amount:Number(fields.amount)})});
+    await invoiceApi("invoices",{method:"POST",body:JSON.stringify({...fields,id:invoice.id,action:"record_payment",expected_paid:Number(invoice.amount_paid||0),payment_key:paymentDialog.dataset.paymentKey,amount:Number(fields.amount)})});
     await loadInvoices(true);
     paymentDialog.close();
     setStatus("Payment recorded.","success");
