@@ -1091,7 +1091,8 @@ const blogShell = pageShell({path:'blog',title:'BLOG_SLOT_TITLE',description:'BL
   .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,'<script type="application/ld+json">BLOG_SLOT_SCHEMA</script>')
   .replace(/<meta property="og:image"[^>]*>/,'<meta property="og:image" content="BLOG_SLOT_IMAGE">')
   .replace('property="og:type" content="website"','property="og:type" content="BLOG_SLOT_TYPE"')
-  .replace('</head>','<style>.seo-copy article{max-width:72ch;overflow-wrap:anywhere;line-height:1.75}.seo-copy article img{max-width:100%;height:auto}.seo-copy article :is(table,pre){display:block;overflow:auto}.seo-page-hero h1{overflow-wrap:anywhere}</style></head>');
+  .replace(/<main id="main" class="seo-page-main">[\s\S]*?<\/main>/,()=>'<main id="main" class="journal">BLOG_SLOT_BODY<div class="seo-copy">'+regionLinks+'</div></main>')
+  .replace('</head>','<link rel="stylesheet" href="/src/journal.css"><script defer src="/src/journal.js"></script></head>');
 writeFileSync(join(templateDir,'blog.html'),blogShell);
 
 // Vercel disables require(ESM). Bundle the sanitizer and its ESM parser together

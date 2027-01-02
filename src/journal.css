@@ -1,0 +1,68 @@
+.journal{--ink:#20251f;--line:#cdc9bd;--gold:#795c31;background:#f5f3ec;color:var(--ink);padding:120px max(5vw,(100vw - 1320px)/2) 60px;overflow-wrap:anywhere;font:16px/1.55 'Helvetica Neue',Arial,sans-serif}
+.journal :is(h1,h2,h3,h4){margin:0;font:400 clamp(30px,3.7vw,62px)/1.08 Georgia,serif;letter-spacing:-.045em;text-wrap:balance;color:inherit;text-transform:none}
+.journal a{color:inherit;text-decoration:none}
+.j-mast,.j-bar{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:32px}
+.journal .j-mast h1{font-size:clamp(54px,8vw,126px);letter-spacing:-.065em}
+.j-mast em,.j-label{color:var(--gold)}
+.j-mast p{max-width:32ch}
+.journal p{margin:0;color:#50534c}
+.j-lead,.j-opening{display:grid;grid-template-columns:57% 1fr;align-items:center;gap:5%}
+.j-photo{width:100%;display:block;height:auto}
+.j-label{font:600 11px/1.5 Arial,sans-serif;text-transform:uppercase;letter-spacing:.16em}
+.journal .j-lead h2,.journal .j-next h2{margin:14px 0}
+.journal small{display:block;font-size:14px;color:#63645d;margin-top:18px}
+.j-read{display:inline-flex;align-items:center;gap:28px;border-bottom:1px solid;margin-top:26px;padding:8px 0;font-weight:600}
+.j-read span{transition:transform .25s}
+.j-lead:hover .j-read span{transform:translate(3px,-3px)}
+.j-shelf{margin:64px 0}
+.j-bar{padding:0 0 14px;margin-bottom:26px;font-size:15px}
+.j-bar a{padding:11px 0}
+.journal .j-bar h2{font-size:34px}
+.j-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:38px 2.5vw}
+.j-next img{margin-bottom:18px}
+.journal .j-next h2{font-size:clamp(26px,2.2vw,38px);margin-top:8px}
+.j-next:hover h2,.j-bar a:hover,.j-reading a:hover{color:var(--gold)}
+.j-opening{grid-template-columns:43% 52%;gap:5%}
+.j-opening p{margin-top:20px;font-size:18px}
+.j-opening .j-long{font-size:clamp(31px,3vw,50px)}
+.j-guide .j-opening img{grid-area:1/1}
+.j-travel .j-opening,.j-occasion .j-opening{display:block;max-width:1020px;margin:auto}
+.j-occasion .j-opening{text-align:center;font-style:italic}
+.j-occasion h1{color:var(--gold)}
+.j-travel .j-opening img,.j-occasion .j-opening img{margin-top:30px}
+.j-reading{display:flex;justify-content:center;gap:6vw;margin:60px auto}
+.j-reading nav{width:230px;position:sticky;top:110px;align-self:flex-start;max-height:65vh;overflow:auto}
+.j-reading nav a{display:block;border-bottom:1px solid var(--line);padding:13px 0}
+.j-text{width:min(100%,680px);min-width:0;font-size:18px;line-height:1.75}
+.j-text p,.j-text figure{margin:0 0 1.3em;color:inherit}
+.j-text img{max-width:100%;height:auto}
+.j-text :is(table,pre){display:block;overflow:auto;border-collapse:collapse}
+.j-text :is(td,th){padding:12px;border-bottom:1px solid var(--line);text-align:left}
+.j-text a{text-decoration:underline;text-underline-offset:4px}
+.j-text blockquote{margin:36px 0;padding-left:24px;border-left:2px solid var(--gold);font:italic 28px/1.4 Georgia,serif}
+.journal .j-text :is(h2,h3,h4){font-size:clamp(28px,3vw,40px);margin:1.25em 0 .5em;scroll-margin-top:110px}
+.journal .j-text h3{font-size:26px}
+.journal .j-text :first-child{margin-top:0}
+@media(max-width:800px){
+.journal{padding:94px 5vw 40px}
+.j-mast,.j-opening,.j-lead,.j-reading,.j-grid{display:block}
+.j-mast{padding-bottom:18px;margin-bottom:20px}
+.j-mast p{margin-top:10px;max-width:40ch}
+.j-lead img,.j-next img{margin-bottom:16px}
+.j-next{display:block;margin-bottom:36px}
+.j-shelf,.j-reading{margin:38px 0}
+.j-opening img{margin-top:24px}
+.j-reading nav{position:static;width:auto;max-height:none;margin-bottom:32px}
+.journal .j-bar h2{font-size:26px}
+.j-bar{font-size:14px;gap:8px}
+.j-read{margin-top:12px}
+.j-text{font-size:17px}
+}
+@media(prefers-reduced-motion:no-preference){
+.j-photo{animation:j-in .45s ease-out}
+@keyframes j-in{from{opacity:.65}to{opacity:1}}
+}
+.j-mast em{margin-left:.06em}
+.j-photo{max-height:74vh;object-fit:contain}
+.j-grid .j-photo{height:auto;max-height:38vh;object-position:left center}
+@media(max-width:800px){.journal{padding-top:112px}.j-grid .j-photo{max-height:none}}
