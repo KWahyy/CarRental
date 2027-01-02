@@ -36,6 +36,9 @@ importers:
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
+      image-size:
+        specifier: 2.0.2
+        version: 2.0.2
       lightningcss:
         specifier: ^1.33.0
         version: 1.33.0
@@ -45,6 +48,9 @@ importers:
       purgecss:
         specifier: ^8.0.0
         version: 8.0.0
+      web-vitals:
+        specifier: 5.1.0
+        version: 5.1.0
 
 packages:
 
@@ -411,6 +417,11 @@ packages:
     resolution: {integrity: sha512-Tz7u1i95/g2x2jz81+x0FBVhBhY5aRTvD3tXXdFaljuNdzDLJ8UGNRrTcj2cgQvAg3iW/h77Fz15nLW0L0CrZw==}
     engines: {node: '>=20.19.0'}
 
+  image-size@2.0.2:
+    resolution: {integrity: sha512-IRqXKlaXwgSMAMtpNzZa1ZAe8m+Sa1770Dhk8VkSsP9LS+iHD62Zd8FQKs8fbPiagBE7BzoFX23cxFnwshpV6w==}
+    engines: {node: '>=16.x'}
+    hasBin: true
+
   is-extglob@2.1.1:
     resolution: {integrity: sha512-SbKbANkN603Vi4jEZv49LeVJMn4yGwsbzZworEoyEiutsN3nJYdbO36zfhGJ6QEDpOZIFkDtnq5JRxmvl3jsoQ==}
     engines: {node: '>=0.10.0'}
@@ -615,6 +626,9 @@ packages:
 
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
+
+  web-vitals@5.1.0:
+    resolution: {integrity: sha512-ArI3kx5jI0atlTtmV0fWU3fjpLmq/nD3Zr1iFFlJLaqa5wLBkUSzINwBPySCX/8jRyjlmy1Volw1kz1g9XE4Jg==}
 
 snapshots:
 
@@ -871,6 +885,8 @@ snapshots:
       domutils: 4.0.2
       entities: 8.1.0
 
+  image-size@2.0.2: {}
+
   is-extglob@2.1.1: {}
 
   is-glob@4.0.3:
@@ -1035,3 +1051,5 @@ snapshots:
   uhyphen@0.2.0: {}
 
   util-deprecate@1.0.2: {}
+
+  web-vitals@5.1.0: {}

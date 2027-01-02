@@ -85,3 +85,18 @@ document.addEventListener("click", (event) => {
   else if (href.includes("#quote") || href.includes("#location-quote")) window.prestigeTrack("quote_cta_clicked", { link_context: context });
   else if (/^\/cars\//.test(href)) window.prestigeTrack("vehicle_clicked", { link_context: context, vehicle_slug: href.split("/").pop().replace(/\.html$/, "") });
 });
+
+// Use the existing analytics channel. Never attach form data or DOM targets.
+if (/^\/(fleet|cars\/[^/]+|booking|quote)\/?$/.test(location.pathname)) {
+  const measure = () => import('./web-vitals.js').then(({ onCLS, onINP, onLCP }) => {
+    const report = ({ name, value, rating }) => window.prestigeTrack('web_vital', {
+      metric_name: name, metric_value: Math.round(value * (name === 'CLS' ? 1000 : 1)),
+      metric_rating: rating, non_interaction: true
+    });
+    onCLS(report);
+    onINP(report);
+    onLCP(report);
+  }).catch(() => {});
+  if (document.readyState === 'complete') measure();
+  else window.addEventListener('load', measure, { once: true });
+}

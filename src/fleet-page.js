@@ -5,7 +5,7 @@ import { brandFor, sortBrands } from './vehicle-brands.js';
 import { FEATURED_FLEET_SLUGS, sortHomeFleet } from './home-fleet-model.js';
 import { initFleetTrip, applyTripToForm } from "./rental-search.js";
 import { fleet as websiteFleet, formatPrice, publicPageState } from "./live-fleet.js";
-import { fleetPictureMarkup, isSupabaseFleetConfigured, loadMonthlySpecialFromSupabase, optimizedFleetImageUrl, recordFleetEvent } from "./supabase-fleet.js?v=native-picture-flow-20260901";
+import { galleryImageSources, fleetPictureMarkup, isSupabaseFleetConfigured, loadMonthlySpecialFromSupabase, optimizedFleetImageUrl, recordFleetEvent } from "./supabase-fleet.js?v=native-picture-flow-20260901";
 import { submitQuoteRequest } from "./quote-api.js?v=lead-conversion-20260906";
 
 const grid = document.querySelector("[data-fleet-grid]");
@@ -36,6 +36,32 @@ const availabilityCloseButtons = [...document.querySelectorAll("[data-availabili
 document.body.append(filterBackdrop, filterPanel);
 
 let baseFleet = websiteFleet.slice();
+
+// Wait for intent rather than fetching every cover while a visitor scrolls.
+let coverTimer, preparedCover;
+function prepareCover(event) {
+  const link = event.target.closest('[data-fleet-card-link]');
+  if (!link || navigator.connection?.saveData || event.pointerType === 'touch' && event.type === 'pointerover') return;
+  const slug = link.closest('[data-vehicle-slug]')?.dataset.vehicleSlug;
+  const car = baseFleet.find(item => vehicleSlug(item) === slug);
+  const url = car?.gallery?.[0] || car?.image;
+  if (!url) return;
+  clearTimeout(coverTimer);
+  const load = () => {
+    const {sizes,srcset,fallback} = galleryImageSources(url,car.updatedAt);
+    if (preparedCover?.srcset === srcset) return;
+    preparedCover = new Image();
+    preparedCover.fetchPriority = 'low';
+    if (sizes) preparedCover.sizes = sizes;
+    preparedCover.srcset = srcset;
+    preparedCover.src = fallback;
+  };
+  if (event.type === 'pointerover') coverTimer = setTimeout(load,150);
+  else load();
+}
+for (const name of ['pointerover','focusin','pointerdown']) document.addEventListener(name,prepareCover);
+document.addEventListener('pointerout', () => clearTimeout(coverTimer));
+
 let cars = baseFleet.slice();
 let activeType = "all";
 let activeBrand = "all";
@@ -430,7 +456,9 @@ function openAvailabilityDrawer(vehicleName, trigger) {
   availabilityStatus.textContent = "After we check your dates, we’ll call you to confirm availability and the final price before you pay.";
   availabilityDrawer.hidden = false;
   document.body.classList.add("availability-open");
-  availabilityForm.elements.date.focus();
+  const panel = availabilityDrawer.querySelector('[role="dialog"]');
+  panel.scrollTop = 0;
+  panel.querySelector('[data-availability-close]').focus({ preventScroll: true });
   trackFleetEvent("availability_form_open", {
     vehicle: vehicleName,
     vehicle_slug: trigger?.dataset.vehicleSlug || "",
@@ -702,17 +730,15 @@ document.addEventListener("keydown", (event) => {
   }
 
   if (event.key === "Tab" && availabilityDrawer && !availabilityDrawer.hidden) {
-    const focusable = [...availabilityDrawer.querySelectorAll("button:not(:disabled), input:not(:disabled), a[href]")]
-      .filter((element) => element.offsetParent !== null);
+    const panel = availabilityDrawer.querySelector('[role="dialog"]');
+    const focusable = [...panel.querySelectorAll('button,input,select,textarea,a[href],[tabindex]')]
+      .filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && !el.closest('[hidden],[inert]') &&
+        el.getClientRects().length && getComputedStyle(el).visibility === 'visible');
     if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
+    const first = focusable[0], last = focusable.at(-1);
+    if (!panel.contains(document.activeElement) || document.activeElement === (event.shiftKey ? first : last)) {
       event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
+      (event.shiftKey ? last : first).focus();
     }
   }
 });

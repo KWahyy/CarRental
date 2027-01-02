@@ -844,7 +844,11 @@
     }
   },
   "crons": [{ "path": "/api/indexnow-sync", "schedule": "17 10 * * *" }],
+  "headers": [
+    { "source": "/photo-cache/:version/:file*", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+  ],
   "rewrites": [
+    { "source": "/photo-cache/:version/:file*", "destination": "/assets/:file*" },
     { "source": "/api/indexnow-sync", "destination": "/api/public-page?page=indexnow" },
     { "source": "/api/blog-webhook", "destination": "/api/public-page?page=distribb" },
     { "source": "/blog", "destination": "/api/public-page?page=blog" },

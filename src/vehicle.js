@@ -189,12 +189,42 @@ function renderGallery(gallery) {
   let lightboxIndex = -1;
   const updatedAt = car.updatedAt || car.updated_at;
 
-  function updatePreview() {
+  // Prepare one adjacent image at the same resolution as the visible gallery.
+  let nextPhoto;
+  function prepareNext() {
+    if (gallery.length < 2 || navigator.connection?.saveData || document.hidden) return;
+    const url = gallery[(activeIndex + 1) % gallery.length];
+    const { srcset, sizes, fallback } = galleryImageSources(url, updatedAt);
+    if (nextPhoto?.srcset === srcset) return;
+    nextPhoto = new Image();
+    nextPhoto.fetchPriority = 'low';
+    if (sizes) nextPhoto.sizes = sizes;
+    nextPhoto.srcset = srcset;
+    nextPhoto.src = fallback;
+    nextPhoto.decode().catch(() => {});
+  }
+  mainImage.addEventListener('load', prepareNext);
+  dialogImage?.addEventListener('load', prepareNext);
+  if (mainImage.complete && mainImage.naturalWidth) prepareNext();
+
+  async function updatePreview() {
     if (activeIndex === previewIndex || !gallery.length) return;
     previewIndex = activeIndex;
     const url = gallery[activeIndex];
     const previewPosition = galleryPreviewPosition(url);
     const { fallback, srcset, sizes, type } = galleryImageSources(url, updatedAt);
+    // Leave the current image in place until its replacement is paintable.
+    if (mainImage.naturalWidth) {
+      const requested = activeIndex;
+      const pending = nextPhoto?.srcset === srcset ? nextPhoto : new Image();
+      if (!pending.srcset) {
+        if (sizes) pending.sizes = sizes;
+        pending.srcset = srcset;
+        pending.src = fallback;
+      }
+      try { await pending.decode(); } catch { /* Let the picture fallback handle errors. */ }
+      if (requested !== activeIndex) return;
+    }
     mainImage.dataset.galleryCrop = String(Boolean(previewPosition));
     mainImage.style.objectPosition = previewPosition || '50% 50%';
     if (mainSource) {

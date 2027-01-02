@@ -11,7 +11,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
 http.createServer(async(req,res)=>{
  res.status=code=>{res.statusCode=code;return res;};res.send=body=>res.end(body);res.json=data=>res.end(JSON.stringify(data));
  try {
-  const url=new URL(req.url,'http://localhost'),path=decodeURIComponent(url.pathname);
+  const url=new URL(req.url,'http://localhost'),path=decodeURIComponent(url.pathname).replace(/^\/photo-cache\/[a-f0-9]{12}\//,'/assets/');
   if(path==='/blog'||path.startsWith('/blog/')){req.query={page:path.slice(1)};return await handler(req,res);}
   if(path==='/api/blog-webhook'){
    let data='';req.setEncoding('utf8');
@@ -40,7 +40,7 @@ http.createServer(async(req,res)=>{
    if(!full.startsWith(root+'/'))throw Error('Invalid path');
    let bytes;
    try{bytes=await readFile(full);}catch(error){if(['ENOENT','ENOTDIR','EISDIR'].includes(error.code))continue;throw error;}
-   res.writeHead(200,{'Content-Type':mime[extname(full)]||'application/octet-stream','Cache-Control':'no-store'});return res.end(bytes);
+   res.writeHead(200,{'Content-Type':mime[extname(full)]||'application/octet-stream','Cache-Control':url.pathname.startsWith('/photo-cache/')?'public, max-age=31536000, immutable':'no-store'});return res.end(bytes);
   }
   res.status(404).send('Not found');
  }catch(error){res.status(404).send('Not found');}

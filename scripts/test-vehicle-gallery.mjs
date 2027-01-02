@@ -21,13 +21,13 @@ try{
   await p.locator('[data-gallery-prev]').click();assert.equal(await dots.first().getAttribute('aria-pressed'),'true');
   if(width===390){const frame=await p.locator('.vehicle-gallery-frame').boundingBox();await p.mouse.move(frame.x+frame.width*.7,frame.y+frame.height*.35);await p.mouse.down();await p.mouse.move(frame.x+frame.width*.3,frame.y+frame.height*.35,{steps:8});await p.mouse.up();assert.equal(await dots.nth(1).getAttribute('aria-pressed'),'true');await dots.first().click();}
  }
- await p.locator('[data-gallery-open]').click();assert.equal(await p.locator('dialog').evaluate(d=>d.open),true);
+ await p.locator('[data-gallery-open]').click();assert.equal(await p.locator('[data-gallery-dialog]').evaluate(d=>d.open),true);
  await p.keyboard.press('ArrowLeft');assert.equal(await p.locator('[data-lightbox-count]').textContent(),`${n} / ${n}`);
  await p.locator('[data-lightbox-image]').evaluate(img=>img.decode());
  assert.ok(await p.locator('[data-lightbox-image]').evaluate(img=>img.naturalWidth>0));
  await p.locator('[data-lightbox-next]').click();assert.equal(await p.locator('[data-lightbox-count]').textContent(),`1 / ${n}`);
  if(car.slug==='porsche-911-gt3-rs-rental')await p.screenshot({path:`${out}/gallery-${width}.png`});
- await p.keyboard.press('Escape');assert.equal(await p.locator('dialog').evaluate(d=>d.open),false);assert.equal(await p.locator('[data-gallery-open]').evaluate(n=>document.activeElement===n),true);
+ await p.keyboard.press('Escape');assert.equal(await p.locator('[data-gallery-dialog]').evaluate(d=>d.open),false);assert.equal(await p.locator('[data-gallery-open]').evaluate(n=>document.activeElement===n),true);
  await dots.last().click();assert.equal(await dots.last().getAttribute('aria-pressed'),'true');assert.equal(await p.locator('[data-gallery-count]').textContent(),`${n} / ${n}`);
  await p.reload({waitUntil:'load'});assert.equal(await p.locator('[data-gallery-count]').textContent(),`1 / ${n}`);
  if(car.slug==='porsche-911-gt3-rs-rental'){await p.locator('.vehicle-gallery-stage').screenshot({path:`${out}/slider-${width}.png`});await p.screenshot({path:`${out}/page-${width}.png`,fullPage:true});}

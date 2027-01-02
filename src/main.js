@@ -5,7 +5,7 @@ import './brand-carousel.js';
 import { readTripSearch } from './rental-search.js';
 import { brandFor, sortBrands } from './vehicle-brands.js';
 import { fleet as websiteFleet, formatPrice } from "./live-fleet.js";
-import { cacheSafeFleetImageUrl } from "./supabase-fleet.js?v=native-picture-flow-20260901";
+import { cacheSafeFleetImageUrl, fleetImageSources } from "./supabase-fleet.js?v=native-picture-flow-20260901";
 import { submitQuoteRequest } from "./quote-api.js?v=lead-conversion-20260906";
 
 const brandGrid = document.querySelector("[data-brand-grid]");
@@ -206,6 +206,28 @@ if (quoteForm?.querySelector('[data-car-picker]')) {
   const search = picker.querySelector('[data-car-search]');
   const results = picker.querySelector('[data-car-results]');
   const close = (focus = false) => { panel.hidden = true; trigger.setAttribute('aria-expanded','false'); if (focus) trigger.focus(); };
+  // Reuse the existing high-density thumbnails across searches.
+  const photos = new Map();
+  function photoFor(car) {
+    if (photos.has(car.image)) return photos.get(car.image);
+    const img = new Image(88, 60);
+    const { optimized, fallback } = fleetImageSources(car.image, { width: 360, height: null, updatedAt: car.updatedAt });
+    img.alt = '';
+    img.loading = 'lazy';
+    img.fetchPriority = 'low';
+    if (optimized !== fallback) img.addEventListener('error', () => { img.src = fallback; }, { once: true });
+    img.src = optimized;
+    photos.set(car.image, img);
+    return img;
+  }
+  if ('IntersectionObserver' in window && !navigator.connection?.saveData) {
+    const nearby = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      nearby.disconnect();
+      fleet.slice(0, 5).forEach(car => { photoFor(car).loading = 'eager'; });
+    }, { rootMargin: '350px' });
+    nearby.observe(trigger);
+  }
   const render = () => {
     const terms = search.value.toLowerCase().trim().split(/\s+/);
     const cars = fleet.filter(car => terms.every(term => car.name.toLowerCase().includes(term)));
@@ -213,7 +235,8 @@ if (quoteForm?.querySelector('[data-car-picker]')) {
     for (const car of cars) {
       const button = document.createElement('button'); button.type = 'button';
       button.className = 'reservation-car-result';
-      const img = document.createElement('img'); img.src = cacheSafeFleetImageUrl(car.image); img.alt = ''; img.width = 88; img.height = 60; img.loading = 'lazy';
+      const img = photoFor(car);
+      if (results.childElementCount < 5) img.loading = 'eager';
       const text = document.createElement('span'); text.textContent = car.name.replace(/^\d{4}\s+/, '');
       const value = `${car.name} - ${formatPrice(car.price)}/day`;
       button.setAttribute('aria-pressed',String(quoteForm.elements.vehicle.value === value));

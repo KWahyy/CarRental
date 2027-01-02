@@ -1,3 +1,4 @@
+import "./photo-versions.mjs";
 import {createHash} from 'node:crypto';
 import { localPicks, localLinks } from './local-picks.mjs';
 import { supportArt } from './support-art.mjs';
@@ -76,6 +77,8 @@ for (const path of pathsToCopy) {
     cpSync(source, join(outDir, path), { recursive: true });
   }
 }
+
+cpSync(join(root,'node_modules/web-vitals/dist/web-vitals.js'),join(outDir,'src/web-vitals.js'));
 
 async function buildHomepageStyles() {
   const homepageContent = [

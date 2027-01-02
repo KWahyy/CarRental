@@ -21377,10 +21377,6 @@ body.availability-open {
   transition: color 180ms ease, transform 180ms ease;
 }
 
-.site-footer .footer-links a[href="/admin/"] {
-  color: rgba(255, 255, 255, 0.42);
-}
-
 .footer-links a:hover,
 .footer-links a:focus-visible {
   color: #fff;
