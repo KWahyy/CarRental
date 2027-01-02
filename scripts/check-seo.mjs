@@ -20,10 +20,10 @@ for (const url of urls) {
  for (const type of ['AutoRental','WebSite']) {
   const matches=entities.filter(e=>[e['@type']].flat().includes(type));
   assert.equal(matches.length,1,`Duplicate or missing ${type}: ${path}`);
-  assert.equal(matches[0].name,'Prestige Luxor',`Wrong brand: ${path}`);
+  assert.equal(matches[0].name,type === 'WebSite' ? 'Prestige Luxor.' : 'Prestige Luxor',`Wrong brand: ${path}`);
   assert.equal(matches[0].url,'https://www.prestigeluxor.com/',`Wrong business domain: ${path}`);
  }
- assert.equal(brandingDocument.querySelector('meta[property="og:site_name"]')?.content,'Prestige Luxor',`Wrong sharing brand: ${path}`);
+ assert.equal(brandingDocument.querySelector('meta[property="og:site_name"]')?.content,'Prestige Luxor.',`Wrong sharing brand: ${path}`);
  assert(!/\bKD[’']?s\s+Exotics\b|kdsexotics\.com/i.test(JSON.stringify(entities)),`Legacy schema identity: ${path}`);
  assert(!/\bKD[’']?s\s+Exotics\b/i.test(brandingDocument.body.textContent),`Legacy public branding: ${path}`);
  assert(!/<meta[^>]+name="robots"[^>]+content="[^"]*noindex/.test(html), `noindex: ${path}`);

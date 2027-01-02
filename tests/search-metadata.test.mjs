@@ -24,3 +24,15 @@ test('unknown cars fail closed; inventory outages do not fabricate new pages',as
  t.mock.method(globalThis,'fetch',async()=>new Response('[]'));let res=response();await handler({query:{page:'cars/not-in-inventory'}},res);assert.equal(res.code,404);assert.equal(res.headers['X-Robots-Tag'],'noindex');
  globalThis.fetch=async()=>{throw Error('offline')};res=response();await handler({query:{page:'cars/not-in-inventory'}},res);assert.equal(res.code,503);const sm=response();await sitemapHandler({},sm);assert.equal(sm.headers['X-Inventory-Source'],'build-fallback');assert.match(sm.body,/cars\/ferrari-f8-tributo-rental/);
 });
+test('homepage suggests only Prestige Luxor as the search site name',()=>{
+ for(const path of ['index.html','server-pages/index.html']){
+  const d=parseHTML(readFileSync(path,'utf8')).document;
+  const sites=[...d.querySelectorAll('script[type="application/ld+json"]')].flatMap(el=>{
+   const data=JSON.parse(el.textContent);
+   return data['@graph']||data;
+  }).filter(e=>e['@type']==='WebSite');
+  assert.deepEqual(sites.map(s=>s.name),['Prestige Luxor.']);
+  assert.equal(sites[0].alternateName,undefined);
+  assert.equal(d.querySelector('meta[property="og:site_name"]').content,'Prestige Luxor.');
+ }
+});

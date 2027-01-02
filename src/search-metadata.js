@@ -2,10 +2,10 @@ import { partnerTerms } from './partner-terms.js';
 import { vehicleYear, publicVehicleSummary, vehicleFaqItems, vehicleSeoTitle, vehicleSeoDescription } from './vehicle-content.js';
 import { brandFor } from './vehicle-brands.js';
 export const SITE_URL = 'https://www.prestigeluxor.com';
-export const SITE_NAME = 'Prestige Luxor';
+export const SITE_NAME = 'Prestige Luxor.';
 export const GOOGLE_BUSINESS_PROFILE_URL = 'https://www.google.com/maps/place/Prestige+Luxor/data=!4m2!3m1!1s0x0:0xbb9ce8f158104237';
 export function websiteEntity() {
- return {'@type':'WebSite','@id':SITE_URL+'/#website',url:SITE_URL+'/',name:SITE_NAME,alternateName:'prestigeluxor.com',publisher:{'@id':SITE_URL+'/#business'}};
+ return {'@type':'WebSite','@id':SITE_URL+'/#website',url:SITE_URL+'/',name:SITE_NAME,publisher:{'@id':SITE_URL+'/#business'}};
 }
 const absolute = value => new URL(value || '/', SITE_URL).href;
 const json = value => JSON.stringify(value).replaceAll('<', '\\u003c');
