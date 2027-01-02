@@ -197,7 +197,7 @@ body form .trip-calendar .trip-key span{display:flex;align-items:center;gap:5px;
 body form .trip-calendar .trip-key span::before{content:"";width:11px;height:11px;background:var(--cal-pick);border-radius:3px}
 body form .trip-calendar .trip-key span+span::before{background:var(--cal-line)}
 body form .trip-calendar .trip-key button{width:auto;min-width:40px;margin-left:auto;height:36px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
-body form .trip-calendar p[role=status]{font:14px/1.45 Arial,sans-serif;letter-spacing:normal;text-transform:none;color:var(--cal-muted);margin:0}
+body form .trip-calendar p[role=status]{font:14px/1.45 Arial,sans-serif;letter-spacing:normal;text-transform:none;color:var(--cal-muted);margin:0 auto}
 @media(max-width:480px){
  body.site-theme .location-quote-section:has(.trip-calendar){padding-inline:0}
 }

@@ -309,9 +309,9 @@ function locationEnhancements({ slug, area }, { includeFleet = true } = {}) {
             <label><span>Name</span><input name="name" type="text" autocomplete="name" required /></label>
             <label><span>Phone</span><input name="phone" type="tel" autocomplete="tel" required /></label>
             <label><span>Email</span><input name="email" type="email" autocomplete="email" /></label>
+            <label><span>Delivery city or ZIP</span><input name="deliveryLocation" type="text" autocomplete="postal-code" required /></label>
             <label><span>Pickup date</span><input name="date" type="date" required /></label>
             <label><span>Return date</span><input name="returnDate" type="date" /></label>
-            <label><span>Delivery city or ZIP</span><input name="deliveryLocation" type="text" autocomplete="postal-code" required /></label>
             <label class="location-form-wide"><span>Vehicle</span><select name="vehicle" required><option value="">Choose a vehicle</option><option value="Vehicle recommendation requested">Help me choose</option>${vehicleOptions}</select></label>
             <label class="location-form-wide"><span>Notes</span><textarea name="message" rows="4" placeholder="Share timing, occasion, passengers, or questions."></textarea></label>
             <label class="quote-honeypot" aria-hidden="true"><span>Company</span><input name="company" type="text" tabindex="-1" autocomplete="off" /></label>

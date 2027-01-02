@@ -86,7 +86,10 @@ function journal(posts,date){
 function story(post,html,posts,date){
   const [style,section]=theme(post);
   const links=[];
-  const body=html.replace(/<h2>([\s\S]*?)<\/h2>/gi,(_,heading)=>{
+  // Prefer the generated index with working section IDs over imported fragment links.
+  const article=html.replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi,nav=>
+    /table of contents/i.test(nav) && /href="#/.test(nav) ? '' : nav);
+  const body=article.replace(/<h2>([\s\S]*?)<\/h2>/gi,(_,heading)=>{
     const id='section-'+(links.length+1);
     links.push(`<a href="#${id}">${heading.replace(/<[^>]*>/g,'')}</a>`);
     return `<h2 id="${id}">${heading}</h2>`;

@@ -31,8 +31,8 @@
 .j-occasion h1{color:var(--gold)}
 .j-travel .j-opening img,.j-occasion .j-opening img{margin-top:30px}
 .j-reading{display:flex;justify-content:center;gap:6vw;margin:60px auto}
-.j-reading nav{width:230px;position:sticky;top:110px;align-self:flex-start;max-height:65vh;overflow:auto}
-.j-reading nav a{display:block;border-bottom:1px solid var(--line);padding:13px 0}
+.j-reading > nav{width:230px;position:sticky;top:110px;align-self:flex-start;max-height:65vh;overflow:auto}
+.j-reading > nav a{display:block;border-bottom:1px solid var(--line);padding:13px 0}
 .j-text{width:min(100%,680px);min-width:0;font-size:18px;line-height:1.75}
 .j-text p,.j-text figure{margin:0 0 1.3em;color:inherit}
 .j-text img{max-width:100%;height:auto}
@@ -52,7 +52,7 @@
 .j-next{display:block;margin-bottom:36px}
 .j-shelf,.j-reading{margin:38px 0}
 .j-opening img{margin-top:24px}
-.j-reading nav{position:static;width:auto;max-height:none;margin-bottom:32px}
+.j-reading > nav{position:static;width:auto;max-height:none;margin-bottom:32px}
 .journal .j-bar h2{font-size:26px}
 .j-bar{font-size:14px;gap:8px}
 .j-read{margin-top:12px}

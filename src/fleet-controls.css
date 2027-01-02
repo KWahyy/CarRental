@@ -159,3 +159,5 @@
  .fleet-page .fleet-result-line { padding:0; border:0; margin:0 0 16px; }
  .fleet-page .fleet-result-line span:last-child { color:#999; font:400 11px/1.5 Arial,sans-serif; letter-spacing:0; text-transform:none; }
 }
+/* Keep the labeled clear button as the only search reset. */
+.fleet-search-control input[type="search"]::-webkit-search-cancel-button { appearance:none; -webkit-appearance:none; }

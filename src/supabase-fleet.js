@@ -81,9 +81,9 @@ export function cacheSafeFleetImageUrl(url, updatedAt = "") {
 }
 
 const localGalleryCopies = new Map(Object.entries({
-  "https://vqkuggjlpmzqgyouaryt.supabase.co/storage/v1/object/public/fleet/2022-lamborghini-huracan/01-1784106393633-ChatGPT-Image-Jul-15-2026-01-59-45-AM.png": "/assets/owned-fleet/huracan-evo/01-1784106393633-ChatGPT-Image-Jul-15-2026-01-59-45-AM.png",
-  "https://vqkuggjlpmzqgyouaryt.supabase.co/storage/v1/object/public/fleet/2022-lamborghini-huracan/02-1784106394983-ChatGPT-Image-Jul-15-2026-02-05-43-AM.png": "/assets/owned-fleet/huracan-evo/02-1784106394983-ChatGPT-Image-Jul-15-2026-02-05-43-AM.png",
-  "https://vqkuggjlpmzqgyouaryt.supabase.co/storage/v1/object/public/fleet/2022-lamborghini-huracan/03-1784106419676-ChatGPT-Image-Jul-15-2026-02-06-47-AM.png": "/assets/owned-fleet/huracan-evo/03-1784106419676-ChatGPT-Image-Jul-15-2026-02-06-47-AM.png"
+  "https://vqkuggjlpmzqgyouaryt.supabase.co/storage/v1/object/public/fleet/2022-lamborghini-huracan/01-1784106393633-ChatGPT-Image-Jul-15-2026-01-59-45-AM.png": "/assets/owned-fleet/huracan-evo/gallery-01.jpg",
+  "https://vqkuggjlpmzqgyouaryt.supabase.co/storage/v1/object/public/fleet/2022-lamborghini-huracan/02-1784106394983-ChatGPT-Image-Jul-15-2026-02-05-43-AM.png": "/assets/owned-fleet/huracan-evo/gallery-02.jpg",
+  "https://vqkuggjlpmzqgyouaryt.supabase.co/storage/v1/object/public/fleet/2022-lamborghini-huracan/03-1784106419676-ChatGPT-Image-Jul-15-2026-02-06-47-AM.png": "/assets/owned-fleet/huracan-evo/gallery-03.jpg"
 }));
 
 export function optimizedFleetImageUrl(url, { width = 900, height = 675, quality = 78, updatedAt = "" } = {}) {
@@ -135,7 +135,7 @@ function escapeImageAttribute(value) {
 export function fleetImageSources(url, options = {}) {
   const fallback = cacheSafeFleetImageUrl(url, options.updatedAt || "") || "/assets/prestige-luxor-hero.png";
   const optimized = optimizedFleetImageUrl(fallback, options) || fallback;
-  return { optimized, fallback };
+  return { optimized, fallback: localGalleryCopies.has(fallback.split("?")[0]) ? optimized : fallback };
 }
 
 // Matches the inset mobile gallery and the 60% column in the desktop grid.

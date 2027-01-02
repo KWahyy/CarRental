@@ -148,3 +148,9 @@
     to { clip-path: inset(0); opacity:1; }
   }
 }
+@media (min-width: 681px) {
+  #vehicle-main .vehicle-private-title-card { container-type:inline-size; }
+  #vehicle-main #vehicle-private-title:not(.vehicle-title-long) {
+    font-size:min(13cqi,clamp(36px,4vw,70px));
+  }
+}

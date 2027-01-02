@@ -78,6 +78,7 @@ export function applyVehicleFactVisibility(root) {
 
 function cleanPublicText(value) {
   return String(value || "")
+    .replace(/^Open-air Lamborghini experienceBlue exteriorStrong hero car for Malibu and Newport BeachMore photos can be added when available$/, "Open-air driving with a retractable roof")
     .replace(/\bKD[’']?s\s+Exotics\b/gi, "Prestige Luxor")
     .trim();
 }

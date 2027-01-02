@@ -1,5 +1,6 @@
 /* Fleet book. Full-size photos sit on a facing page with no text over the vehicle. */
-.luxor-edition { --paper:#f6f3eb;--ink:#202621;--accent:#d9c299;--print:Georgia,'Times New Roman',serif }
+.luxor-edition { --paper:#f6f3eb;--accent:#d9c299;--print:Georgia,'Times New Roman',serif }
+.luxor-edition:where(:not(.edition-fleet)){--ink:#202621}
 .edition-date-night{--ink:#272321;--accent:#edc7a2}
 :is(.edition-business-travel,.edition-san-diego-sports-cars){--ink:#1b2a32;--accent:#bfcfda}
 :is(.edition-corporate-events,.edition-lamborghini-la){--ink:#1c211e}
