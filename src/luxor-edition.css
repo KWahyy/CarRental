@@ -99,17 +99,23 @@ body.edition-fleet .fleet-collection-heading h1{color:#f7f5ec;font:400 clamp(56p
 body.edition-fleet .fleet-collection-heading em{color:#dac7a4}
 body.edition-fleet .fleet-collection-heading>p{font-size:16px;max-width:39ch;line-height:1.6;color:#c8c6be}
 .edition-fleet .fleet-result-line{display:flex;align-items:center;gap:18px;padding:12px 0}
-.edition-fleet .fleet-layout:not([hidden]){display:flex;gap:2px;margin-left:auto}
-.fleet-layout button{display:grid;place-items:center;height:44px;width:44px;background:transparent;color:#ddd;border:1px solid #ffffff30;cursor:pointer}
+.edition-fleet .fleet-layout:not([hidden]){display:flex;gap:2px;margin-left:auto;padding:3px;background:#171717;border:1px solid #ffffff24;border-radius:12px}
+.fleet-layout button{display:grid;place-items:center;height:44px;width:44px;background:transparent;color:#ddd;border:0;border-radius:8px;cursor:pointer}
 .fleet-layout button[aria-pressed=true]{color:#191e19;background:var(--paper)}
+.fleet-layout button:focus:not(:focus-visible){outline:none}
+.fleet-layout button:focus-visible{outline:2px solid #d1bd9e;outline-offset:1px}
 .fleet-layout svg{width:18px;height:18px;fill:currentColor}
 body.edition-fleet .showroom-card .showroom-card-title h3{font:400 clamp(23px,2vw,38px)/1.12 var(--print);letter-spacing:-.04em}
 body.edition-fleet .showroom-card .showroom-card-title span{font-size:11px;color:#d1bd9e}
 body.edition-fleet.fleet-compact .fleet-showroom-grid{display:block}
-body.edition-fleet.fleet-compact .fleet-showroom-grid .showroom-card{display:grid;grid-template-columns:minmax(120px,16%) 1fr minmax(160px,20%);gap:4vw;align-items:center;padding-block:18px;border-top:1px solid #ffffff35}
+body.edition-fleet.fleet-compact .fleet-showroom-grid .showroom-card{display:grid;grid-template-rows:auto;grid-template-columns:clamp(154px,16vw,232px) minmax(0,1fr) clamp(182px,15vw,220px);gap:0 clamp(20px,2.5vw,44px);align-items:center;padding-block:16px;border-top:1px solid #ffffff35}
 body.edition-fleet.fleet-compact .showroom-card :is(.showroom-card-body,.showroom-request){margin:0}
-body.edition-fleet.fleet-compact .showroom-card .showroom-card-media{aspect-ratio:1.5;width:100%;height:auto}
+body.edition-fleet.fleet-compact .showroom-card .showroom-card-media{aspect-ratio:1.5;width:100%;height:auto;border-radius:10px;overflow:hidden}
 body.edition-fleet.fleet-compact .showroom-card-media img{object-fit:contain}
+body.edition-fleet.fleet-compact .showroom-card .showroom-card-body{align-items:center;padding:0;gap:16px}
+body.edition-fleet.fleet-compact .showroom-card .showroom-card-body strong{margin:0;white-space:nowrap;align-self:center}
+body.edition-fleet.fleet-compact .showroom-card .showroom-request{border:1px solid #ffffff47;border-radius:9px;padding:0 15px;min-height:46px;gap:8px}
+body.edition-fleet.fleet-compact .showroom-card .showroom-request:is(:hover,:focus-visible){background:var(--paper);color:#161714}
 body.luxor-edition.lamborghini-page .lambo-hero-copy h1{font:400 clamp(54px,6.1vw,110px)/.98 var(--print);letter-spacing:-.06em;text-transform:none}
 body.edition-ferrari .lambo-hero-copy h1{font-style:italic}
 body.edition-ferrari .lambo-hero-copy h1 em{color:#f7c7b4}
@@ -137,12 +143,13 @@ body.edition-wedding .wedding-timeline li:before{counter-increment:milestone;con
  body.edition-fleet .fleet-collection-heading>p{font-size:14px}
  body.edition-fleet .fleet-result-line{gap:10px;padding:6px 0}
  body.edition-fleet .fleet-result-line [data-fleet-filter-note]{display:none}
- body.edition-fleet.fleet-compact .fleet-showroom-grid .showroom-card{grid-template-columns:35% minmax(0,1fr);gap:4px 14px}
+ body.edition-fleet.fleet-compact .fleet-showroom-grid .showroom-card{grid-template-columns:min(35%,180px) minmax(0,1fr);grid-template-rows:auto auto;gap:10px 14px;padding:16px 0;border-radius:0;border-inline:0;border-bottom:0;background:none}
+ body.edition-fleet.fleet-compact .showroom-card .showroom-card-media{grid-row:1/3;align-self:center}
  body.edition-fleet.fleet-compact .showroom-card .showroom-card-body{display:block;padding:0}
  body.edition-fleet.fleet-compact .showroom-card .showroom-card-title h3{font-size:19px;margin:6px 0}
  body.edition-fleet.fleet-compact .showroom-card .showroom-card-title span{font-size:10px}
  body.edition-fleet.fleet-compact .showroom-card .showroom-card-body strong{display:inline-flex;align-items:baseline;gap:4px;font-size:15px}
- body.edition-fleet.fleet-compact .showroom-card .showroom-request{grid-column:2;font-size:11px;padding-inline:8px;min-height:44px}
+ body.edition-fleet.fleet-compact .showroom-card .showroom-request{grid-column:2;font-size:11px;padding:0 10px;min-height:44px;max-width:220px;letter-spacing:.04em}
  body.luxor-edition.lamborghini-page .lambo-hero-copy h1{font-size:clamp(38px,11.3vw,66px)}
  body.luxor-edition .lambo-hero-copy .lambo-hero-lead{font-size:15px}
  body.edition-wedding #wedding-hero-title{font-size:clamp(39px,12vw,74px)}
