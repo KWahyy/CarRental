@@ -1,3 +1,4 @@
+import {leadEstimate} from './rental-estimate.js';
 import { relatedRentals } from './rental-planning.js';
 import { initBookingDialog } from './booking-dialog.js';
 import { showBookingReceipt } from './booking-receipt.js';
@@ -434,6 +435,7 @@ function bindVehicleRequestForm() {
     const alternatives = Boolean(data.get("alternatives"));
     const payload = {
       requestType: "availability",
+      source: "vehicle-booking",
       name: data.get("name") || "",
       phone: data.get("phone") || "",
       email: data.get("email") || "",
@@ -442,12 +444,13 @@ function bindVehicleRequestForm() {
       vehicle: car?.name || data.get("vehicle") || "Vehicle request",
       addons: alternatives ? ["Similar options approved"] : [],
       message: [
+        leadEstimate(car,data.get("date"),data.get("returnDate")),
         "Reservation request — pending team confirmation.",
         `Return date: ${data.get("returnDate") || "Not decided yet"}`,
         ...(form.dataset.region ? ['Service area: '+form.dataset.region] : []),
         `Delivery city or ZIP: ${data.get("deliveryLocation") || "Not provided"}`,
         `Similar options approved: ${alternatives ? "Yes" : "No"}`,
-      ].join("\n"),
+      ].filter(Boolean).join("\n"),
       company: data.get("company") || "",
       pageUrl: window.location.href,
     };

@@ -56,6 +56,7 @@ function attributionSummary(value) {
     source: "Acquisition source",
     channel: "Acquisition channel",
     submission_page: "Submission page",
+    previous_page: "Previous page",
     utm_source: "Source",
     utm_medium: "Medium",
     utm_campaign: "Campaign",
@@ -118,7 +119,7 @@ async function insertQuote(payload, req) {
         .join("\n\n"),
       source:
         payload.requestType === "availability"
-          ? "fleet-availability"
+          ? (payload.source === "vehicle-booking" ? "vehicle-booking" : "fleet-availability")
           : payload.requestType === "partner"
             ? "partner-vehicle-review"
             : payload.source || "website",

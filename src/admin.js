@@ -1386,6 +1386,7 @@ function requestNeedsResponse(request) {
 function requestSourceLabel(source) {
   const labels = {
     "fleet-availability": "Fleet page",
+    "vehicle-booking": "Vehicle booking",
     "campaign-landing": "Google campaign",
     "home-quote": "Homepage",
     "car-detail": "Vehicle page",

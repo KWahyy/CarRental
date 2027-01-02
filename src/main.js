@@ -1,4 +1,4 @@
-import { rentalEstimate, estimateNote } from './rental-estimate.js';
+import { leadEstimate, rentalEstimate, estimateNote } from './rental-estimate.js';
 import { mountCalendar } from "./reservation-calendar.js";
 import { showBookingReceipt } from './booking-receipt.js';
 import './brand-carousel.js';
@@ -1098,7 +1098,7 @@ if (quoteForm) {
       date: formData.get("date") || "",
       vehicle: formData.get("vehicle") || "Vehicle TBD",
       addons,
-      message: [formData.get("message"), formData.get("returnDate") && `Return date: ${formData.get("returnDate")}`, readTripSearch(location.search).city && `Delivery city: ${readTripSearch(location.search).city}`].filter(Boolean).join('\n'),
+      message: [leadEstimate(fleet.find(car=>[car.name,`${car.name} - ${formatPrice(car.price)}/day`].includes(formData.get('vehicle'))),formData.get('date'),formData.get('returnDate')),formData.get("message"), formData.get("returnDate") && `Return date: ${formData.get("returnDate")}`, readTripSearch(location.search).city && `Delivery city: ${readTripSearch(location.search).city}`].filter(Boolean).join('\n'),
       company: formData.get("company") || "",
       pageUrl: window.location.href,
     };

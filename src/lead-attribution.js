@@ -30,5 +30,10 @@ export function captureAttribution({href,referrer='',storage,now=new Date().toIS
 }
 export function currentAttribution() {
  let storage;try{storage=window.sessionStorage;}catch{}
- return captureAttribution({href:window.location.href,referrer:document.referrer,storage});
+ const attribution=captureAttribution({href:window.location.href,referrer:document.referrer,storage});
+ if(document.referrer){
+   const previous=new URL(document.referrer);
+   if(previous.origin===window.location.origin) attribution.previous_page=previous.pathname;
+ }
+ return attribution;
 }

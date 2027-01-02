@@ -1,4 +1,4 @@
-import { rentalEstimate, estimateNote } from './rental-estimate.js';
+import { leadEstimate, rentalEstimate, estimateNote } from './rental-estimate.js';
 import { fleet } from './live-fleet.js';
 import { setDeliveryArea, isRegion } from './rental-search.js';
 import { trackNewportDateClick } from "./newport-click.js";
@@ -89,7 +89,7 @@ for (const form of document.querySelectorAll("[data-location-quote]")) {
       date: data.get("date") || "",
       vehicle,
       addons: [],
-      message: [`Service area: ${locationName}`, `Return date: ${returnValue}`, `Delivery city or ZIP: ${deliveryLocation}`, notes].filter(Boolean).join("\n"),
+      message: [leadEstimate(fleet.find(item=>item.slug===form.elements.vehicle.selectedOptions[0]?.dataset.carSlug),data.get('date'),data.get('returnDate')), `Service area: ${locationName}`, `Return date: ${returnValue}`, `Delivery city or ZIP: ${deliveryLocation}`, notes].filter(Boolean).join("\n"),
       company: data.get("company") || "",
       pageUrl: window.location.href,
     };

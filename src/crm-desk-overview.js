@@ -1,3 +1,4 @@
+import {leadOrigin} from './lead-origin.js';
 import {compactPersonName, compactVehicleName} from "./crm-compact-labels.js";
 import {vehiclePhotoSource} from "./crm-operation-ui.js";
 import {optimizedFleetImageUrl} from "./supabase-fleet.js";
@@ -194,9 +195,9 @@ export function bindOverview(root, initialView) {
     const filtered=leads.filter(l=>state.leads==="all" || (state.leads==="new")===isNew(l));
     q("[data-desk-lead-filter]").value=state.leads;
     setContent(q("#inquiry-list"), ((state.allLeads ? filtered : filtered.slice(0,3)).map(lead=>{
-      const source=acquisitionSource(lead), car=carFor(lead,view);
+      const origin=leadOrigin(lead), source=acquisitionSource(lead), car=carFor(lead,view);
       const row = button(`data-desk-inquiry="${esc(lead.id)}" aria-haspopup="dialog"`,inquiryPhoto(lead,car,view)+`<span class="inquiry-copy"><span class="inquiry-top"><strong>${esc(compactPersonName(lead.name)||"Unnamed lead")}</strong><time datetime="${esc(lead.created_at||"")}">${esc(lead.created_at?(businessDay(lead.created_at)===businessDay()?clock.format(new Date(lead.created_at)):dayLabel(lead.created_at)):"")}</time></span>
-        <span class="inquiry-car">${esc(compactVehicleName(lead.vehicle,car)||"Vehicle not selected")}</span><span class="inquiry-meta">${esc([lead.source==="quo-sona"?"Sona call":source?view.sourceLabel(source):"",lead.city||lead.location||(lead.source==="quo-sona" && lead.message?.match(/^Delivery city: (.+)$/m)?.[1])].filter(Boolean).join(" · "))}</span></span>`,"inquiry-row");
+        <span class="inquiry-car">${esc(compactVehicleName(lead.vehicle,car)||"Vehicle not selected")}</span><span class="inquiry-meta">${esc([origin.source || (source?view.sourceLabel(source):""),origin.amount && origin.amount+" est.",lead.city||lead.location||(lead.source==="quo-sona" && lead.message?.match(/^Delivery city: (.+)$/m)?.[1])].filter(Boolean).join(" · "))}</span></span>`,"inquiry-row");
       const callback = callbackLink(lead);
       return callback ? '<div class="inquiry-call-row">'+row+callback+'</div>' : row;
     }).join("")||empty(incomplete?"Lead records could not be fully loaded.":state.leads==="all"?"No leads recorded.":state.leads==="new"?"No new leads.":"No contacted leads."))+
@@ -222,13 +223,17 @@ export function bindOverview(root, initialView) {
     const l=leads.find(r=>String(r.id)===String(id));
     if (!l) return dialog.open && openDialog("Lead details","Lead unavailable",empty("This lead is no longer in this directory."));
     currentDialog = {type:"lead",id};
-    const source=acquisitionSource(l), car=carFor(l,view);
+    const origin=leadOrigin(l), source=acquisitionSource(l), car=carFor(l,view);
     const proposals=model.proposals.filter(p=>String(p.lead_id)===String(l.id));
     const customerId=proposals.find(p=>p.customer_id)?.customer_id;
-    const message=String(l.message||"").split(/(?:^|\n)(?:Acquisition source|Source|Landing page): /)[0].trim();
+    const message=String(l.message||"").replace(/^Estimated base total [^\n]+\n/,"").split(/(?:^|\n)(?:Acquisition source|Source|Landing page): /)[0].trim();
     openDialog("Lead details",l.name||"Unnamed lead",
       '<div class="inquiry-detail-car">'+inquiryPhoto(l,car,view)+'<strong>'+esc(l.vehicle||"Vehicle not selected")+'</strong></div>'+
-      (message?'<p class="inquiry-request">'+esc(message)+'</p>':'')+detailFields([["Source",source&&view.sourceLabel(source)],["Requested date",l.rental_date&&dayLabel(l.rental_date)],["Received",when(l.created_at)],["Status",isNew(l)?"New":"Contacted"],["Phone",l.phone],["Email",l.email]])+
+      (message?'<p class="inquiry-request">'+esc(message)+'</p>':'')+detailFields([["Source",origin.source || (source&&view.sourceLabel(source))],
+        ...(origin.amount?[["Estimated base total",origin.amount+" · "+origin.calculation]]:[]),
+        ...(origin.route?[["Page path",origin.route]]:[]),
+        ...(origin.source&&l.message?.includes("Acquisition source:")?[["Traffic",source]]:[]),
+        ...(origin.campaign?[["Campaign",origin.campaign]]:[]),["Requested date",l.rental_date&&dayLabel(l.rental_date)],["Received",when(l.created_at)],["Status",isNew(l)?"New":"Contacted"],["Phone",l.phone],["Email",l.email]])+
       '<div class="desk-sheet-actions">'+(isNew(l)&&!readOnly?button('data-desk-contact="'+esc(l.id)+'"',"Mark contacted","sheet-primary"):"")+
       (!readOnly?button('data-desk-create-proposal="'+esc(l.id)+'"',"Create quote →","desk-link"):"")+
       proposals.map(p=>openButton("proposal",p.id,esc(p.quote_number||"Open quote")+" →")).join("")+

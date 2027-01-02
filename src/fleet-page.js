@@ -1,4 +1,4 @@
-import { rentalEstimate, rentalTerms, estimateNote } from './rental-estimate.js';
+import { leadEstimate, rentalEstimate, rentalTerms, estimateNote } from './rental-estimate.js';
 import { showBookingReceipt } from './booking-receipt.js';
 import { brandFor, sortBrands } from './vehicle-brands.js';
 import { FEATURED_FLEET_SLUGS, sortHomeFleet } from './home-fleet-model.js';
@@ -480,13 +480,15 @@ availabilityForm?.addEventListener("submit", async (event) => {
   const formData = new FormData(availabilityForm);
   const alternativesApproved = Boolean(formData.get("alternatives"));
   const message = [
+    leadEstimate(baseFleet.find(item=>item.slug===availabilityTrigger?.dataset.vehicleSlug),formData.get('date'),formData.get('returnDate')),
     "Reservation request — pending team confirmation.",
     `Return date: ${formData.get("returnDate") || "Not provided"}`,
     ...(availabilityForm.dataset.region ? ['Service area: '+availabilityForm.dataset.region] : []),
         `Delivery city or ZIP: ${formData.get("deliveryLocation") || "Not provided"}`,
     `Similar vehicles approved: ${alternativesApproved ? "Yes" : "No"}`,
-  ].join("\n");
+  ].filter(Boolean).join("\n");
   const payload = {
+    source: "fleet-availability",
     requestType: "availability",
     name: formData.get("name") || "",
     phone: formData.get("phone") || "",

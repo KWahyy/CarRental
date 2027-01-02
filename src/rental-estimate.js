@@ -17,6 +17,12 @@ export function rentalEstimate(car,start,end) {
   return 'Estimated base total '+usd.format(rate*days)+' · '+days+' day'+(days===1?'':'s')+' × '+usd.format(rate);
 }
 
+// Save the exact base estimate displayed at request time. Never use it as a payment amount.
+export function leadEstimate(car,start,end) {
+  const value=rentalEstimate(car,start,end);
+  return value.startsWith('Estimated base total ') ? value : '';
+}
+
 export function rentalTerms(car) {
   if(!car)return '';
   const terms=partnerTerms(car.slug);

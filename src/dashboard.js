@@ -272,7 +272,7 @@ function statusForReservation(item, invoice) {
 }
 
 function sourceLabel(source) {
-  const map = { "google-ads-landing-page": "Google Ads", instagram: "Instagram", google: "Google Organic", referral: "Referral", phone: "Phone", website: "Website", "wedding-page": "Wedding Page", "fleet-availability": "Exotic Rental Page", manual: "Phone" };
+  const map = { "google-ads-landing-page": "Google Ads", instagram: "Instagram", google: "Google Organic", referral: "Referral", phone: "Phone", website: "Website", "wedding-page": "Wedding Page", "fleet-availability": "Fleet page", "vehicle-booking": "Vehicle booking", manual: "Phone" };
   return map[String(source || "website").toLowerCase()] || titleCase(source || "Other");
 }
 
