@@ -35,7 +35,8 @@ export function setDeliveryArea(form,city) {
   if(isRegion(input.value)) input.value='';
   input.placeholder='e.g. '+(/orange county|^oc$/i.test(city)?'Irvine or 92618':'City or ZIP code');
   const label=input.closest('label').querySelector('span');
-  label.textContent=city+' · Delivery city or ZIP';
+  // Location forms already name the service area in their heading.
+  if (!form.hasAttribute('data-location-quote')) label.textContent=city+' · Delivery city or ZIP';
   if (!input.dataset.regionCheck) {
     input.dataset.regionCheck='true';
     input.addEventListener('input',()=>input.setCustomValidity(isRegion(input.value)||!input.value.trim()?'Enter a specific delivery city or ZIP code.':''));
