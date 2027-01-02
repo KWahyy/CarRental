@@ -15915,16 +15915,14 @@ details p {
   justify-content: space-between;
   gap: 30px;
   margin: 15px 0;
-  border: 0;
-  border-top: 1px solid var(--fleet-line);
-  border-bottom: 1px solid var(--fleet-line);
-  border-radius: 0;
+  border: 1px solid var(--fleet-line);
+  border-radius: 20px;
   background: linear-gradient(110deg, #171717, #0a0a0a);
   padding: clamp(34px, 5vw, 76px);
 }
 
 .fleet-page .fleet-concierge-break h2 { max-width: 760px; font-family: Georgia, serif; font-size: clamp(2.3rem, 5vw, 5.2rem); font-weight: 400; line-height: 0.95; }
-.fleet-page .fleet-concierge-break button { border-radius: 0; background: var(--fleet-ivory); color: #111; }
+.fleet-page .fleet-concierge-break button { border-radius: 10px; background: var(--fleet-ivory); color: #111; }
 
 .fleet-page .availability-drawer { background: #111; }
 .fleet-page .availability-submit { border-radius: 0; background: var(--fleet-ivory); color: #111; }

@@ -1,3 +1,4 @@
+import { fleetInvitation } from './fleet-concierge.js';
 import { leadEstimate, rentalEstimate, rentalTerms, estimateNote } from './rental-estimate.js';
 import { showBookingReceipt } from './booking-receipt.js';
 import { brandFor, sortBrands } from './vehicle-brands.js';
@@ -352,22 +353,7 @@ function renderCards() {
   renderQuickFilters();
 
   grid.innerHTML = visibleCars.length ? visibleCars
-    .map((car, index) => {
-      const card = cardMarkup(car);
-
-      let additions = "";
-      if ((index + 1) % 12 === 0 && index !== visibleCars.length - 1) additions += `
-        <aside class="fleet-concierge-break">
-          <div>
-            <p class="eyebrow">Need a recommendation?</p>
-            <h2>Tell us the date, budget, and occasion.</h2>
-            <p>We will review the collection and suggest vehicles that fit your plans.</p>
-          </div>
-          <button type="button" data-concierge-match>Help me choose</button>
-        </aside>
-      `;
-      return `${card}${additions}`;
-    })
+    .map((car, index) => cardMarkup(car) + fleetInvitation(index, visibleCars.length))
     .join("") : `
       <div class="fleet-empty-state">
         <strong>No vehicles found</strong>

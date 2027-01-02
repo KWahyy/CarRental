@@ -1,3 +1,4 @@
+import { fleetInvitation } from './fleet-concierge.js';
 import { relatedRentals } from './rental-planning.js';
 import { applySearchMetadata } from './search-metadata.js';
 import { brandFor, sortBrands } from './vehicle-brands.js';
@@ -378,7 +379,7 @@ const query=search.trim().toLowerCase();
 const visible=ordered.filter(car=>query.split(/\s+/).filter(Boolean).every(token=>[car.name,car.make,car.model,car.color,car.category,car.categoryLabel,bodyTypeFor(car)].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(token)));
 const searchInput=document.querySelector('[data-fleet-search]');if(searchInput)searchInput.setAttribute('value',search);
 const clear=document.querySelector('[data-clear-search]');if(clear)clear.hidden=!search;
-put(document,'[data-fleet-grid]',visible.length?visible.map((car,index)=>cardMarkup(car)+((index+1)%12===0&&index!==visible.length-1?`<aside class="fleet-concierge-break"><div><p class="eyebrow">Need a recommendation?</p><h2>Tell us the date, budget, and occasion.</h2><p>We will review the collection and suggest vehicles that fit your plans.</p></div><button type="button" data-concierge-match>Help me choose</button></aside>`:'')).join(''):`<div class="fleet-empty-state"><strong>No vehicles found</strong><p>Try a different make, model, color, or filter.</p><button type="button" data-reset-fleet>Show all vehicles</button></div>`);
+put(document,'[data-fleet-grid]',visible.length?visible.map((car,index)=>cardMarkup(car)+fleetInvitation(index,visible.length)).join(''):`<div class="fleet-empty-state"><strong>No vehicles found</strong><p>Try a different make, model, color, or filter.</p><button type="button" data-reset-fleet>Show all vehicles</button></div>`);
 text(document,'[data-fleet-count]',`${visible.length} ${visible.length===1?'vehicle':'vehicles'}`);
 text(document,'[data-fleet-filter-note]',search?`Search: “${search}”`:'All cars');
 }
