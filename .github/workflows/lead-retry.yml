@@ -1,0 +1,17 @@
+name: Retry lead notifications
+on:
+  schedule:
+    - cron: '3-58/5 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency: lead-notifications
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Process due notifications
+        env:
+          RETRY_TOKEN: ${{ secrets.PRESTIGE_RETRY_TOKEN }}
+        run: |
+          curl --fail --silent --show-error --max-time 50 -H "Authorization: Bearer $RETRY_TOKEN" https://www.prestigeluxor.com/api/lead-retry | jq -e '.processed >= 0 and .failed == 0'

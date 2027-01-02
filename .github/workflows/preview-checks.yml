@@ -1,0 +1,33 @@
+name: Preview checks
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      AUDIT_BASE_URL: http://127.0.0.1:8775
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm test
+      - run: node scripts/test-payment-reliability.mjs
+      - run: node scripts/review-seo.mjs
+      - name: Browser checks with simulated requests
+        run: |
+          PORT=8775 node scripts/preview-production.mjs &
+          trap 'kill $!' EXIT
+          curl --fail --retry 10 --retry-connrefused --retry-delay 1 -sS "$AUDIT_BASE_URL/robots.txt"
+          node scripts/check-search-readiness.mjs
+          node scripts/check-public-layout.mjs
+          node scripts/test-booking-rendering.mjs
+          node scripts/check-booking-handoff.mjs
+          for test in scripts/test-admin-*.mjs; do node "$test"; done
