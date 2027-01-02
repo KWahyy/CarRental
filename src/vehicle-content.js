@@ -176,7 +176,7 @@ export function recommendedUseLabel(vehicle) {
 
 export function makePageLink(vehicle) {
   if (vehicle?.slug?.startsWith('mercedes-maybach-')) return { href: '/maybach', label: 'Compare Maybach sedans and SUVs' };
-  if (['mercedes-amg-g63-rental','mercedes-benz-brabus-g800-rental'].includes(vehicle?.slug)) return { href: '/g-wagon', label: 'Compare the G63 and Brabus G800' };
+  if (['mercedes-amg-g63-rental','mercedes-amg-g63-4x4-rental','mercedes-benz-brabus-g800-rental'].includes(vehicle?.slug)) return { href: '/g-wagon', label: 'Compare G-Wagon rentals' };
   if (vehicle?.slug?.startsWith('mclaren-')) return { href: '/mclaren', label: 'Compare McLaren rentals' };
   const make = String(vehicle?.make || "");
   if (make.toLowerCase() === "lamborghini") return { href: "/lamborghini", label: "Explore Lamborghini rentals" };

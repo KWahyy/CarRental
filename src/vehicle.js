@@ -522,7 +522,7 @@ function renderVehicle() {
   setText("[data-vehicle-make]", car.make);
   setText("[data-vehicle-model]", car.model);
   setText("[data-vehicle-engine]", engineForVehicle(car));
-  setText("[data-vehicle-seats]", seatsForVehicle(car));
+  setText("[data-vehicle-seats]", seatsForVehicle(car).replace(/ seats$/,""));
   setText("[data-vehicle-acceleration]", accelerationForVehicle(car));
   setText("[data-vehicle-type]", bodyTypeForVehicle(car));
   setText("[data-vehicle-listing-disclosure]", vehicleListingDisclosure(car));

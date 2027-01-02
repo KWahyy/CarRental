@@ -427,7 +427,7 @@ const page=document.querySelector('[data-vehicle-page]'); if(!page||!car)return;
 page.innerHTML=vehicleShellMarkup(vehicleSeoSectionMarkup(car,{formatPrice,escapeHtml}), car);
 const title=vehicleDisplayName(car);
 put(document,'[data-vehicle-rental-info]',vehicleRentalInfoMarkup(car));
-const facts={year:vehicleYear(car),title,category:car.categoryLabel,price:formatPrice(car.price)+'/day',summary:publicVehicleSummary(car),mileage:car.mileage,'mileage-short':String(car.mileage||'').match(/\d+/)?.[0]||'Confirm',color:exteriorForVehicle(car),make:car.make,model:car.model,engine:engineForVehicle(car),seats:seatsForVehicle(car),acceleration:accelerationForVehicle(car),type:bodyTypeForVehicle(car)};
+const facts={year:vehicleYear(car),title,category:car.categoryLabel,price:formatPrice(car.price)+'/day',summary:publicVehicleSummary(car),mileage:car.mileage,'mileage-short':String(car.mileage||'').match(/\d+/)?.[0]||'Confirm',color:exteriorForVehicle(car),make:car.make,model:car.model,engine:engineForVehicle(car),seats:seatsForVehicle(car).replace(/ seats$/,""),acceleration:accelerationForVehicle(car),type:bodyTypeForVehicle(car)};
 for(const [key,value] of Object.entries(facts))text(document,`[data-vehicle-${key}]`,value||'');
 text(document,'[data-vehicle-listing-disclosure]',vehicleListingDisclosure(car));
 applyVehicleFactVisibility(document);

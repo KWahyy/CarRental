@@ -7,7 +7,7 @@ const themes={
  'business-travel':['Executive travel','Business travel','car rentals','Have a sedan or SUV delivered around your flight, first meeting and hotel check-in.','From arrival to meeting','Send the flight number and first meeting time. If your schedule is tight, ask about delivery the evening before.'],
  'corporate-events':['For event planners','Corporate event','car rentals','Plan an awards arrival, client dinner or product launch around the venue and the car.','Before load-in','Ask your venue for access dimensions, the photography window and a staging area. Confirm any commercial use with us in advance.'],
  maybach:['Mercedes-Maybach','Maybach','rentals','Choose the lower entry of the S580 or a higher seating position in the GLS 600. Check the seating layout before booking for five.'],
- 'g-wagon':['Mercedes-Benz G-Class','G-Wagon','rentals','Two five-seat SUVs. Compare the classic G63 silhouette with the more pronounced bodywork of the Brabus G800.'],
+ 'g-wagon':['Mercedes-Benz G-Class','G-Wagon','rentals','Compare the classic G63, the high-riding G63 4x4² and the wide-body Brabus G800.'],
  mclaren:['The McLaren collection','McLaren','rentals','Compare the 570S, the open-top 720S Spider and the 750S for a drive along the California coast.']
 };
 for(const p of localPicks) themes[p.slug]=['Southern California',p.name,'in '+p.city,p.lead,p.tip,p.plan,p.compare];

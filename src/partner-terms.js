@@ -1,4 +1,6 @@
 const rates = {
+  "mercedes-amg-g63-4x4-rental": [3, 2500],
+  "mclaren-720s-spider-yellow-rental": [4, 2500],
   "lamborghini-revuelto-rental": [
     15,
     5000

@@ -744,7 +744,7 @@ if (existsSync(carDir)) {
       let shell = vehicleShellMarkup(vehicleSeoSectionMarkup(activeCar, { formatPrice: formatUsd, escapeHtml }));
       const facts = {
         year: getVehicleYear(activeCar), title: vehicleDisplayName(activeCar), category: activeCar.category_label || activeCar.category,
-        price: `${formatUsd(activeCar.price)} / day`, seats: seatsForVehicle(activeCar),
+        price: `${formatUsd(activeCar.price)} / day`, seats: seatsForVehicle(activeCar).replace(/ seats$/,""),
         summary: publicVehicleSummary(activeCar), engine: engineForVehicle(activeCar),
         acceleration: accelerationForVehicle(activeCar), type: bodyTypeForVehicle(activeCar), color: activeCar.color || "Confirm exterior",
         mileage: activeCar.mileage ? activeCar.mileage : "Confirm included mileage",

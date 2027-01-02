@@ -12,9 +12,9 @@ const collections = [
     slug: "g-wagon",
     name: "G-Wagon",
     match: /\bg[ -]?(?:63|800|wagon|wagen|class)\b/i,
-    copy: "Compare the Mercedes-AMG G63 with the Brabus G800. Both seat five, so the choice comes down to styling and the daily rate.",
-    heading: "G63 or Brabus?",
-    advice: "The G63 keeps the classic G-Class silhouette. Choose the Brabus G800 for its more pronounced bodywork. For a hotel or venue with covered parking, share the posted height limit so the concierge can check access for your exact SUV.",
+    copy: "Compare the standard G63, the taller G63 4x4² and the Brabus G800 by daily rate and mileage.",
+    heading: "Which G-Wagon fits your plans?",
+    advice: "The G63 keeps the classic G-Class silhouette. The G63 4x4² sits higher on portal axles. Choose the Brabus G800 for its more pronounced bodywork. For a hotel or venue with covered parking, share the posted height limit so the concierge can check access for your exact SUV.",
     description: "Compare Mercedes-AMG G63 and Brabus G800 G-Wagon rental rates, seating and mileage for delivery in Los Angeles and Orange County."
   },
   {
@@ -23,7 +23,7 @@ const collections = [
     match: /mclaren/i,
     copy: "Start with the 570S for a lower daily rate. Choose a 720S Spider for an open roof on the coast, or compare the 750S for a weekend built around the drive.",
     heading: "Planning a coastal drive?",
-    advice: "These McLarens seat two. Pack soft bags and include your planned round trip when you request dates. Even the two 720S Spider listings can have different mileage terms, so check the allowance for the exact car you choose.",
+    advice: "These McLarens seat two. Pack soft bags and include your planned round trip when you request dates. Individual 720S Spider listings can have different mileage terms, so check the allowance for the exact car you choose.",
     description: "Compare McLaren 570S, 720S Spider and 750S rental rates and mileage. Request your dates for delivery in Los Angeles or Orange County."
   }
 ];
