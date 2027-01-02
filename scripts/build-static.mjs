@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import { localPicks, localLinks } from './local-picks.mjs';
 import { supportArt } from './support-art.mjs';
 import { luxorArt } from './luxor-art.mjs';
@@ -1039,6 +1040,8 @@ for (const page of ['quote','agreement']) {
  const path=join(outDir,page+'.html');writeFileSync(path,renderPrivateDocument(readFileSync(path,'utf8'),page));
 }
 addStabilityStyles(outDir);
+const {key: indexNowKey} = await import('../src/indexnow.js');
+writeFileSync(join(outDir,indexNowKey+'.txt'),indexNowKey);
 await inlinePublicPageStyles(outDir);
 
 writeFileSync(
@@ -1079,6 +1082,10 @@ for(const route of [...renderPaths,'quote','agreement']) {
 
 // A compiled vehicle shell supports active cars added after the last deployment.
 if (sitemapVehicles.length) cpSync(join(templateDir,'cars',sitemapVehicles[0].slug+'.html'),join(templateDir,'vehicle-template.html'));
+const areas = sitemapPages.filter(path => path.startsWith('locations/') || ['ferrari-la','lamborghini-la','san-diego-sports-cars'].includes(path));
+writeFileSync(join(templateDir,'indexnow-areas.json'), JSON.stringify(Object.fromEntries(areas.map(path => [
+  '/'+path, createHash('sha256').update(readFileSync(join(outDir,path+'.html'))).digest('hex')
+]))));
 writeFileSync(join(templateDir,'seo-routes.json'),JSON.stringify({pages:sitemapPages,fleet:activeInventory.map(({slug,updated_at})=>({slug,updated_at}))}));
 writeFileSync(join(templateDir, 'llms.txt'), businessSummary({ faqHtml: readFileSync(join(outDir,'faq.html'),'utf8'), guides: guidePages, locations: locationPages, brands: brandLinks }));
 renameSync(join(outDir,'sitemap.xml'),join(templateDir,'sitemap.xml'));

@@ -1,3 +1,4 @@
+import { waitUntil } from '@vercel/functions';
 import { createHash, timingSafeEqual, randomUUID } from 'node:crypto';
 import sanitize from '../server-pages/sanitize.cjs';
 import { serverConfig } from './_invoice-core.js';
@@ -48,15 +49,15 @@ export function storage(signal) {
       if (!existing) await call('bucket',{id:bucket,name:bucket,public:false},true);
       if ((await call('bucket/'+bucket)).public !== false) throw new Error('Private storage required');
     },
-    async read() {
-      const rows = await call('object/list/'+bucket,{prefix:'versions/',limit:1,sortBy:{column:'name',order:'desc'}});
+    async read(prefix='versions') {
+      const rows = await call('object/list/'+bucket,{prefix:prefix+'/',limit:1,sortBy:{column:'name',order:'desc'}});
       if (!Array.isArray(rows)) throw new Error('Invalid list');
       if (!rows.length) return {version:0,posts:[],receipts:{}};
       if (!/^\d{12}\.json$/.test(rows[0].name)) throw new Error('Invalid version');
-      return get('versions/'+rows[0].name.slice(0,-5));
+      return get(prefix+'/'+rows[0].name.slice(0,-5));
     },
     get,
-    save:(key,data)=>call(file(key),data),
+    save:(key,data,allowConflict=false)=>call(file(key),data,allowConflict),
     commit:state=>call(file('versions/'+String(state.version).padStart(12,'0')),state,true)
   };
 }
@@ -137,6 +138,8 @@ export async function webhook(req,res) {
     const store=storage(AbortSignal.timeout(11000));
     await store.init();
     const result=await deliver(body,req.headers['idempotency-key'],store);
+    if (result.articles?.some(a=>a.url) && process.env.VERCEL_ENV==='production')
+      waitUntil(import('./_indexnow.js').then(m=>m.onPublish()).catch(()=>console.error('IndexNow deferred')));
     return res.status(200).json(result);
   } catch(e) {
     if (e instanceof Invalid) return fail(e.status,e.message);

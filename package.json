@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
+    "@vercel/functions": "^2.2.13",
     "@vercel/speed-insights": "^2.0.0",
     "linkedom": "^0.18.13",
     "nodemailer": "^10.3.1",

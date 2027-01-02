@@ -17,6 +17,7 @@ export function publicPagePath(value) {
 
 export default async function handler(req, res) {
   const query = req.query || Object.fromEntries(new URL(req.url, 'http://localhost').searchParams);
+  if (query.page === 'indexnow') return (await import('./_indexnow.js')).scheduled(req,res);
   if (query.page === 'distribb') return (await import('./_distribb.js')).webhook(req,res);
   if (typeof query.page==='string' && /^blog(?:\/[a-zA-Z0-9_-]+)?$/.test(query.page))
     return (await import('./_blog.js')).blogPage(req,res,query.page.split('/')[1]);

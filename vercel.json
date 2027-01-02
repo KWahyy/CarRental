@@ -843,7 +843,9 @@
       "includeFiles": "server-pages/**/*"
     }
   },
+  "crons": [{ "path": "/api/indexnow-sync", "schedule": "17 10 * * *" }],
   "rewrites": [
+    { "source": "/api/indexnow-sync", "destination": "/api/public-page?page=indexnow" },
     { "source": "/api/blog-webhook", "destination": "/api/public-page?page=distribb" },
     { "source": "/blog", "destination": "/api/public-page?page=blog" },
     { "source": "/blog/:slug", "destination": "/api/public-page?page=blog/:slug" },

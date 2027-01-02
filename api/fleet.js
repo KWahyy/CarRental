@@ -1,3 +1,4 @@
+import { waitUntil } from '@vercel/functions';
 import { clean, db, json, readBody, requireEmployee, setCors } from "./_invoice-core.js";
 import { BLOCK_TYPES, dateRange, deriveVehicleMetrics, validUuid, vehicleAvailability } from "./_fleet-core.js";
 
@@ -128,7 +129,10 @@ export default async function handler(req, res) {
       car = (await saveOptionalVehicleFields(car.id, payload, token)) || car;
       if (body.ownership_type === "partner") await savePartner(car.id, body, token);
       if (payload.current_mileage != null) await db("vehicle_mileage_history", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ car_id: car.id, mileage: payload.current_mileage, source: "vehicle_added", recorded_by: user.id }) }, token).catch(() => null);
-      await addActivity(car.id, "vehicle_added", `${car.name} added to the fleet.`, user.id, {}, token); return json(res, 201, { vehicle: car });
+      await addActivity(car.id, "vehicle_added", `${car.name} added to the fleet.`, user.id, {}, token);
+      if (car.is_active && process.env.VERCEL_ENV==='production')
+        waitUntil(import('./_indexnow.js').then(m=>m.onPublish()).catch(()=>console.error('IndexNow deferred')));
+      return json(res, 201, { vehicle: car });
     }
     const carId = validUuid(body.car_id || body.id); if (!carId) throw Object.assign(new Error("Select a valid vehicle."), { status: 400 });
     if (req.method === "PATCH" && (!action || action === "vehicle")) {
