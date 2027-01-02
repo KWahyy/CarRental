@@ -2,6 +2,43 @@ import { rentalEstimate, estimateNote } from './rental-estimate.js';
 import {setDeliveryArea} from './rental-search.js';
 import { mountCalendar } from './reservation-calendar.js';
 import { fleet, formatPrice } from './live-fleet.js';
+import {partnerTerms} from './partner-terms.js';
+function addHandoff(form, city) {
+  const input = form.elements.deliveryLocation;
+  const label = input.closest('label');
+  const choice = form.ownerDocument.createElement('fieldset');
+  choice.className = 'handoff-choice';
+  choice.innerHTML = `<legend>How would you like to get the car?</legend>
+    <div><label><input type="radio" name="handoff" value="pickup" required>Irvine pickup</label>
+    <label><input type="radio" name="handoff" value="delivery" required>Delivery</label></div>
+    <p hidden>By appointment at 212 Technology Drive, Unit K, Irvine, CA 92618.</p>`;
+  label.before(choice);
+  input.removeAttribute('list');
+  label.querySelector('span').textContent = (form.dataset.region ? form.dataset.region+' · ' : '')+'Delivery city or ZIP';
+  if (!form.dataset.region) input.placeholder = 'City or ZIP code';
+  let delivery = input.value === 'Irvine pickup' ? '' : input.value;
+  const method = form.elements.handoff;
+  if (input.value === 'Irvine pickup') method.value = 'pickup';
+  else if (city || delivery) method.value = 'delivery';
+  function update() {
+    const pickup = method.value === 'pickup';
+    choice.querySelector('p').hidden = !pickup;
+    label.hidden = method.value !== 'delivery';
+    input.required = !label.hidden;
+    input.value = pickup ? 'Irvine pickup' : delivery;
+    input.setCustomValidity('');
+    if (!label.hidden && delivery) input.dispatchEvent(new Event('input'));
+  }
+  input.addEventListener('input', () => {
+    delivery = input.value;
+    if (!delivery.trim() || /^irvine pickup$/i.test(delivery.trim())) input.setCustomValidity('Enter your delivery city or ZIP code.');
+    else if (!form.dataset.region) input.setCustomValidity('');
+  });
+  choice.addEventListener('change', update);
+  form.addEventListener('reset',()=>queueMicrotask(()=>{delivery='';update();}));
+  update();
+}
+
 export function initBookingDialog(car, doc = document) {
   const request = doc.querySelector('#vehicle-request');
   if (!request || doc.querySelector('.booking-page-layout')) return;
@@ -28,6 +65,12 @@ export function initBookingDialog(car, doc = document) {
       <div class="reserve-price"><h2>Reserve this car</h2>
         <div>From <strong></strong> / day</div>
       </div>
+      <dl class="reserve-facts">
+        <div><dt>Included mileage</dt><dd></dd></div>
+        <div><dt>Extra mile</dt><dd></dd></div>
+        <div><dt>Refundable hold</dt><dd></dd></div>
+      </dl>
+      <p class="reserve-handoff">Irvine pickup by appointment or delivery by arrangement.</p>
       <a data-start>Start reservation</a>
       <a class="reserve-quote">Get a custom quote</a>
       <a class="reserve-phone" href="tel:+19496200024">
@@ -37,9 +80,15 @@ export function initBookingDialog(car, doc = document) {
       <div class="reserve-dates-title">Rental dates <span>Return optional</span></div>
       <form><label>Pickup<input type="date" name="date"></label><label>Return<input type="date" name="returnDate"></label></form>
       <a data-start>Start reservation</a>
-      <p class="reserve-note">No payment now. We’ll confirm availability and the final price with you.</p>`;
+      <p class="reserve-note">No payment now. We’ll confirm availability, delivery fees, the final price and deposit terms before you pay.</p>`;
     if (car.price) launch.querySelector('strong').textContent = formatPrice(car.price);
     else launch.querySelector('.reserve-price div').textContent = 'Rate on request';
+    if (car.price) launch.querySelector('.reserve-price div').append(' · 1–2 days');
+    const terms = partnerTerms(car.slug);
+    const facts = launch.querySelectorAll('.reserve-facts dd');
+    facts[0].textContent = /\d/.test(car.mileage || '') ? car.mileage : 'Confirm with quote';
+    facts[1].textContent = '$' + (terms?.extra ?? 5);
+    facts[2].textContent = 'From ' + (terms?.deposit ?? '$1,000');
     request.replaceWith(launch);
     const dates = launch.querySelector('form');
     dates.elements.date.value = destination.searchParams.get('pickup') || '';
@@ -55,7 +104,7 @@ export function initBookingDialog(car, doc = document) {
       const end = dates.elements.returnDate.value;
       launch.querySelector('.reserve-note').textContent = pickup && end
         ? rentalEstimate(car,pickup,end)+'. '+estimateNote
-        : 'No payment now. We’ll confirm availability and the final price with you.';
+        : 'No payment now. We’ll confirm availability, delivery fees, the final price and deposit terms before you pay.';
       const quote = [car.name, pickup, end].filter(Boolean).join(' · ');
       launch.querySelector('.reserve-quote').href = 'mailto:contact@prestigeluxor.com?subject=' + encodeURIComponent('Custom quote request · ' + quote);
       links.forEach(link => { link.href = pickup ? destination.pathname + destination.search : '#reserve-dates'; });
@@ -128,6 +177,7 @@ export function initBookingDialog(car, doc = document) {
   const summary = doc.createElement('p');
   summary.className = 'reserved-dates';
   details.querySelector('.vehicle-request-step-heading').after(summary, form.elements.deliveryLocation.closest('label'));
+  addHandoff(form, city);
   const estimate = doc.createElement('p');
   estimate.className='reserved-dates';
   summary.after(estimate);
